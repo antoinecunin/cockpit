@@ -48,7 +48,7 @@ interface Shot {
 const shots: [Shot, Shot, Shot] = [
   // le long des panneaux, en quittant le camp
   { x: 7, z: 0, angle: 0.17, firstFoot: 0, sand: false, distance: 9 },
-  { x: 49, z: -2, angle: 0.17, firstFoot: 1, sand: true, distance: 10 },
+  { x: 59, z: 3, angle: 0.5, firstFoot: 1, sand: true, distance: 10 },
   { x: AT_BEACON.x - SHOT_LENGTH, z: AT_BEACON.z, angle: 0, firstFoot: 0, sand: true },
 ];
 
