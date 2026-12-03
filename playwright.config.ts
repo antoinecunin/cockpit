@@ -13,7 +13,8 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    // le Firefox de Playwright plante parfois pendant le contrôle axe : un second essai, signalé « flaky »
+    { name: "firefox", retries: 1, use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
     { name: "iphone", use: { ...devices["iPhone 15"] } },
   ],
