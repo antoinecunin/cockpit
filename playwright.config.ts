@@ -1,10 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const port = process.env.E2E_PORT ?? "4173";
+
 // Les tests tournent sur la version construite, servie par le serveur Node (comme en production).
 export default defineConfig({
   testDir: "e2e",
   reporter: [["list"], ["html", { open: "never" }]],
-  use: { baseURL: "http://localhost:4173", trace: "retain-on-failure" },
+  use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   // le jury peut utiliser n'importe quel navigateur : Chrome, Firefox, Safari (WebKit), sur ordinateur et mobile
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
@@ -15,8 +17,8 @@ export default defineConfig({
   ],
   webServer: {
     command: "pnpm build && pnpm start",
-    url: "http://localhost:4173/api/health",
-    env: { PORT: "4173" },
+    url: `http://localhost:${port}/api/health`,
+    env: { PORT: port },
     reuseExistingServer: !process.env.CI,
   },
 });
