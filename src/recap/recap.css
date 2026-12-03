@@ -5,6 +5,15 @@
   padding: 0.45rem 0.45rem 0.6rem;
   font-size: 1.5rem;
 }
+/* le soir du jour 37, l'action principale est de vivre le lendemain */
+.screen .second {
+  color: var(--ink);
+  background: #fff;
+}
+.lesson {
+  margin-top: 0.6rem;
+  font-weight: 700;
+}
 .board-open img {
   width: 100%;
   border: 3px solid var(--ink);

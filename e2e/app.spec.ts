@@ -42,8 +42,8 @@ test("la journée se joue du matin au bilan", async ({ page }) => {
   await press(page, /La chasser/);
   await expect(tool(page).getByText(/sous les caisses/)).toBeVisible();
   await press(page, "Bonne nuit");
-  await expect(tool(page).getByRole("heading", { name: "Le lendemain" })).toBeVisible();
-  await expect(tool(page).getByText("Un jour à l'ombre.")).toBeVisible();
+  await expect(tool(page).getByText("Demain, je me repose au camp.")).toBeVisible();
+  await expect(tool(page).getByRole("button", { name: "Vivre le lendemain" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -59,7 +59,7 @@ test("la marche avance toute seule jusqu'à la balise", async ({ page }) => {
 test("aucun chapitre n'a de problème d'accessibilité", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  for (const name of ["Matin", "Sortie", "Après-midi", "Soir", "Nuit"]) {
+  for (const name of ["Matin", "Sortie", "Après-midi", "Soir", "Nuit", "Jour 38"]) {
     await chapter(page, name).click();
     await expect(chapter(page, name)).toHaveAttribute("aria-pressed", "true");
     const results = await new AxeBuilder({ page }).analyze();

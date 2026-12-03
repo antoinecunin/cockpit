@@ -1,5 +1,5 @@
-import { hourOf } from "../../day/day";
-import { DAY, raid } from "../../mission/stock";
+import { dayNumber, decided, hourOf, isAway, isTomorrow } from "../../day/day";
+import { raid } from "../../mission/stock";
 import type { PageProps } from "../../Root";
 import "./team.css";
 import { at, CUT, moments, notStarted, sampleDay, situation } from "./watch";
@@ -43,6 +43,9 @@ export default function TeamPage({ day: played }: PageProps) {
   const day = sample ? sampleDay : played;
   const now = situation(day);
   const past = moments(day);
+  const tomorrow = isTomorrow(day);
+  const { radio } = tomorrow ? decided(day) : day;
+  const silence = tomorrow && isAway(day) ? "Rien. Radio éteinte." : "Rien. Réseau coupé.";
   return (
     <main className="team">
       <h1>Pendant ce temps, l'équipe</h1>
@@ -57,7 +60,7 @@ export default function TeamPage({ day: played }: PageProps) {
 
       <section className={now.alert ? "now alert" : "now"} aria-labelledby="situation">
         <p className="when">
-          Jour {DAY}, {at(hourOf(day))}
+          Jour {dayNumber(day)}, {at(hourOf(day))}
         </p>
         <h2 id="situation">{now.title}</h2>
         <p>{now.text}</p>
@@ -82,11 +85,12 @@ export default function TeamPage({ day: played }: PageProps) {
           </thead>
           <tbody>
             {past.map(({ hour, team, there, alert }) => (
-              <tr key={hour} className={hour > CUT && hour < 19 ? "cut" : undefined}>
+              <tr
+                key={hour}
+                className={!team || (!tomorrow && hour > CUT && hour < 19) ? "cut" : undefined}
+              >
                 <th scope="row">{at(hour)}</th>
-                <td className={alert ? "received alert" : "received"}>
-                  {team ?? "Rien. Réseau coupé."}
-                </td>
+                <td className={alert ? "received alert" : "received"}>{team ?? silence}</td>
                 <td>{there}</td>
               </tr>
             ))}
@@ -94,12 +98,12 @@ export default function TeamPage({ day: played }: PageProps) {
         </table>
       </section>
 
-      {day.radio && day.raid !== "postpone" && (
+      {radio && day.raid !== "postpone" && (
         <section aria-labelledby="voyage">
           <h2 id="voyage">
             {day.raid === "leave" ? "Demain, il part" : "S'il part demain"} pour {raid.days} jours
           </h2>
-          <div className={`radio ${day.radio}`} aria-hidden="true">
+          <div className={`radio ${radio}`} aria-hidden="true">
             {Array.from({ length: 24 }, (_, hour) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: les heures ne changent pas de place
               <span key={hour} />
@@ -111,7 +115,7 @@ export default function TeamPage({ day: played }: PageProps) {
             <span>Minuit</span>
           </p>
           <p>
-            {day.radio === "panel"
+            {radio === "panel"
               ? "Il emporte un panneau solaire. Sa radio reste allumée : l'équipe peut l'appeler à toute heure."
               : "Radio allumée 2 h par jour, le soir. Les 22 autres, l'équipe ne peut pas l'appeler. S'il rate un rendez-vous, il faut attendre le lendemain pour savoir si c'est grave."}
           </p>

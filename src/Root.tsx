@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useSyncExternalStore } from "react";
 import { App } from "./App";
-import { type Day, newDay } from "./day/day";
+import { type Day, firstDay } from "./day/day";
 
 /** Les pages à côté de la journée, ouvertes par l'adresse : `#capteur`, `#sources`, `#equipe`. */
 const pages = {
@@ -20,7 +20,7 @@ function watchHash(changed: () => void) {
 }
 
 export function Root() {
-  const [day, setDay] = useState<Day>(newDay);
+  const [day, setDay] = useState<Day>(firstDay);
   const name = useSyncExternalStore(watchHash, () => location.hash.slice(1));
   if (!Object.hasOwn(pages, name)) return <App day={day} setDay={setDay} />;
   const Page = pages[name as keyof typeof pages];

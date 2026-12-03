@@ -1,4 +1,22 @@
-import { advice, clock, type Day, departure, leakLitres, leaveBefore, type Step } from "../day/day";
+import {
+  advice,
+  at,
+  clock,
+  type Day,
+  decided,
+  departure,
+  hourOf,
+  isAway,
+  isSheltered,
+  isTomorrow,
+  knowsWind,
+  leakLitres,
+  leaveBefore,
+  type Step,
+  weather,
+} from "../day/day";
+import { tarpReady, trekBody } from "../day/tomorrow";
+import { airTemperature } from "../mission/climate";
 import { DAYS_LEFT, raid, water } from "../mission/stock";
 import { isExhausted } from "./prefs";
 import type { Line } from "./script";
@@ -24,6 +42,8 @@ const heat: Line = {
   text: "Moi, j'ouvre le bec pour me refroidir. Lui, il n'a que sa gourde.",
   more: "On a testé des corbeaux comme moi jusqu'à 52 °C. Ils n'ont pas demandé à y retourner.",
 };
+
+const isCalm = (day: Day) => weather(day).wind === undefined;
 
 /** Ce qu'il dit de lui-même en arrivant sur une étape. */
 const remarks: Partial<Record<Step, Phrase[]>> = {
@@ -111,8 +131,12 @@ const remarks: Partial<Record<Step, Phrase[]>> = {
       text: "Plus rapide ce soir que ce matin. Il n'est pas du matin.",
     },
     {
-      when: (d) => d.stayed === true,
-      text: "Du vent demain à midi. Il a passé la matinée au soleil pour l'apprendre.",
+      when: (d) => d.stayed === true && !isCalm(d),
+      text: "Du vent demain. Il a passé la matinée au soleil pour l'apprendre.",
+    },
+    {
+      when: (d) => d.stayed === true && isCalm(d),
+      text: "Pas de vent demain. Il a passé la matinée au soleil pour mesurer rien du tout.",
     },
     {
       when: (d) => d.stayed === false,
@@ -127,23 +151,56 @@ const remarks: Partial<Record<Step, Phrase[]>> = {
     },
   ],
   recap: [
+    { when: isAway, text: "Quatre jours de marche. Je n'ai pas encore dit oui." },
+    { when: (d) => !isAway(d), text: "Demain, il se repose. Il va falloir que je l'aide." },
+  ],
+  sunrise: [
+    { text: "Le 4x4 porte quarante litres d'eau. Moi, j'ai bu avant de partir." },
+    { text: "Quatre jours à pied. Je pars devant, je vous raconterai." },
+  ],
+  stop: [
     {
-      // la tempête l'a surpris : pas de moquerie
-      when: (d) => d.raid !== "postpone" && d.stayed !== true,
-      text: "Il était derrière le 4x4. Je suis resté à côté.",
+      when: isCalm,
+      text: "Pas une plume qui bouge. Hier, il a eu très chaud pour apprendre ça.",
     },
     {
-      when: (d) => d.raid !== "postpone" && d.stayed === true,
-      text: "Son abri était monté avant le vent. Je n'ai rien trouvé à dire.",
+      when: (d) => !isCalm(d),
+      text: "Il fait beau, et il s'arrête. D'habitude, il fait l'inverse.",
+    },
+  ],
+  // la tempête vient peut-être : un vrai indice, pas de moquerie
+  signs: [{ text: "Moi non plus, je ne suis pas sûr. Mais je me suis posé." }],
+  measures: [{ text: "Jour de repos. Il est debout avant le soleil." }],
+  reading: [
+    { text: "Trois heures hier, une demi-heure ce matin. Tout ça pour demander l'heure au vent." },
+  ],
+  crates: [{ text: "Elle a pris ma caisse. Je ne vais pas discuter." }],
+  tidy: [
+    { when: isCalm, text: "Rien à faire de la journée. Il cherche déjà quoi." },
+    { when: (d) => !isCalm(d), text: "Il sait quand ça souffle. Moi, je sais où me cacher." },
+  ],
+  calm: [
+    { when: isCalm, text: "Une journée sans histoire. J'en inventerai une." },
+    { when: (d) => !isCalm(d), text: "J'ai du sable jusque dans le bec." },
+  ],
+  end: [
+    {
+      when: (d) => isAway(d) && !isCalm(d) && !isSheltered(d),
+      text: "Il était contre le 4x4. Je suis resté à côté.",
     },
     {
-      when: (d) => d.raid === "postpone",
+      when: (d) => isAway(d) && !isCalm(d) && isSheltered(d),
+      text: "Il m'a laissé un coin de bâche. On n'en parlera à personne.",
+    },
+    {
+      when: (d) => !isAway(d) && !isCalm(d) && d.snake === "chase",
+      text: "La vipère et moi, on a partagé les caisses. On ne s'est pas parlé.",
+    },
+    {
+      when: (d) => !isAway(d),
       text: "Une journée entière à ne rien faire. Il y est presque arrivé.",
     },
-    {
-      when: (d) => d.snake === "chase",
-      text: "La vipère a gardé les caisses. J'ai gardé la souche.",
-    },
+    { when: (d) => isAway(d) && isCalm(d), text: "J'ai tout fait en volant. Il n'a rien dit." },
   ],
 };
 
@@ -186,6 +243,17 @@ const nightStories: Phrase[] = [
   { text: "La nuit, voyez ça avec le robot." },
   { text: "La tête sous l'aile, c'est pour ne pas entendre les questions." },
 ];
+/** Loin du camp, il ne parle pas de ce qu'on n'y voit pas. */
+const tripStories: Phrase[] = [
+  { text: "Ici, je ne connais personne. Au camp non plus." },
+  beetle,
+  viper,
+  { text: "Le 4x4 le suit partout. Moi aussi, mais moi, j'ai le choix." },
+];
+const stormStories: Phrase[] = [
+  { text: "Je suis là. Tête baissée, comme lui." },
+  { text: "Le vent finit toujours par se fatiguer." },
+];
 /** L'explorateur est épuisé : des mots courts, et pas de blague. */
 const exhaustedStories: Phrase[] = [
   { text: "Il reste de la place à l'ombre." },
@@ -202,7 +270,9 @@ const suited = (phrases: Phrase[], day: Day): Line[] => {
 export const remarksFor = (day: Day) => suited(remarks[day.step] ?? [], day);
 
 export function storiesFor(day: Day): Line[] {
+  if (day.step === "storm" || day.step === "voice") return suited(stormStories, day);
   if (isExhausted(day.step)) return suited(exhaustedStories, day);
+  if (isTomorrow(day) && isAway(day)) return suited(tripStories, day);
   const night = day.step === "snake" || day.step === "sleep" || day.step === "recap";
   return suited(night ? nightStories : stories, day);
 }
@@ -261,10 +331,13 @@ export function helpFor(day: Day): string {
         ? `Même test que ce matin : ${ms(day.morningReflex)}. Au-delà de ${ms(Math.round(day.morningReflex * 1.2))}, le téléphone vous conseillera d'attendre un jour.`
         : "Attendez le jaune, puis touchez, trois fois. Sans test ce matin, le téléphone n'a rien à comparer : il se fiera à votre température.";
     case "decision": {
+      const { wind: hour } = weather(day);
       const wind =
-        day.stayed === true
-          ? "vous savez que le vent se lève à midi, donc quand vous abriter"
-          : "vous ne savez pas quand le vent se lèvera";
+        day.stayed !== true
+          ? "vous ne savez pas s'il y aura du vent"
+          : hour === undefined
+            ? "vous savez qu'il n'y aura pas de vent"
+            : `vous savez que le vent se lève à ${at(hour)}, donc quand vous abriter`;
       const body =
         advice(day) === "postpone"
           ? "et vous n'avez pas fini de récupérer"
@@ -278,9 +351,44 @@ export function helpFor(day: Day): string {
         ? "Rien à décider. Gardez la tente fermée, et demain, regardez sous les caisses avant d'y toucher."
         : "Rien à décider. Le robot fait sa ronde, vous pouvez dormir.";
     case "recap":
+      return "« Vivre le lendemain » : une ou deux minutes, et vos choix d'aujourd'hui reviennent. La BD raconte déjà cette journée. Elle aura deux cases de plus demain soir.";
+    case "sunrise":
+      return knowsWind(day)
+        ? "Rien à décider encore : « Marcher ». Vos mesures d'hier vous diront quand vous arrêter."
+        : "Rien à décider encore : « Marcher ». Sans mesures, gardez un œil sur l'horizon.";
+    case "stop": {
+      const body = (push: boolean) => {
+        const plan = { ...day, push };
+        return trekBody(plan, tarpReady(plan)).toLocaleString("fr-FR", {
+          maximumFractionDigits: 1,
+        });
+      };
+      return `S'arrêter : un corps à ${body(false)} °C, et toute la journée pour récupérer. Une heure de plus : on avance, mais le corps monte à ${body(true)} °C. L'alerte est à 38. Dans les deux cas, l'abri est prêt à temps.`;
+    }
+    case "signs":
+      return "Monter l'abri : une demi-heure d'effort, perdue si rien ne vient. Rester assis : rien à perdre, sauf si la tempête vient. Personne ne peut vous dire laquelle est la bonne.";
+    case "measures":
+      return `Y retourner : une heure et demie de marche et de mesures, à la fraîche, et vous saurez pour le vent. Vous recoucher : plus de repos, mais la même question. Il fait ${Math.round(airTemperature(hourOf(day)))} °C.`;
+    case "reading":
+      return "Rien à décider : les mesures sont finies. « Rentrer » vous ramène au camp avant la chaleur.";
+    case "crates":
+      return "Attendre : elle partira chercher un coin plus frais. Les biscuits : vous mangez tout de suite, il en manquera un peu sur la route. Dans les deux cas, pas de main sous les caisses.";
+    case "tidy":
+      return isCalm(day)
+        ? "Préparer : une demi-heure, et demain vous partez sans chercher vos chaussettes. Dormir : plus de repos, et le sac attend."
+        : "Protéger le camp : une demi-heure d'effort, et des panneaux propres après la tempête. Dormir : plus de repos, et un coup de balai demain.";
+    case "storm":
+      return "Faites ce que dit l'écran. Il n'y a qu'une chose à faire, et c'est la bonne.";
+    case "voice":
+      return decided(day).radio === "panel"
+        ? "Rien à décider. « Rester en ligne » : la radio est branchée sur le panneau solaire, elle tiendra."
+        : "L'allumer : l'équipe sait que vous allez bien, et la batterie baisse un peu. Attendre : la batterie est gardée, mais l'équipe passe l'après-midi sans nouvelles.";
+    case "calm":
+      return "Rien à décider. Le téléphone n'a rien à dire, alors il ne dit rien. Essayez, ça repose.";
+    case "end":
       return day.stayed === true
-        ? "Recommencez en changeant un seul choix : à la station météo, rentrez dès l'alerte. Comparez la température de votre corps."
-        : "Recommencez en changeant un seul choix : à la station météo, finissez les mesures. Comparez le lendemain.";
+        ? "Recommencez en changeant un seul choix : à la station météo, rentrez dès l'alerte. Comparez vos deux lendemains."
+        : "Recommencez en changeant un seul choix : à la station météo, finissez les mesures. Comparez vos deux lendemains.";
   }
 }
 
@@ -297,6 +405,12 @@ const guesses: Partial<Record<Step, string>> = {
   snake: "rester dans une tente",
   sleep: "dormir",
   recap: "lire un bilan",
+  signs: "regarder l'horizon",
+  measures: "vous reposer",
+  crates: "prendre un petit déjeuner",
+  tidy: "ne rien faire",
+  calm: "ranger un téléphone",
+  end: "lire un bilan",
 };
 const insistence = [
   "Vous n'avez pas répondu. Je repose la question : vous voulez de l'aide ?",

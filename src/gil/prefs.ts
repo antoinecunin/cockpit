@@ -46,9 +46,14 @@ export function savePrefs(prefs: Prefs): void {
   }
 }
 
-/** L'explorateur est épuisé : Gil veille, et attend qu'on l'appelle. */
+/** L'explorateur est épuisé, ou en pleine tempête : Gil veille, et attend qu'on l'appelle. */
 export const isExhausted = (step: Step) =>
-  step === "blurred" || step === "shade" || step === "wet" || step === "drink";
+  step === "blurred" ||
+  step === "shade" ||
+  step === "wet" ||
+  step === "drink" ||
+  step === "storm" ||
+  step === "voice";
 
 /** Ce que Gil dit sans qu'on lui demande : proposer son aide, commenter, raconter. */
 export type Kind = "help" | "remark" | "story";

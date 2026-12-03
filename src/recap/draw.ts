@@ -210,17 +210,13 @@ export async function drawBoard(board: Board, options: DrawOptions): Promise<Blo
     ),
   ]);
 
-  const width = narrow ? 620 : 1640;
+  const count = board.cases.length;
+  // deux rangs : avec le lendemain, la planche s'élargit et garde sa hauteur
+  const width = narrow ? 620 : count > 6 ? 2120 : 1640;
   const inner = width - MARGIN * 2;
-  const perRow = narrow ? 1 : board.cases.length > 4 ? 3 : 2;
-  const rows: Case[][] = [];
-  if (board.cases.length === 5 && !narrow) {
-    rows.push(board.cases.slice(0, 2), board.cases.slice(2));
-  } else {
-    for (let i = 0; i < board.cases.length; i += perRow) {
-      rows.push(board.cases.slice(i, i + perRow));
-    }
-  }
+  const rows: Case[][] = narrow
+    ? board.cases.map((c) => [c])
+    : [board.cases.slice(0, Math.floor(count / 2)), board.cases.slice(Math.floor(count / 2))];
   const grid = url === undefined ? undefined : qrCode(url);
   const header = narrow ? 262 : HEADER;
   const footerTop = header + rows.length * (CASE_HEIGHT + GUTTER) + 4;

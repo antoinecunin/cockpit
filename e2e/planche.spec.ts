@@ -26,6 +26,15 @@ async function play(page: Page, bold: boolean) {
   await press(page, "Bonne nuit");
 }
 
+/** Le lendemain, après avoir attendu un jour et chassé la vipère. */
+async function playRestDay(page: Page) {
+  await press(page, "Vivre le lendemain");
+  await press(page, /Attendre qu'elle parte/);
+  await press(page, /Protéger le camp/);
+  await press(page, "Je reste");
+  await press(page, "Le ranger");
+}
+
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
@@ -35,15 +44,19 @@ test("la planche raconte la journée jouée, s'ouvre au clavier et se téléchar
 }) => {
   await page.goto("/?qr");
   await play(page, true);
+  await playRestDay(page);
   await expect(tool(page).getByText(/Et si vous/)).toBeVisible();
-  const open = tool(page).getByRole("button", { name: "Voir ma journée en BD" });
+  const open = tool(page).getByRole("button", { name: "Voir mes deux jours en BD" });
   await expect(open).toBeEnabled({ timeout: 20_000 });
   await open.press("Enter");
 
-  const dialog = page.getByRole("dialog", { name: "Ma journée en BD" });
+  const dialog = page.getByRole("dialog", { name: "Mes deux jours en BD" });
   const board = dialog.getByRole("img");
   await expect(board).toBeVisible();
-  await expect(board).toHaveAttribute("alt", /En plein soleil[\s\S]*Je finis les mesures/);
+  await expect(board).toHaveAttribute(
+    "alt",
+    /En plein soleil[\s\S]*Je finis les mesures[\s\S]*La tempête passe sur le camp/,
+  );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   const download = page.waitForEvent("download");

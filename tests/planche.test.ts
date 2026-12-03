@@ -36,6 +36,22 @@ describe("planche", () => {
     expect(boardOf({ step: "recap" }).cases).toHaveLength(4);
   });
 
+  it("ajoute le lendemain quand il a été joué", () => {
+    const end = (day: Partial<Day>) => boardOf({ ...careful, step: "end", ...day });
+    expect(
+      end({})
+        .cases.slice(6)
+        .map((c) => c.image),
+    ).toEqual(["horizon", "tempete"]);
+    expect(end({ tarp: true }).cases.at(-1)?.image).toBe("abri");
+    expect(end({ seed: 1 }).cases.at(-1)?.image).toBe("voyage-soir");
+    expect(
+      end({ raid: "postpone", measured: true })
+        .cases.slice(6)
+        .map((c) => c.image),
+    ).toEqual(["station-finir", "camp-tempete"]);
+  });
+
   it("montre les vrais temps, et seulement s'ils existent", () => {
     const words = inWords(
       boardOf({
@@ -53,6 +69,8 @@ describe("planche", () => {
   it("dit ce qu'un autre choix aurait changé, dans le bon sens", () => {
     expect(whatIf(bold)).toMatch(/80\sL d'eau en moins/);
     expect(whatIf(careful)).not.toBe(whatIf(bold));
+    expect(whatIf(careful)).toContain("vous auriez su quand monter l'abri");
+    expect(whatIf({ ...careful, seed: 1 })).toContain("vous auriez su que rien ne viendrait");
     expect(whatIf({ step: "recap" })).toContain("sauté");
   });
 });
