@@ -267,7 +267,8 @@ export async function createScene(
     guard.spotted.visible = view.guard === "snake";
     if (view.guard === "sweep") {
       // il longe les panneaux, brosse levée
-      standOn(guard.body, 5.4 + Math.sin(round * 4) * 1.4, -3.65, 0);
+      const x = 5.4 + Math.sin(round * 4) * 1.4;
+      standOn(guard.body, x, -3.45 + (x - 4.5) * 0.12, -0.12);
       guard.brush.rotation.y = Math.PI;
     } else if (view.guard === "snake") {
       standOn(guard.body, -5.5, 5, 0.05);

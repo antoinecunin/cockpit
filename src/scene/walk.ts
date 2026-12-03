@@ -128,6 +128,8 @@ function reveal({ mesh, perMark, gap }: Trail, metres: number): void {
 const lines = {
   out: { explorer: 0, truck: -1.7, truckAhead: -4.2 },
   back: { explorer: 1, truck: -3.6, truckAhead: 4.2 },
+  /** Au camp, pas de traces à éviter, mais des panneaux solaires à ne pas toucher. */
+  camp: { explorer: 0, truck: -1.4 },
 };
 
 /** Durée d'un trajet à l'écran, en secondes. */
@@ -189,7 +191,7 @@ export function createWalk(
       const shot = shots[index] ?? shots[0];
       const inShot = Math.min(1, travelled / SHOT_SECONDS - order);
       const walked = inShot * SHOT_LENGTH;
-      const line = back ? lines.back : lines.out;
+      const line = { ...(back ? lines.back : lines.out), ...(shot.sand ? {} : lines.camp) };
       const way = back ? -1 : 1;
       const along = back ? SHOT_LENGTH - walked : walked;
 
