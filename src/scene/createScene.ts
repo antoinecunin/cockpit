@@ -1,0 +1,220 @@
+import {
+  DirectionalLight,
+  type Group,
+  LinearSRGBColorSpace,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Quaternion,
+  Timer,
+  Vector3,
+  WebGLRenderer,
+} from "three";
+import { addBeacon, addCamp, BEACON } from "./camp";
+import { addExplorer, type Gesture } from "./explorer";
+import { groundHeight } from "./ground";
+import { createInkRenderer, inkUniforms } from "./ink";
+import { addNature } from "./nature";
+import { addGuard, addTruck } from "./robots";
+import { applySky } from "./sky";
+import { World } from "./world";
+
+type Place = "camp" | "shade" | "beacon" | "night";
+
+function placeAt(hour: number): Place {
+  if (hour > 21.5 || hour < 5) return "night";
+  if (hour > 13 && hour < 17) return "shade";
+  if (hour > 8.5 && hour <= 13) return "beacon";
+  return "camp";
+}
+
+interface Setup {
+  explorer?: { x: number; z: number; angle: number; gesture: Gesture; backpack: boolean };
+  truck: { x: number; z: number; angle: number };
+}
+
+const setups: Record<Place, Setup> = {
+  camp: {
+    explorer: { x: -1.7, z: 4.4, angle: 0.35, gesture: "phone", backpack: true },
+    truck: { x: 0.6, z: -0.6, angle: -0.45 },
+  },
+  shade: {
+    explorer: { x: -2.3, z: -4.4, angle: 0.35, gesture: "drink", backpack: false },
+    truck: { x: 1.2, z: -1.2, angle: -0.45 },
+  },
+  beacon: {
+    explorer: {
+      x: BEACON.x - 3.2,
+      z: BEACON.z + 1.9,
+      angle: 1.45,
+      gesture: "idle",
+      backpack: true,
+    },
+    truck: { x: BEACON.x - 7.4, z: BEACON.z + 0.2, angle: 0.1 },
+  },
+  night: { truck: { x: 0.6, z: -0.6, angle: -0.45 } },
+};
+
+/** Budget de pixels : au-delà, l'image est calculée plus petite puis agrandie. */
+const MAX_PIXELS = 1.35e6;
+
+function standOn(object: Group, x: number, z: number, angle: number): void {
+  object.position.set(x, groundHeight(x, z), z);
+  object.rotation.set(0, angle, 0);
+}
+
+/** Incline un véhicule selon la pente. */
+function followSlope(object: Group): void {
+  const { x, z } = object.position;
+  const normal = new Vector3(
+    groundHeight(x - 1, z) - groundHeight(x + 1, z),
+    2,
+    groundHeight(x, z - 1) - groundHeight(x, z + 1),
+  ).normalize();
+  object.quaternion.premultiply(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), normal));
+}
+
+export interface SceneHandle {
+  camera: PerspectiveCamera;
+  setHour(hour: number): void;
+  dispose(): void;
+}
+
+export interface SceneOptions {
+  hour: number;
+  /** Appelé avant chaque image, une fois la caméra placée. */
+  onFrame?: (seconds: number, camera: PerspectiveCamera) => void;
+}
+
+export async function createScene(
+  canvas: HTMLCanvasElement,
+  { hour: startHour, onFrame }: SceneOptions,
+): Promise<SceneHandle> {
+  const world = new World();
+  addNature(world);
+  addCamp(world);
+  const beacon = addBeacon(world);
+  const truck = addTruck(world);
+  const guard = addGuard(world);
+  const explorer = await addExplorer(world);
+
+  const sun = new DirectionalLight(0xffffff, Math.PI);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(3072, 3072);
+  const area = { left: -110, right: 110, top: 95, bottom: -70, near: 1, far: 520 };
+  Object.assign(sun.shadow.camera, area);
+  sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.1;
+  world.scene.add(sun, sun.target);
+
+  const renderer = new WebGLRenderer({ canvas });
+  renderer.outputColorSpace = LinearSRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  const uniforms = inkUniforms();
+  const ink = createInkRenderer(renderer, world, uniforms);
+  const camera = new PerspectiveCamera(34, 1, 0.1, 900);
+
+  const resize = () => {
+    const { clientWidth: width, clientHeight: height } = canvas;
+    if (!width || !height) return;
+    ink.resize(
+      width,
+      height,
+      Math.min(2, devicePixelRatio, Math.sqrt(MAX_PIXELS / (width * height))),
+    );
+    camera.aspect = width / height;
+    camera.fov = camera.aspect < 1.2 ? 44 : 34;
+    camera.updateProjectionMatrix();
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  resize();
+
+  let pointer = 0;
+  const onPointer = (e: PointerEvent) => {
+    pointer = e.clientX / innerWidth - 0.5;
+  };
+  addEventListener("pointermove", onPointer);
+
+  const stillness = matchMedia("(prefers-reduced-motion: reduce)");
+  const timer = new Timer();
+  let hour = startHour;
+  let goal = startHour;
+  let shadowHour = Number.NaN;
+  let place: Place | undefined;
+  let sway = 0;
+  let frame = 0;
+
+  const enter = (next: Place) => {
+    place = next;
+    const setup = setups[next];
+    standOn(truck, setup.truck.x, setup.truck.z, setup.truck.angle);
+    followSlope(truck);
+    // à 1,5 km du camp, la balise ne se voit pas depuis les tentes
+    beacon.visible = next === "beacon";
+    explorer.body.visible = setup.explorer !== undefined;
+    if (setup.explorer) {
+      standOn(explorer.body, setup.explorer.x, setup.explorer.z, setup.explorer.angle);
+      explorer.backpack.visible = setup.explorer.backpack;
+      explorer.play(setup.explorer.gesture);
+    }
+    shadowHour = Number.NaN;
+  };
+
+  const aim = () => {
+    const narrow = camera.aspect < 1.2;
+    if (place === "beacon") {
+      const x = BEACON.x - 2.6;
+      const z = BEACON.z + (narrow ? 14 : 13);
+      camera.position.set(x + sway * 2.5, groundHeight(x, z) + 1.6, z);
+      camera.lookAt(x + 0.4, groundHeight(BEACON.x, BEACON.z) + (narrow ? 1.6 : 2.6), BEACON.z - 4);
+    } else {
+      camera.position.set((narrow ? -0.6 : 0.75) + sway * 3.5, 1.85, 18.4);
+      camera.lookAt(narrow ? -0.8 : 0.7, narrow ? 3.2 : 3.9, -6);
+    }
+    camera.updateMatrixWorld();
+  };
+
+  renderer.setAnimationLoop(() => {
+    timer.update();
+    const seconds = Math.min(0.1, timer.getDelta());
+    const still = stillness.matches;
+    hour += (goal - hour) * (still ? 1 : Math.min(1, seconds * 2.8));
+    if (Math.abs(goal - hour) < 0.002) hour = goal;
+    const next = placeAt(goal);
+    if (next !== place) enter(next);
+    applySky(hour, uniforms, sun);
+
+    if (!still) {
+      explorer.tick(seconds);
+      uniforms.boil.value = (Math.floor(timer.getElapsed() / 0.52) * 1.7) % 50;
+    }
+    const round = still ? 0 : timer.getElapsed() / 9;
+    standOn(guard, -5.6 + Math.sin(round) * 1.5, 2.6 + Math.cos(round) * 0.7, round + Math.PI);
+
+    sway += (pointer - sway) * (still ? 0 : 0.04);
+    aim();
+    onFrame?.(seconds, camera);
+
+    // les ombres sont refaites quand le soleil bouge, et de temps en temps pour les personnages
+    const sunMoved = !(Math.abs(hour - shadowHour) < 0.01);
+    if (sunMoved) shadowHour = hour;
+    renderer.shadowMap.needsUpdate = sunMoved || (!still && ++frame % 8 === 0);
+    ink.render(camera);
+  });
+
+  return {
+    camera,
+    setHour(next) {
+      goal = next;
+    },
+    dispose() {
+      renderer.setAnimationLoop(null);
+      observer.disconnect();
+      removeEventListener("pointermove", onPointer);
+      ink.dispose();
+      renderer.dispose();
+    },
+  };
+}
