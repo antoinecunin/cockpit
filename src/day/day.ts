@@ -10,6 +10,7 @@ export const steps = [
   "walk",
   "beacon",
   "back",
+  "pump",
   "blurred",
   "shade",
   "wet",
@@ -27,7 +28,9 @@ export interface Choices {
   /** Un panneau pliant en plus dans le sac, ou la radio allumée deux heures par jour. */
   radio?: "panel" | "rationed";
   cleaner?: "me" | "guard";
+  /** Rester finir le relevé : il donne le vent de demain sur la route du raid. */
   stayed?: boolean;
+  pump?: "now" | "later";
   /** Temps de réaction médian au matin et au soir, en millisecondes. */
   morningReflex?: number;
   eveningReflex?: number;
@@ -35,6 +38,7 @@ export interface Choices {
   normalScreen?: number;
   simpleScreen?: number;
   raid?: "leave" | "postpone";
+  snake?: "watch" | "chase";
 }
 
 export interface Day extends Choices {
@@ -54,6 +58,12 @@ export const WALK_HOURS = 0.6;
 const DAWN = 6.35;
 const CLEANING_HOURS = 0.5;
 const EXTRA_HOURS = 0.5;
+const PUMP = 13;
+const REPAIR_HOURS = 1;
+/** Au-delà, une nuit ne suffit pas à récupérer. */
+const PEAK_LIMIT = 38.35;
+/** Litres perdus selon qu'on répare la fuite tout de suite ou le soir. */
+export const leakLitres = { now: 10, later: 90 };
 
 /** Heure à laquelle il faut partir pour arriver avant la chaleur. */
 export const leaveBefore = Math.round((lastSafeHour() - WALK_HOURS) * 2) / 2;
@@ -84,18 +94,37 @@ export const returnHour = (day: Day) => alertHour(day) + (day.stayed ? EXTRA_HOU
 export function activities(day: Day): Activity[] {
   const back = returnHour(day);
   const camp = back + WALK_HOURS;
+  const repaired = PUMP + (day.pump === "now" ? REPAIR_HOURS : 0);
   return [
     ...untilBeacon(day, back),
     { from: back, to: camp, watts: 380, shade: false },
-    { from: camp, to: 15, watts: 125, shade: true },
+    { from: camp, to: PUMP, watts: 125, shade: true },
+    { from: PUMP, to: repaired, watts: 300, shade: false },
+    { from: repaired, to: 15, watts: 125, shade: true },
     { from: 15, to: 16, watts: 105, shade: true, cooling: true },
     { from: 16, to: 24, watts: 110, shade: true },
   ];
 }
 
 /** Température la plus haute atteinte dans la journée. */
-export const bodyPeak = (day: Day) =>
-  bodyTemperature(activities(day), returnHour(day) + WALK_HOURS);
+export function bodyPeak(day: Day): number {
+  const today = activities(day);
+  const efforts = [returnHour(day) + WALK_HOURS, PUMP + REPAIR_HOURS];
+  return Math.max(...efforts.map((hour) => bodyTemperature(today, hour)));
+}
+
+/** Ce qui arrive le lendemain, d'après les choix de la journée. */
+export function tomorrow(day: Day): string {
+  if (day.raid === "postpone") {
+    return day.stayed
+      ? "Un jour à l'ombre. Le raid partira reposé, et le vent est connu."
+      : "Retour à la balise à l'aube, pour finir le relevé. Le raid attendra.";
+  }
+  if (day.stayed) return "Départ à l'aube, les jambes lourdes. Abri monté avant le vent de midi.";
+  return day.radio === "panel"
+    ? "Vent de sable à midi. Cinq heures à couvert, avec le QG à la radio."
+    : "Vent de sable à midi. Cinq heures à couvert, radio éteinte. Le QG s'inquiète.";
+}
 
 export function hourOf(day: Day): number {
   switch (day.step) {
@@ -111,6 +140,8 @@ export function hourOf(day: Day): number {
       return alertHour(day);
     case "back":
       return returnHour(day) + WALK_HOURS;
+    case "pump":
+      return PUMP;
     case "blurred":
     case "shade":
     case "wet":
@@ -130,7 +161,7 @@ export function advice(day: Day): "leave" | "postpone" {
     day.morningReflex !== undefined &&
     day.eveningReflex !== undefined &&
     day.eveningReflex > day.morningReflex * 1.2;
-  return day.stayed || slower ? "postpone" : "leave";
+  return bodyPeak(day) > PEAK_LIMIT || slower ? "postpone" : "leave";
 }
 
 /** « 6 h 20 », arrondi à cinq minutes. */

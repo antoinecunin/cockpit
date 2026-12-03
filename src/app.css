@@ -252,6 +252,7 @@ main {
 
 /* Bilan */
 .lines {
+  margin-top: 0.9rem;
   border-top: 3px solid;
 }
 .lines div {
@@ -303,6 +304,12 @@ main {
   color: #ff6a4d;
   background: #120808;
 }
+@media (hover: hover) {
+  .screen.night .choice:hover {
+    background: #4a1812;
+  }
+}
+.screen.night .choice,
 .screen.night button {
   color: #ff8a6e;
   background: #2a0f0c;

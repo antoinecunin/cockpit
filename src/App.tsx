@@ -8,7 +8,7 @@ import { SceneView } from "./SceneView";
 const chapters: { label: string; from: Step }[] = [
   { label: "Matin", from: "dawn" },
   { label: "Balise", from: "walk" },
-  { label: "15 h", from: "blurred" },
+  { label: "Après-midi", from: "pump" },
   { label: "Soir", from: "evening" },
   { label: "Nuit", from: "snake" },
 ];

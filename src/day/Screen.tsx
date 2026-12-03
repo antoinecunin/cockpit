@@ -11,9 +11,11 @@ import {
   type Day,
   departure,
   hourOf,
+  leakLitres,
   leaveBefore,
   returnHour,
   type Step,
+  tomorrow,
 } from "./day";
 import { Reflex } from "./Reflex";
 
@@ -125,7 +127,7 @@ function Blurred({ day, onNext }: Props) {
         <dl className="figures">
           <Figure value={degrees(airTemperature(15))} label="dans l'air" />
           <Figure value={degrees(body, 1)} label="votre corps" />
-          <Figure value={litres(water.left)} label="eau au camp" />
+          <Figure value={litres(water.left - leakLitres.now)} label="eau au camp" />
           <Figure value={`${food.daysLeft} jours`} label="de vivres" />
         </dl>
         <div className="menu">
@@ -165,15 +167,16 @@ function FirstOrder({ onNext }: Pick<Props, "onNext">) {
 function Recap({ day, onNext }: Props) {
   return (
     <>
-      <h2>Votre jour 37</h2>
+      <h2>Le lendemain</h2>
+      <p>{tomorrow(day)}</p>
       <dl className="lines">
         <div>
           <dt>Corps, au plus haut</dt>
           <dd>{degrees(bodyPeak(day), 1)}</dd>
         </div>
         <div>
-          <dt>Relevé de la balise</dt>
-          <dd>{day.stayed ? "complet" : "à finir"}</dd>
+          <dt>Eau restante au camp</dt>
+          <dd>{litres(water.left - leakLitres[day.pump ?? "later"])}</dd>
         </div>
         {day.normalScreen !== undefined && day.simpleScreen !== undefined && (
           <div>
@@ -191,10 +194,6 @@ function Recap({ day, onNext }: Props) {
             </dd>
           </div>
         )}
-        <div>
-          <dt>Raid de 4 jours</dt>
-          <dd>{day.raid === "postpone" ? "repoussé" : "départ demain"}</dd>
-        </div>
       </dl>
       <p className="small">
         Météo et corps simulés. Seuls vos temps de réponse sont mesurés, et ils restent ici.
@@ -213,27 +212,29 @@ const screens: Record<Step, Render> = {
     <>
       <Status hour={hourOf(day)} />
       <h2>Partez avant {clock(leaveBefore)}.</h2>
-      <p>Après, il fera trop chaud pour marcher chargé.</p>
+      <p>La balise est à 1,5 km. Elle mesure le vent sur la route du raid de demain.</p>
       <dl className="figures">
         <Figure value={litres(water.left)} label="eau au camp" />
         <Figure value={`${food.daysLeft} jours`} label={`de vivres, il en faut ${DAYS_LEFT}`} />
-        <Figure value={litres(raid.litres)} label="chargés pour le raid" />
-        <Figure value={`2 j sur ${raid.days}`} label="radio trop courte" alert />
+        <Figure value="47 °C" label="prévus à 15 h" alert />
+        <Figure value="35 min" label="jusqu'à la balise" />
       </dl>
       <button type="button" onClick={() => onNext()}>
-        Régler la radio
+        Commencer la journée
       </button>
     </>
   ),
   radio: ({ day, onNext }) => (
     <>
       <Status hour={hourOf(day)} />
-      <h2>La radio lâche au jour 2.</h2>
-      <p>Le raid de demain en dure {raid.days}.</p>
+      <h2>Demain, la radio sera trop courte.</h2>
+      <p>
+        Elle tient 2 jours. Le raid en dure {raid.days}, avec {litres(raid.litres)} d'eau.
+      </p>
       <div className="choices">
         <Choice
           title="Emporter un panneau"
-          cost="Elle tient 4 jours. 1 kg de plus."
+          cost="Joignable 4 jours. 1 kg de plus."
           onClick={() => onNext({ radio: "panel" })}
         />
         <Choice
@@ -267,6 +268,7 @@ const screens: Record<Step, Render> = {
     <>
       <Status hour={hourOf(day)} />
       <Reflex
+        title="Êtes-vous bien réveillé ?"
         action="Partir à la balise"
         onDone={(ms) => onNext(ms === undefined ? {} : { morningReflex: ms })}
       />
@@ -294,8 +296,8 @@ const screens: Record<Step, Render> = {
     return (
       <>
         <Status hour={hour} />
-        <h2>Faites demi-tour.</h2>
-        <p>Votre corps atteint le seuil. Le camp est à 35 minutes.</p>
+        <h2>Rentrez au camp.</h2>
+        <p>Votre corps atteint le seuil. Il manque la fin du relevé du vent.</p>
         <dl className="figures">
           <Figure value={degrees(BODY_ALERT, 1)} label="votre corps" alert />
           <Figure value={degrees(airTemperature(hour))} label="dans l'air" />
@@ -303,7 +305,7 @@ const screens: Record<Step, Render> = {
         <div className="choices">
           <Choice
             title="Rentrer"
-            cost="Le relevé de la balise attendra."
+            cost="35 minutes. Le vent de demain restera inconnu."
             onClick={() => onNext({ stayed: false })}
           />
           <Choice
@@ -333,6 +335,25 @@ const screens: Record<Step, Render> = {
       </button>
     </>
   ),
+  pump: ({ day, onNext }) => (
+    <>
+      <Status hour={hourOf(day)} link="Liaison coupée" />
+      <h2>Un réservoir fuit.</h2>
+      <p>Le robinet a travaillé avec la chaleur. {degrees(airTemperature(hourOf(day)))} dehors.</p>
+      <div className="choices">
+        <Choice
+          title="Réparer maintenant"
+          cost={`Une heure au soleil. ${leakLitres.now} L perdus.`}
+          onClick={() => onNext({ pump: "now" })}
+        />
+        <Choice
+          title="Attendre le soir"
+          cost={`À l'ombre. ${leakLitres.later} L perdus : une semaine d'eau.`}
+          onClick={() => onNext({ pump: "later" })}
+        />
+      </div>
+    </>
+  ),
   blurred: (props) => <Blurred {...props} />,
   shade: ({ onNext }) => <FirstOrder onNext={onNext} />,
   wet: ({ onNext }) => (
@@ -348,7 +369,7 @@ const screens: Record<Step, Render> = {
     <Order
       icon="drink"
       title="Buvez"
-      text="Petites gorgées. Le QG est prévenu."
+      text="Petites gorgées. Un message court part au QG."
       action="C'est bu"
       onDone={() => onNext()}
     />
@@ -357,7 +378,8 @@ const screens: Record<Step, Render> = {
     <>
       <Status hour={hourOf(day)} />
       <Reflex
-        action="Voir le bilan"
+        title="Avez-vous récupéré ?"
+        action="Voir le conseil"
         onDone={(ms) => onNext(ms === undefined ? {} : { eveningReflex: ms })}
       />
     </>
@@ -372,16 +394,24 @@ const screens: Record<Step, Render> = {
         <p>
           {wait
             ? "Votre corps a trop encaissé aujourd'hui. Le raid peut attendre un jour."
-            : "Votre corps a récupéré. Le raid peut commencer à l'aube."}
+            : day.stayed === false
+              ? "Votre corps a récupéré. Le vent de demain, lui, reste inconnu."
+              : "Votre corps a récupéré. Le raid peut commencer à l'aube."}
         </p>
         <dl className="figures">
           <Figure value={degrees(bodyPeak(day), 1)} label="au plus haut" alert={wait} />
           <Figure value={degrees(bodyTemperature(activities(day), hour), 1)} label="maintenant" />
+          <Figure
+            value={day.stayed ? "Midi" : "Inconnu"}
+            label={day.stayed ? "vent de sable demain" : "vent de demain"}
+            alert={!day.stayed}
+          />
+          <Figure value={day.radio === "panel" ? "4 jours" : "2 h/jour"} label="de radio" />
         </dl>
         <div className="choices">
           <Choice
             title="Partir demain"
-            cost={day.radio === "panel" ? "Joignable les 4 jours." : "Joignable 2 h par jour."}
+            cost={`${raid.days} jours de marche avec QrX16.`}
             onClick={() => onNext({ raid: "leave" })}
           />
           <Choice
@@ -397,17 +427,30 @@ const screens: Record<Step, Render> = {
     <>
       <Status hour={hourOf(day)} />
       <h2>N'ouvrez pas la tente.</h2>
-      <p>CH2019 voit un serpent à 6 m. Il l'éclaire et le suit.</p>
-      <button type="button" onClick={() => onNext()}>
-        Je reste dedans
-      </button>
+      <p>CH2019 éclaire une vipère à 6 m.</p>
+      <div className="choices">
+        <Choice
+          title="La suivre de loin"
+          cost="Elle part quand elle veut."
+          onClick={() => onNext({ snake: "watch" })}
+        />
+        <Choice
+          title="La chasser"
+          cost="Plus rapide. Où ira-t-elle ?"
+          onClick={() => onNext({ snake: "chase" })}
+        />
+      </div>
     </>
   ),
   sleep: ({ day, onNext }) => (
     <>
       <Status hour={hourOf(day)} />
       <h2>Dormez.</h2>
-      <p>Il est reparti vers la dune. CH2019 veille.</p>
+      <p>
+        {day.snake === "chase"
+          ? "Elle s'est glissée sous les caisses. Demain, regardez avant d'y mettre la main."
+          : "Elle est repartie vers la dune. CH2019 reprend sa ronde."}
+      </p>
       <button type="button" onClick={() => onNext()}>
         Bonne nuit
       </button>

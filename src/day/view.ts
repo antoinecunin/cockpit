@@ -2,13 +2,14 @@ import type { ActName } from "../gil/script";
 import type { View } from "../scene/createScene";
 import { type Day, hourOf, type Step } from "./day";
 
-/** Durée des trajets à l'écran, en secondes. */
-export const travel: Partial<Record<Step, number>> = { walk: 8, back: 5 };
+/** Durée des trajets à l'écran, en secondes : cinq pas par plan. */
+export const travel: Partial<Record<Step, number>> = { walk: 8, back: 5.333 };
 
 const places: Partial<Record<Step, View["place"]>> = {
   walk: "walk",
   beacon: "beacon",
   back: "back",
+  pump: "leak",
   blurred: "shade",
   shade: "shade",
   wet: "shade",
@@ -30,13 +31,12 @@ function guardOf({ step, cleaner }: Day): View["guard"] {
 }
 
 export function viewOf(day: Day): View {
-  const seconds = travel[day.step];
   return {
     place: places[day.step] ?? "camp",
     hour: hourOf(day),
     dusty: isDusty(day),
+    leaking: day.step === "pump" || (day.pump === "later" && hourOf(day) === 15),
     guard: guardOf(day),
-    ...(seconds === undefined ? {} : { seconds }),
   };
 }
 
@@ -46,6 +46,6 @@ export function actOf(day: Day): ActName | undefined {
   if (place === "walk" || place === "back") return undefined;
   if (place !== "camp") return place;
   if (day.step === "evening" || day.step === "decision") return "evening";
-  if (day.step === "panels" || day.step === "reflex") return day.radio ?? "dawn";
-  return "dawn";
+  if (day.step === "panels" || day.step === "reflex") return day.radio ?? "radio";
+  return day.step === "dawn" ? "dawn" : "radio";
 }

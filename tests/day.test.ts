@@ -7,9 +7,11 @@ import {
   clock,
   type Day,
   departure,
+  leakLitres,
   leaveBefore,
   newDay,
   steps,
+  tomorrow,
 } from "../src/day/day";
 
 describe("journée", () => {
@@ -35,6 +37,23 @@ describe("journée", () => {
     expect(bodyPeak(stayed)).toBeGreaterThan(bodyPeak(newDay));
     expect(advice(newDay)).toBe("leave");
     expect(advice(stayed)).toBe("postpone");
+  });
+
+  it("réparer la fuite en plein soleil fait chauffer, attendre coûte de l'eau", () => {
+    const now = bodyPeak({ ...newDay, pump: "now" });
+    expect(now).toBeGreaterThanOrEqual(bodyPeak({ ...newDay, pump: "later" }));
+    expect(leakLitres.later).toBeGreaterThan(leakLitres.now);
+  });
+
+  it("raconte un lendemain différent pour chaque pari", () => {
+    const days: Day[] = [
+      { ...newDay, raid: "leave", stayed: true },
+      { ...newDay, raid: "leave", stayed: false, radio: "panel" },
+      { ...newDay, raid: "leave", stayed: false, radio: "rationed" },
+      { ...newDay, raid: "postpone", stayed: true },
+      { ...newDay, raid: "postpone", stayed: false },
+    ];
+    expect(new Set(days.map(tomorrow)).size).toBe(days.length);
   });
 
   it("conseille d'attendre si les réflexes sont restés lents", () => {

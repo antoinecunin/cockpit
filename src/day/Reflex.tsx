@@ -5,12 +5,13 @@ const TRIES = 3;
 type Phase = "ready" | "waiting" | "go" | "early";
 
 interface Props {
+  title: string;
   action: string;
   onDone: (median?: number) => void;
 }
 
 /** Test de vigilance inspiré du PVT : toucher dès que l'écran devient jaune, trois fois. */
-export function Reflex({ action, onDone }: Props) {
+export function Reflex({ title, action, onDone }: Props) {
   const [phase, setPhase] = useState<Phase>("ready");
   const [times, setTimes] = useState<number[]>([]);
   const shownAt = useRef(0);
@@ -58,7 +59,7 @@ export function Reflex({ action, onDone }: Props) {
 
   return (
     <>
-      <h2>Êtes-vous bien réveillé ?</h2>
+      <h2>{title}</h2>
       <p>Touchez dès que le bouton devient jaune. Trois fois.</p>
       <button type="button" className={`pad ${phase}`} onClick={touch}>
         {label}
