@@ -39,6 +39,7 @@ export interface Message {
 
 /** L'alerte s'arrête un peu sous le seuil, sinon elle clignoterait. */
 const CALM = BODY_ALERT - 0.1;
+const WARM = 37.65;
 const SURGE_BODY = 38.7;
 const SURGE_HEART = 138;
 /** Minutes d'un ordre. Pour le dépassement, il met d'abord quelques minutes à gagner l'ombre. */
@@ -83,10 +84,19 @@ export function doing(
   }
   if (order && (order.kind === "shade" || order.left <= ORDER_MINUTES - SURGE_DELAY)) {
     const activity = { ...now, watts: 105, shade: true, cooling: true };
-    return { ...still, activity, label: "À l'ombre, il se mouille" };
+    return {
+      ...still,
+      activity,
+      label: isNight(hour) ? "Il se mouille et boit" : "À l'ombre, il se mouille",
+    };
   }
   if (hour < WAKE || hour >= BEDTIME)
-    return { activity: asleep, label: "Il dort", walking: false, asleep: true };
+    return {
+      activity: asleep,
+      label: order ? "Grelot le réveille" : "Il dort",
+      walking: false,
+      asleep: true,
+    };
   const index = today.findIndex((a) => hour >= a.from && hour < a.to);
   return {
     activity: today[index] ?? asleep,
@@ -246,7 +256,7 @@ export const minutesPerSecond = ({ alert, order }: Sensor) =>
 /** L'état en toutes lettres. */
 export function state(sensor: Sensor): { level: "calm" | "warm" | "hot"; label: string } {
   if (sensor.alert) return { level: "hot", label: "Trop chaud" };
-  return reading(sensor).body >= 37.6
+  return sensor.body >= WARM
     ? { level: "warm", label: "Il chauffe" }
     : { level: "calm", label: "Tout va bien" };
 }
@@ -259,5 +269,5 @@ export function teamNews({ messages }: Sensor): string {
   if (!last) return "";
   return last.sentAt === undefined
     ? "Pas de réseau : le message attend."
-    : `L'équipe est prévenue, ${clock(last.sentAt)}.`;
+    : `L'équipe est prévenue depuis ${clock(last.sentAt)}.`;
 }
