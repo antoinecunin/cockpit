@@ -1,0 +1,66 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+async function expectAccessible(page: Page) {
+  // le lien de retour, hors de tout repère, appartient à Root.tsx
+  const results = await new AxeBuilder({ page }).exclude(".page > a").analyze();
+  expect(results.violations).toEqual([]);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+}
+
+const tool = (page: Page) => page.getByRole("region", { name: "Outil de l'explorateur" });
+const press = (page: Page, name: string | RegExp) =>
+  tool(page).getByRole("button", { name }).click();
+
+test("la page Sources sépare le vrai de l'inventé", async ({ page }) => {
+  await page.goto("/#sources");
+  const real = page.getByRole("region", { name: "C'est vrai" });
+  await expect(real.getByRole("heading", { name: "Le capteur vibre" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "C'est inventé ou simulé" })
+      .getByRole("heading", { name: "La température de son corps" }),
+  ).toBeVisible();
+  // chaque fiche vraie cite au moins une page
+  for (const fact of await real.locator(".facts > li").all()) {
+    await expect(fact.getByRole("link").first()).toHaveAttribute("href", /^https:/);
+  }
+  await expectAccessible(page);
+});
+
+test("sans journée commencée, l'équipe montre un exemple et le dit", async ({ page }) => {
+  await page.goto("/#equipe");
+  await expect(page.getByText("Voici une journée d'exemple")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Il a besoin d'aide." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Même outil, autre désert" })).toBeVisible();
+  await expectAccessible(page);
+});
+
+test("l'équipe suit la journée du visiteur, coupure comprise", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await press(page, "Commencer la journée");
+  await press(page, /L'allumer 2 h par jour/);
+  await press(page, /Nettoyer moi-même/);
+  await press(page, "Passer le test");
+  await press(page, "Arriver");
+  await press(page, /Finir les mesures/);
+  await press(page, "Arriver");
+  await page.evaluate(() => {
+    location.hash = "equipe";
+  });
+  await expect(page.getByRole("heading", { name: "Sans nouvelles depuis 1 h." })).toBeVisible();
+  await expect(page.getByText("Voici une journée d'exemple")).toBeHidden();
+  await expect(page.getByRole("cell", { name: /nettoyé les panneaux lui-même/ })).toBeVisible();
+  await expect(page.getByText("Radio allumée 2 h par jour, le soir.")).toBeVisible();
+  // la suite n'est pas dévoilée
+  await expect(page.getByText("vipère")).toBeHidden();
+  await expectAccessible(page);
+
+  // la journée a attendu
+  await page.getByRole("link", { name: "Retour à la journée" }).click();
+  await expect(tool(page).getByRole("heading", { name: "Un réservoir fuit." })).toBeVisible();
+});
