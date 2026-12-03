@@ -67,6 +67,8 @@ const setups: Record<Exclude<Place, "walk" | "back">, Setup> = {
 /** Budget de pixels : au-delà, l'image est calculée plus petite puis agrandie. */
 const MAX_PIXELS = 1.35e6;
 const MIN_PIXELS = 0.4e6;
+/** Le décor est redessiné 30 fois par seconde au plus : c'est assez fluide, et la carte graphique respire. */
+const FRAME_SECONDS = 1 / 30;
 
 function standOn(object: Group, x: number, z: number, angle: number, slope = false): void {
   object.position.set(x, groundHeight(x, z), z);
@@ -186,6 +188,7 @@ export async function createScene(
   let place: Place | undefined;
   let sway = 0;
   let frame = 0;
+  let pending = 0;
 
   const enter = (next: Place) => {
     place = next;
@@ -233,11 +236,17 @@ export async function createScene(
   renderer.setAnimationLoop(() => {
     timer.update();
     const elapsed = timer.getDelta();
-    const seconds = Math.min(0.1, elapsed);
     if (!frozen) watchSpeed(elapsed);
+    pending += elapsed;
+    if (pending < FRAME_SECONDS - 0.004) {
+      onFrame?.(Math.min(0.1, elapsed), camera);
+      return;
+    }
+    const seconds = Math.min(0.1, pending);
+    pending = 0;
     const still = frozen || stillness.matches;
     if (still && !redraw) {
-      onFrame?.(seconds, camera);
+      onFrame?.(Math.min(0.1, elapsed), camera);
       return;
     }
     redraw = false;
@@ -275,7 +284,7 @@ export async function createScene(
 
     sway += (pointer - sway) * (still ? 0 : 0.04);
     aim();
-    onFrame?.(seconds, camera);
+    onFrame?.(Math.min(0.1, elapsed), camera);
 
     // les ombres sont refaites quand le soleil bouge, et de temps en temps pour les personnages
     // (elles coûtent cher : jamais à chaque image, même quand l'heure défile)
