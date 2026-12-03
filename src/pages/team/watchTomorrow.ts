@@ -29,8 +29,8 @@ function away(day: Day): Moment[] {
     {
       hour: DEPARTURE,
       team: open
-        ? "Il part pour 4 jours. Sa radio reste allumée."
-        : `Il part pour 4 jours. Il éteint sa radio jusqu'à ${at(RADIO_CALL)}.`,
+        ? "Il part pour 4 jours. Sa radio reste allumée."
+        : `Il part pour 4 jours. Il éteint sa radio jusqu'à ${at(RADIO_CALL)}.`,
       there: isTired(day)
         ? "Il marche doucement. Il n'a pas fini de récupérer d'hier."
         : "Il marche devant, le 4x4 le suit.",
@@ -59,7 +59,7 @@ function away(day: Day): Moment[] {
   if (wind !== undefined) {
     all.push({
       hour: wind,
-      ...heard("« Ça y est. » Puis beaucoup de bruit."),
+      ...heard("« Ça y est. » Puis beaucoup de bruit."),
       there: isSheltered(day)
         ? "La tempête. Il est assis sous son abri."
         : "La tempête. Il est contre le 4x4, les yeux fermés.",
@@ -68,7 +68,7 @@ function away(day: Day): Moment[] {
     if (!knowsWind(day)) {
       all.push({
         hour: wind + 2,
-        ...(day.call === "now" ? { team: "« Je vais bien. » Il éteint aussitôt." } : {}),
+        ...(day.call === "now" ? { team: "« Je vais bien. » Il éteint aussitôt." } : {}),
         ...heard("Il ne parle pas. On reste en ligne."),
         there:
           day.call === "now"
@@ -106,8 +106,8 @@ function camp(day: Day): Moment[] {
       hour: 7.1,
       team:
         wind === undefined
-          ? "Ses mesures arrivent : pas de vent aujourd'hui."
-          : `Ses mesures arrivent : tempête à ${at(wind)}.`,
+          ? "Ses mesures arrivent : pas de vent aujourd'hui."
+          : `Ses mesures arrivent : tempête à ${at(wind)}.`,
       there: "Il a fini. Il rentre au camp.",
     });
   }
@@ -175,8 +175,8 @@ export function tomorrowSituation(day: Day): Situation {
     return {
       title: "Il va bien.",
       text: isAway(day)
-        ? "Il a appelé du milieu des dunes. Il lui reste 3 jours de marche."
-        : `Il a appelé du camp. Il partira demain, avec ${water.litresPerDay} L d'eau en moins.`,
+        ? "Il a appelé du milieu des dunes. Il lui reste 3 jours de marche."
+        : `Il a appelé du camp. Il partira demain, avec ${water.litresPerDay} L d'eau en moins.`,
       known: ["Où il dort", "Comment s'est passée sa journée"],
       unknown: ["Le vent de demain"],
       todo: "Le laisser dormir. Dormir aussi.",
@@ -186,7 +186,7 @@ export function tomorrowSituation(day: Day): Situation {
     if (inStorm || hour >= CUT) {
       return {
         title: inStorm ? "La tempête est sur le camp." : "Pas encore de nouvelles.",
-        text: `Le réseau est coupé. Dernier appel : ${at(6)}. Le prochain est ce soir.`,
+        text: `Le réseau est coupé. Dernier appel : ${at(6)}. Le prochain est ce soir.`,
         known: ["Il est au camp", "La tente est solide"],
         unknown: ["S'il est dedans", "Ce que le vent a emporté"].slice(0, inStorm ? 2 : 1),
         todo: `Attendre ${at(EVENING)}. Au camp, il a tout ce qu'il faut.`,
@@ -200,7 +200,7 @@ export function tomorrowSituation(day: Day): Situation {
         "S'il se repose vraiment",
         ...(knowsWind(day) ? [] : ["S'il y aura du vent aujourd'hui"]),
       ],
-      todo: "Rien. Ne pas l'appeler : il dort peut-être.",
+      todo: "Rien. Ne pas l'appeler : il dort peut-être.",
     };
   }
   if (open) {
@@ -238,7 +238,7 @@ export function tomorrowSituation(day: Day): Situation {
       hour - since < 0.5
         ? "Il vient d'éteindre sa radio."
         : `Sans nouvelles depuis ${duration(hour - since)}.`,
-    text: `Sa radio est éteinte. Prochain rendez-vous : ${at(RADIO_CALL)}.`,
+    text: `Sa radio est éteinte. Prochain rendez-vous : ${at(RADIO_CALL)}.`,
     known: [
       "La route qu'il a prévue",
       ...(inStorm ? ["Une tempête passe sur cette route"] : []),

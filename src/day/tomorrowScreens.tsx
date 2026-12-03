@@ -54,8 +54,8 @@ export const tomorrowScreens = {
               : `Tempête de sable à ${at(wind)}. Votre téléphone vibrera bien avant.`}
         </p>
         <dl className="figures">
-          <Figure value={`${raid.days} jours`} label="de marche" />
-          <Figure value={`${raid.litres} L`} label="d'eau sur le 4x4" />
+          <Figure value={`${raid.days} jours`} label="de marche" />
+          <Figure value={`${raid.litres} L`} label="d'eau sur le 4x4" />
           <Figure value={degrees(airTemperature(hourOf(day)))} label="dans l'air" />
           <Figure
             value={knowsWind(day) ? (wind === undefined ? "Aucun" : `À ${at(wind)}`) : "Inconnu"}
@@ -102,7 +102,7 @@ export const tomorrowScreens = {
   signs: ({ day, onNext }) => (
     <>
       <Status hour={hourOf(day)} link={linkOf(day)} />
-      <h2>Tempête ? Pas sûr.</h2>
+      <h2>Tempête ? Pas sûr.</h2>
       <p>
         Un nuage de sable barre l'horizon. Il peut aussi passer à côté.{" "}
         {decided(day).radio === "panel"
@@ -130,12 +130,12 @@ export const tomorrowScreens = {
       <p>Hier, vous êtes rentré avant de connaître le vent. Ce matin, il fait bon.</p>
       <dl className="figures">
         <Figure value={degrees(airTemperature(hourOf(day)))} label="dans l'air" />
-        <Figure value="35 min" label="de marche" />
+        <Figure value="35 min" label="de marche" />
       </dl>
       <div className="choices">
         <Choice
           title="Y retourner"
-          cost="De retour avant 8 h. Vous saurez si le vent se lève aujourd'hui."
+          cost="De retour avant 8 h. Vous saurez si le vent se lève aujourd'hui."
           onClick={() => onNext({ measured: true })}
         />
         <Choice
@@ -191,7 +191,7 @@ export const tomorrowScreens = {
         <h2>{calm ? "Rien ne presse." : `Tempête à ${at(wind)}.`}</h2>
         <p>
           {calm
-            ? "Vos mesures le disent : pas de vent aujourd'hui."
+            ? "Vos mesures le disent : pas de vent aujourd'hui."
             : "Vous le savez depuis hier. La tente est solide, les panneaux moins."}
         </p>
         <div className="choices">
@@ -239,7 +239,7 @@ export const tomorrowScreens = {
     decided(day).radio === "panel" ? (
       <>
         <Status hour={hourOf(day)} link="Radio allumée" />
-        <h2>« On est là. »</h2>
+        <h2>« On est là. »</h2>
         <p>C'est l'équipe, à la radio. Elle n'a rien à vous demander. Elle reste en ligne.</p>
         <button type="button" onClick={() => onNext()}>
           Rester en ligne
@@ -249,7 +249,7 @@ export const tomorrowScreens = {
       <>
         <Status hour={hourOf(day)} link="Radio éteinte" />
         <h2>L'équipe ne sait rien.</h2>
-        <p>Elle voit la tempête, pas vous. Votre rendez-vous radio est ce soir, à 19 h.</p>
+        <p>Elle voit la tempête, pas vous. Votre rendez-vous radio est ce soir, à 19 h.</p>
         <div className="choices">
           <Choice
             title="Allumer la radio"
@@ -258,7 +258,7 @@ export const tomorrowScreens = {
           />
           <Choice
             title="Attendre ce soir"
-            cost={`La batterie est gardée. L'équipe s'inquiète ${Math.floor(EVENING - hourOf(day))} h de plus.`}
+            cost={`La batterie est gardée. L'équipe s'inquiète ${Math.floor(EVENING - hourOf(day))} h de plus.`}
             onClick={() => onNext({ call: "evening" })}
           />
         </div>

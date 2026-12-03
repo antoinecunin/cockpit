@@ -244,7 +244,7 @@ function nextMorning(day: Day): Case {
       title: day.tidied ? "Je range tout." : "Je me recouche.",
       text: day.tidied
         ? "Une demi-heure, et tout est prêt."
-        : "C'est un jour de repos, oui ou non ?",
+        : "C'est un jour de repos, oui ou non ?",
     };
   }
   if (knowsWind(day)) {
@@ -346,9 +346,9 @@ export function boardOf(day: Day): Board {
 /** Toute la planche en mots, pour qui ne voit pas l'image. */
 export function inWords({ title, subtitle, cases, gil, next, figures, note }: Board): string {
   return [
-    `Planche de BD : « ${title} ». ${subtitle}.`,
+    `Planche de BD : « ${title} ». ${subtitle}.`,
     ...cases.map((c, i) => `Case ${i + 1}, ${c.hour}. ${c.title} ${c.text}`),
-    `Gil, le corbeau : « ${gil} »`,
+    `Gil, le corbeau : « ${gil} »`,
     `${next.title} ${next.text}`,
     ...figures.map((f) => `${f.value} ${f.label}.`),
     note,

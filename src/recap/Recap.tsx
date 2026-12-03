@@ -23,7 +23,7 @@ function useBoardImage(day: Day): string | null | undefined {
       const turn = ++latest;
       const blob = await drawBoard(boardOf(day), { narrow: narrow.matches, url: siteUrl() }).catch(
         (error: unknown) => {
-          console.warn("Planche indisponible :", error);
+          console.warn("Planche indisponible :", error);
           return undefined;
         },
       );
@@ -57,7 +57,7 @@ export function Recap({ day, onNext }: Props) {
   const { title, text, lesson } = epilogue(day);
   return (
     <>
-      <h2>{over ? title : "Et demain ?"}</h2>
+      <h2>{over ? title : "Et demain ?"}</h2>
       <p>{over ? text : eve(day)}</p>
       {over && <p className="lesson">{lesson}</p>}
       {image === null ? (

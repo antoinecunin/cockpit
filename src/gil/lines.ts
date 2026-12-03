@@ -351,11 +351,11 @@ export function helpFor(day: Day): string {
         ? "Rien à décider. Gardez la tente fermée, et demain, regardez sous les caisses avant d'y toucher."
         : "Rien à décider. Le robot fait sa ronde, vous pouvez dormir.";
     case "recap":
-      return "« Vivre le lendemain » : une ou deux minutes, et vos choix d'aujourd'hui reviennent. La BD raconte déjà cette journée. Elle aura deux cases de plus demain soir.";
+      return "« Vivre le lendemain » : une ou deux minutes, et vos choix d'aujourd'hui reviennent. La BD raconte déjà cette journée. Elle aura deux cases de plus demain soir.";
     case "sunrise":
       return knowsWind(day)
-        ? "Rien à décider encore : « Marcher ». Vos mesures d'hier vous diront quand vous arrêter."
-        : "Rien à décider encore : « Marcher ». Sans mesures, gardez un œil sur l'horizon.";
+        ? "Rien à décider encore : « Marcher ». Vos mesures d'hier vous diront quand vous arrêter."
+        : "Rien à décider encore : « Marcher ». Sans mesures, gardez un œil sur l'horizon.";
     case "stop": {
       const body = (push: boolean) => {
         const plan = { ...day, push };
@@ -363,32 +363,32 @@ export function helpFor(day: Day): string {
           maximumFractionDigits: 1,
         });
       };
-      return `S'arrêter : un corps à ${body(false)} °C, et toute la journée pour récupérer. Une heure de plus : on avance, mais le corps monte à ${body(true)} °C. L'alerte est à 38. Dans les deux cas, l'abri est prêt à temps.`;
+      return `S'arrêter : un corps à ${body(false)} °C, et toute la journée pour récupérer. Une heure de plus : on avance, mais le corps monte à ${body(true)} °C. L'alerte est à 38. Dans les deux cas, l'abri est prêt à temps.`;
     }
     case "signs":
-      return "Monter l'abri : une demi-heure d'effort, perdue si rien ne vient. Vous asseoir : rien à perdre, sauf si la tempête vient. Personne ne peut vous dire laquelle est la bonne.";
+      return "Monter l'abri : une demi-heure d'effort, perdue si rien ne vient. Vous asseoir : rien à perdre, sauf si la tempête vient. Personne ne peut vous dire laquelle est la bonne.";
     case "measures":
-      return `Y retourner : une heure et demie de marche et de mesures, à la fraîche, et vous saurez pour le vent. Vous recoucher : plus de repos, mais la même question. Il fait ${Math.round(airTemperature(hourOf(day)))} °C.`;
+      return `Y retourner : une heure et demie de marche et de mesures, à la fraîche, et vous saurez pour le vent. Vous recoucher : plus de repos, mais la même question. Il fait ${Math.round(airTemperature(hourOf(day)))} °C.`;
     case "reading":
-      return "Rien à décider : les mesures sont finies. « Rentrer » vous ramène au camp avant la chaleur.";
+      return "Rien à décider : les mesures sont finies. « Rentrer » vous ramène au camp avant la chaleur.";
     case "crates":
-      return "Attendre : elle partira chercher un coin plus frais. Les biscuits : vous mangez tout de suite, il en manquera un peu sur la route. Dans les deux cas, pas de main sous les caisses.";
+      return "Attendre : elle partira chercher un coin plus frais. Les biscuits : vous mangez tout de suite, il en manquera un peu sur la route. Dans les deux cas, pas de main sous les caisses.";
     case "tidy":
       return isCalm(day)
-        ? "Préparer : une demi-heure, et demain vous partez sans chercher vos chaussettes. Dormir : plus de repos, et le sac attend."
-        : "Protéger le camp : une demi-heure d'effort, et des panneaux propres après la tempête. Dormir : plus de repos, et un coup de balai demain.";
+        ? "Préparer : une demi-heure, et demain vous partez sans chercher vos chaussettes. Dormir : plus de repos, et le sac attend."
+        : "Protéger le camp : une demi-heure d'effort, et des panneaux propres après la tempête. Dormir : plus de repos, et un coup de balai demain.";
     case "storm":
       return "Faites ce que dit l'écran. Il n'y a qu'une chose à faire, et c'est la bonne.";
     case "voice":
       return decided(day).radio === "panel"
-        ? "Rien à décider. « Rester en ligne » : la radio est branchée sur le panneau solaire, elle tiendra."
-        : "L'allumer : l'équipe sait que vous allez bien, et la batterie baisse un peu. Attendre : la batterie est gardée, mais l'équipe passe l'après-midi sans nouvelles.";
+        ? "Rien à décider. « Rester en ligne » : la radio est branchée sur le panneau solaire, elle tiendra."
+        : "L'allumer : l'équipe sait que vous allez bien, et la batterie baisse un peu. Attendre : la batterie est gardée, mais l'équipe passe l'après-midi sans nouvelles.";
     case "calm":
       return "Rien à décider. Le téléphone n'a rien à dire, alors il ne dit rien. Essayez, ça repose.";
     case "end":
       return day.stayed === true
-        ? "Recommencez en changeant un seul choix : à la station météo, rentrez dès l'alerte. Comparez vos deux lendemains."
-        : "Recommencez en changeant un seul choix : à la station météo, finissez les mesures. Comparez vos deux lendemains.";
+        ? "Recommencez en changeant un seul choix : à la station météo, rentrez dès l'alerte. Comparez vos deux lendemains."
+        : "Recommencez en changeant un seul choix : à la station météo, finissez les mesures. Comparez vos deux lendemains.";
   }
 }
 

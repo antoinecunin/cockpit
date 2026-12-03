@@ -12,7 +12,7 @@ export function story(day: Day): { title: string; text: string } {
       "Jour 37 sur 121",
       "Je vis seul dans le désert du Namib, en Afrique. Ce téléphone veille sur moi. Le corbeau, c'est Gil.",
     ],
-    radio: [`Jour 37, ${now}`, "Demain, je pars marcher 4 jours loin du camp."],
+    radio: [`Jour 37, ${now}`, "Demain, je pars marcher 4 jours loin du camp."],
     panels: [`Jour 37, ${now}`, "Le vent a soufflé toute la nuit."],
     reflex: [now, "Avant chaque sortie, je teste mes réflexes. Même les bons jours."],
     walk: ["En route", "Le sable est encore frais. Le 4x4 me suit tout seul."],
@@ -23,7 +23,7 @@ export function story(day: Day): { title: string; text: string } {
       `${now}, au camp`,
       day.pump === "now"
         ? "Une heure au soleil. Je lis trois fois la même ligne sans comprendre."
-        : "47 °C, même à l'ombre. Je lis trois fois la même ligne sans comprendre.",
+        : "47 °C, même à l'ombre. Je lis trois fois la même ligne sans comprendre.",
     ],
     shade: [`${now}, au camp`, "Alors l'écran se vide. Une seule consigne."],
     wet: [`${now}, au camp`, "Je n'ai plus à réfléchir."],
@@ -36,8 +36,8 @@ export function story(day: Day): { title: string; text: string } {
     sunrise: [
       `Jour 38, ${now}`,
       isTired(day)
-        ? "Je pars pour 4 jours. Mes jambes se souviennent d'hier."
-        : "Je pars pour 4 jours. Le 4x4 porte l'eau, je porte le reste.",
+        ? "Je pars pour 4 jours. Mes jambes se souviennent d'hier."
+        : "Je pars pour 4 jours. Le 4x4 porte l'eau, je porte le reste.",
     ],
     stop: [
       dunes,
