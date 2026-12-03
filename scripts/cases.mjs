@@ -72,9 +72,17 @@ const shots = {
   horizon: { view: { ...camp, place: "trek", hour: 11.5, wind: 0.4 } },
   abri: { view: { ...camp, place: "shelter", hour: 12.25, wind: 1 } },
   tempete: { view: { ...camp, place: "storm", hour: 12.25, wind: 1 } },
-  "camp-repos": { view: { ...camp, hour: 9 } },
+  "camp-repos": {
+    view: { ...camp, hour: 9 },
+    from: [-2.5, 1.3, 7.5],
+    to: [-8.5, 1.9, -5],
+  },
   "camp-tempete": { view: { ...camp, place: "night", hour: 12.25, wind: 1 } },
-  "camp-soir": { view: { ...camp, hour: 17 } },
+  "camp-soir": {
+    view: { ...camp, hour: 19 },
+    from: [3.5, 2.6, 13],
+    to: [-4, 1.9, -2],
+  },
 };
 
 const wanted = process.argv.slice(2);
