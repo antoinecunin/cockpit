@@ -1,7 +1,6 @@
 import {
   Camera,
   DoubleSide,
-  FloatType,
   HalfFloatType,
   type Material,
   Matrix4,
@@ -103,7 +102,7 @@ export function createInkRenderer(
 ): InkRenderer {
   const scenery = new WebGLRenderTarget(1, 1, { count: 3 });
   const [light, flatColor, normalDepth] = scenery.textures as [Texture, Texture, Texture];
-  normalDepth.type = renderer.extensions.has("EXT_color_buffer_float") ? FloatType : HalfFloatType;
+  normalDepth.type = HalfFloatType; // assez précis pour des traits, deux fois moins lourd
   normalDepth.minFilter = NearestFilter;
   normalDepth.magFilter = NearestFilter;
   const drawing = new WebGLRenderTarget(1, 1);
