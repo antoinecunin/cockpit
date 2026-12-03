@@ -429,10 +429,47 @@ main {
 
 /* Les pages à côté de la journée */
 .page {
-  min-height: 100dvh;
+  position: fixed;
+  inset: 0;
+  overflow: hidden auto;
   padding: 1.5rem max(1rem, calc(50vw - 32rem)) 3rem;
   font-size: 1.35rem;
   background: var(--paper);
+  transform-origin: 0 100%;
+}
+.page h1:focus {
+  outline: 0; /* le titre reçoit le focus pour être lu, il ne se clique pas */
+}
+/* La feuille se glisse devant la journée, et repart du même côté */
+.page.arriving {
+  animation: sheet 0.36s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.page.leaving {
+  animation: sheet 0.26s cubic-bezier(0.6, 0, 0.9, 0.5) reverse forwards;
+}
+.page.arriving,
+.page.leaving {
+  box-shadow:
+    0 0 0 5px var(--ink),
+    -14px 0 0 5px #1b1a2e55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page.arriving,
+  .page.leaving {
+    animation-duration: 0s;
+  }
+}
+@keyframes sheet {
+  from {
+    transform: translateX(105%) rotate(4deg);
+  }
+}
+/* Derrière une page, plus rien n'est dessiné */
+.day.covered {
+  visibility: hidden;
+}
+.day.covered * {
+  animation-play-state: paused;
 }
 .page > nav a {
   display: inline-block;

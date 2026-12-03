@@ -179,8 +179,8 @@ export function createGil(parent: HTMLElement): Gil {
   let sulkTimer = 0;
 
   const isFlying = () => flight < 1;
-  /** Une page du carnet est ouverte devant le décor. */
-  const isReading = () => document.querySelector("dialog[open]") !== null;
+  /** Une page est ouverte devant le décor. */
+  const isReading = () => document.querySelector("dialog[open], .day[inert]") !== null;
   const isMenuOpen = () => !menu.element.hidden;
   const may = (kind: Kind) => day !== undefined && maySpeak(kind, day.step, prefs);
 
@@ -230,7 +230,7 @@ export function createGil(parent: HTMLElement): Gil {
   const closeLater = (delay: number) => {
     clearTimeout(bubbleTimer);
     bubbleTimer = window.setTimeout(() => {
-      if (bubble.matches(":hover, :focus-within")) closeLater(delay);
+      if (isReading() || bubble.matches(":hover, :focus-within")) closeLater(delay);
       else closeBubble();
     }, delay);
   };

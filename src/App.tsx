@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useEffect } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
 import { advance, type Choices, type Day, type Step, steps } from "./day/day";
 import { Screen } from "./day/Screen";
 import { story } from "./day/story";
@@ -16,29 +16,40 @@ const chapters: { label: string; from: Step }[] = [
 interface Props {
   day: Day;
   setDay: Dispatch<SetStateAction<Day>>;
+  /** Une page est ouverte devant la journée. */
+  paused: boolean;
 }
 
 /** La journée à jouer. */
-export function App({ day, setDay }: Props) {
+export function App({ day, setDay, paused }: Props) {
   const { title, text } = story(day);
   const position = steps.indexOf(day.step);
   const chapter = chapters.findLast((c) => steps.indexOf(c.from) <= position);
   const next = (choices?: Choices) => setDay((d) => advance(d, choices));
 
   // un trajet se termine tout seul ; sans animations, c'est le visiteur qui avance
+  const trip = useRef<{ step?: Step; left: number }>({ left: 0 });
   useEffect(() => {
     const seconds = travel[day.step];
-    if (seconds === undefined || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (trip.current.step !== day.step) {
+      trip.current = { step: day.step, left: (seconds ?? 0) * 1000 };
+    }
+    if (paused || seconds === undefined) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const started = performance.now();
     const timer = setTimeout(
       () => setDay((d) => (d.step === day.step ? advance(d) : d)),
-      seconds * 1000,
+      trip.current.left,
     );
-    return () => clearTimeout(timer);
-  }, [day.step, setDay]);
+    return () => {
+      clearTimeout(timer);
+      trip.current.left = Math.max(1, trip.current.left - (performance.now() - started));
+    };
+  }, [day.step, paused, setDay]);
 
   return (
     <main>
-      <SceneView view={viewOf(day)} act={actOf(day)} day={day} />
+      <SceneView view={viewOf(day)} act={actOf(day)} day={day} paused={paused} />
       <div className="corner">
         <header className="caption" aria-live="polite">
           <h1>{title}</h1>

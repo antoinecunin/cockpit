@@ -12,6 +12,8 @@ interface Props {
   act: ActName | undefined;
   /** Les choix du visiteur, que Gil commente. */
   day: Day;
+  /** Une page est ouverte devant le décor : il s'arrête. */
+  paused: boolean;
 }
 
 interface Live {
@@ -35,6 +37,7 @@ async function start(
   const gil = createGil(layer);
   try {
     let decor: Decor | undefined;
+    let stopped = false;
     const scene = await createScene(canvas, {
       view: first.view,
       onFrame(seconds, camera) {
@@ -45,7 +48,9 @@ async function start(
     const spots = createDecor(layer, scene, { visit: gil.visit, open });
     decor = spots;
     return {
-      show({ view, act, day }) {
+      show({ view, act, day, paused }) {
+        if (paused !== stopped) scene.pause(paused);
+        stopped = paused;
         scene.show(view);
         spots.show(view);
         gil.play(act && acts[act], day);
@@ -64,16 +69,16 @@ async function start(
 }
 
 /** Le décor en 3D et Gil. Sans eux (appareil trop ancien), l'outil reste utilisable. */
-export function SceneView({ view, act, day }: Props) {
+export function SceneView({ view, act, day, paused }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const live = useRef<Live>(undefined);
-  const latest = useRef<Props>({ view, act, day });
+  const latest = useRef<Props>({ view, act, day, paused });
   const [opened, setOpened] = useState<SceneObject>();
 
   useEffect(() => {
-    latest.current = { view, act, day };
+    latest.current = { view, act, day, paused };
     live.current?.show(latest.current);
-  }, [view, act, day]);
+  }, [view, act, day, paused]);
 
   useEffect(() => {
     const parent = holder.current;
