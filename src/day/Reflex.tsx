@@ -6,12 +6,14 @@ type Phase = "ready" | "waiting" | "go" | "early";
 
 interface Props {
   title: string;
+  /** Ce qu'on dit du résultat. */
+  note: string;
   action: string;
   onDone: (median?: number) => void;
 }
 
 /** Test de vigilance inspiré du PVT : toucher dès que l'écran devient jaune, trois fois. */
-export function Reflex({ title, action, onDone }: Props) {
+export function Reflex({ title, note, action, onDone }: Props) {
   const [phase, setPhase] = useState<Phase>("ready");
   const [times, setTimes] = useState<number[]>([]);
   const shownAt = useRef(0);
@@ -42,7 +44,7 @@ export function Reflex({ title, action, onDone }: Props) {
     return (
       <>
         <h2>{median} ms</h2>
-        <p>Votre temps de réaction. L'outil ne vous compare qu'à vous-même.</p>
+        <p>pour réagir. {note}</p>
         <button type="button" onClick={() => onDone(median)}>
           {action}
         </button>

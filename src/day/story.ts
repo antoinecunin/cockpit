@@ -6,13 +6,13 @@ export function story(day: Day): { title: string; text: string } {
   const lines: Record<Step, [title: string, text: string]> = {
     dawn: [
       "Jour 37 sur 121",
-      "Je suis seul dans le désert du Namib. Ce téléphone veille sur moi. Le corbeau, c'est Gil.",
+      "Je vis seul dans le désert du Namib, en Afrique. Ce téléphone veille sur moi. Le corbeau, c'est Gil.",
     ],
-    radio: [`Jour 37, ${now}`, "Demain, je pars 4 jours."],
+    radio: [`Jour 37, ${now}`, "Demain, je pars marcher 4 jours loin du camp."],
     panels: [`Jour 37, ${now}`, "Le vent a soufflé toute la nuit."],
-    reflex: [now, "Trois touches avant chaque sortie. Même les bons jours."],
-    walk: ["En route", "Le sable est encore frais."],
-    beacon: [`${now}, à la balise`, "Trois heures de mesures. Le capteur vibre sur ma poitrine."],
+    reflex: [now, "Avant chaque sortie, je teste mes réflexes. Même les bons jours."],
+    walk: ["En route", "Le sable est encore frais. Le 4x4 me suit tout seul."],
+    beacon: [`${now}, à la station météo`, "Trois heures que je travaille. Mon capteur vibre."],
     back: ["Retour", "Mes traces de ce matin sont toujours là."],
     pump: [`${now}, au camp`, "Je venais de m'asseoir."],
     blurred: [
@@ -21,12 +21,12 @@ export function story(day: Day): { title: string; text: string } {
         ? "Une heure au soleil. Je lis trois fois la même ligne sans comprendre."
         : "47 °C, même à l'ombre. Je lis trois fois la même ligne sans comprendre.",
     ],
-    shade: [`${now}, au camp`, "Alors l'écran se vide."],
+    shade: [`${now}, au camp`, "Alors l'écran se vide. Une seule consigne."],
     wet: [`${now}, au camp`, "Je n'ai plus à réfléchir."],
     drink: [`${now}, au camp`, "Ça, je sais faire."],
-    evening: [now, "La liaison revient avec la fraîcheur."],
-    decision: [now, "Le QG a reçu ma journée. La décision reste la mienne."],
-    snake: [now, "Le petit robot s'est arrêté net."],
+    evening: [now, "Il fait moins chaud, et le réseau revient."],
+    decision: [now, "Le téléphone conseille. C'est moi qui décide."],
+    snake: [now, "Le petit robot de garde vient de s'arrêter."],
     sleep: [now, "Je peux dormir."],
     recap: ["Jour 38", "Il en reste 84."],
   };

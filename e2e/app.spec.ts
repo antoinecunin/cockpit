@@ -21,12 +21,12 @@ test("la journée se joue du matin au bilan", async ({ page }) => {
   await page.goto("/");
   await expect(tool(page).getByRole("heading", { name: "Partez avant 8 h." })).toBeVisible();
   await press(page, "Commencer la journée");
-  await press(page, /Emporter un panneau/);
-  await press(page, /Envoyer CH2019/);
+  await press(page, /Emporter un panneau solaire/);
+  await press(page, /Envoyer le petit robot/);
   await press(page, "Passer le test");
   await press(page, "Arriver");
   await expect(tool(page).getByRole("heading", { name: "Rentrez au camp." })).toBeVisible();
-  await press(page, /Finir le relevé/);
+  await press(page, /Finir les mesures/);
   await press(page, "Arriver");
   await press(page, /Attendre le soir/);
   await press(page, "Carte");
@@ -38,7 +38,7 @@ test("la journée se joue du matin au bilan", async ({ page }) => {
   await press(page, "Passer le test");
   // rester au soleil a eu une conséquence
   await expect(tool(page).getByRole("heading", { name: /vous demain/ })).toBeVisible();
-  await press(page, /Repousser d'un jour/);
+  await press(page, /Attendre un jour/);
   await press(page, /La chasser/);
   await expect(tool(page).getByText(/sous les caisses/)).toBeVisible();
   await press(page, "Bonne nuit");
@@ -49,8 +49,8 @@ test("la journée se joue du matin au bilan", async ({ page }) => {
 
 test("la marche avance toute seule jusqu'à la balise", async ({ page }) => {
   await page.goto("/");
-  await chapter(page, "Balise").click();
-  await expect(tool(page).getByRole("heading", { name: "Cap sur la balise." })).toBeVisible();
+  await chapter(page, "Sortie").click();
+  await expect(tool(page).getByRole("heading", { name: "En route." })).toBeVisible();
   await expect(tool(page).getByRole("heading", { name: "Rentrez au camp." })).toBeVisible({
     timeout: 15_000,
   });
@@ -59,7 +59,7 @@ test("la marche avance toute seule jusqu'à la balise", async ({ page }) => {
 test("aucun chapitre n'a de problème d'accessibilité", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  for (const name of ["Matin", "Balise", "Après-midi", "Soir", "Nuit"]) {
+  for (const name of ["Matin", "Sortie", "Après-midi", "Soir", "Nuit"]) {
     await chapter(page, name).click();
     await expect(chapter(page, name)).toHaveAttribute("aria-pressed", "true");
     const results = await new AxeBuilder({ page }).analyze();
@@ -77,10 +77,10 @@ test("Gil parle, en dit plus, et se tait quand on le lui demande", async ({ page
   await page.getByRole("button", { name: "Dis-m'en plus" }).click();
   await expect(page.getByText("Une rivière passait ici.")).toBeVisible();
   await page.getByRole("button", { name: "Chut" }).click();
-  await chapter(page, "Balise").click();
+  await chapter(page, "Sortie").click();
   await press(page, "Arriver");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("à la balise");
-  await expect(page.getByText("Bec ouvert")).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("à la station météo");
+  await expect(page.getByText("j'ouvre le bec")).toBeHidden();
 });
 
 test("une URL inconnue renvoie l'application", async ({ page }) => {

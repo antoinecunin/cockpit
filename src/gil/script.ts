@@ -41,7 +41,7 @@ const beetle: Line = {
   more: "Les gouttes se posent sur son dos et lui roulent dans la bouche. Moi, j'ai des plumes.",
 };
 const heat: Line = {
-  text: "Bec ouvert, ça refroidit. Lui, il n'a que sa gourde.",
+  text: "Moi, j'ouvre le bec pour me refroidir. Lui, il n'a que sa gourde.",
   more: "On a testé des corbeaux comme moi jusqu'à 52 °C. Ils n'ont pas demandé à y retourner.",
 };
 
@@ -63,7 +63,7 @@ export const acts = {
     stops: [
       {
         at: stump,
-        line: { text: "Tout ce soleil, et personne n'y branche la radio." },
+        line: { text: "Une radio à plat, en plein soleil. Il fallait le faire." },
       },
     ],
     chat: [trees, beetle, viper],
@@ -74,7 +74,10 @@ export const acts = {
   },
   rationed: {
     stops: [
-      { at: stump, line: { text: "Deux heures de radio par jour. Reste à tomber au bon moment." } },
+      {
+        at: stump,
+        line: { text: "Deux heures de radio par jour. Il suffira d'avoir ses ennuis à l'heure." },
+      },
     ],
     chat: [trees, beetle, viper],
   },
@@ -86,7 +89,7 @@ export const acts = {
   },
   leak: {
     from: above(-9, 6, -10),
-    stops: [{ at: crates, line: { text: "Moi, une flaque, j'aurais laissé." } }],
+    stops: [{ at: crates, line: { text: "Une flaque, ici ? Surtout, ne réparez rien." } }],
     chat: [beetle, heat],
     hot: true,
   },
