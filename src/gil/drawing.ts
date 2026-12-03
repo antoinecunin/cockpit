@@ -6,6 +6,7 @@ export const drawing = `<svg viewBox="0 0 200 160" aria-hidden="true">
       <path d="M111 114L112 146M112 146l17 0M112 146l-11 3M112 146l11 5"/>
     </g>
     <g class="body">
+      <path class="ruff" d="M162 84L150 94L153 105L140 111L141 125L121 120L118 139L101 127L89 137L79 128L65 129L60 117L41 118L51 101L29 96L43 84L34 73L45 65L44 53L61 52L61 34L81 44L89 28L102 39L115 35L124 44L140 43L137 59L160 60L146 75Z" fill="#2d2a44" stroke="#1b1a2e" stroke-width="4" stroke-linejoin="round"/>
       <path class="tail" d="M58 96L9 128L12 136L22 136L25 142L36 139L76 114Z" fill="#2d2a44" stroke="#1b1a2e" stroke-width="4" stroke-linejoin="round"/>
       <path d="M22 136L60 110" stroke="#4a4770" stroke-width="2.5"/>
       <path d="M52 101C56 72 90 44 124 44C148 50 151 82 138 102C122 125 82 128 52 101Z" fill="#2d2a44" stroke="#1b1a2e" stroke-width="4"/>
@@ -21,6 +22,7 @@ export const drawing = `<svg viewBox="0 0 200 160" aria-hidden="true">
       </g>
     </g>
     <g class="head">
+      <path class="ruff" d="M173 46L163 52L161 63L150 65L143 76L132 66L120 76L116 61L103 61L103 49L96 41L103 32L97 20L113 19L114 4L127 9L136 2L145 8L157 8L158 20L173 23L163 36Z" fill="#2d2a44" stroke="#1b1a2e" stroke-width="4" stroke-linejoin="round"/>
       <path d="M108 55C106 34 118 14 139 14C158 14 166 28 163 42C160 56 146 62 138 64C126 66 114 64 108 55Z" fill="#2d2a44" stroke="#1b1a2e" stroke-width="4"/>
       <path d="M116 30C121 21 129 18 138 18" stroke="#4a4770" stroke-width="3.5" fill="none" stroke-linecap="round"/>
       <g class="jaw">

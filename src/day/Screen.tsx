@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { signalMistake } from "../gil/signals";
 import { BODY_ALERT, bodyTemperature } from "../mission/body";
 import { airTemperature } from "../mission/climate";
 import { DAYS_LEFT, food, raid, water } from "../mission/stock";
@@ -119,6 +120,10 @@ function Blurred({ day, onNext }: Props) {
   const elapsed = useElapsed();
   const [wrong, setWrong] = useState("");
   const body = bodyTemperature(activities(day), 15);
+  const mistake = (name: string) => {
+    setWrong(name);
+    signalMistake();
+  };
   const others = ["Historique", "Synchroniser", "Carte", "Réglages"];
   return (
     <>
@@ -134,7 +139,7 @@ function Blurred({ day, onNext }: Props) {
         </dl>
         <div className="menu">
           {others.slice(0, 2).map((name) => (
-            <button key={name} type="button" onClick={() => setWrong(name)}>
+            <button key={name} type="button" onClick={() => mistake(name)}>
               {name}
             </button>
           ))}
@@ -142,7 +147,7 @@ function Blurred({ day, onNext }: Props) {
             Aller à l'ombre
           </button>
           {others.slice(2).map((name) => (
-            <button key={name} type="button" onClick={() => setWrong(name)}>
+            <button key={name} type="button" onClick={() => mistake(name)}>
               {name}
             </button>
           ))}

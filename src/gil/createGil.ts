@@ -1,7 +1,13 @@
 import { MathUtils, type PerspectiveCamera, Vector3 } from "three";
+import type { Day } from "../day/day";
 import { drawing } from "./drawing";
 import "./gil.css";
+import { duration, type Gesture, gestures, tiltAt } from "./gestures";
+import { createPicker, helpFor, hesitations, nag, remarksFor, storiesFor } from "./lines";
+import { button, createMenu } from "./menu";
+import { isExhausted, type Kind, loadPrefs, maySpeak, type Prefs, savePrefs } from "./prefs";
 import type { Act, Line, Stop } from "./script";
+import { signals } from "./signals";
 
 /** Un corbeau pie mesure 46 à 50 cm : Gil garde sa vraie taille dans le décor. */
 const LENGTH_M = 0.5;
@@ -10,12 +16,21 @@ const DRAWING = { length: 185, feetX: 104, feetY: 148, headX: 36, height: 150 };
 /** Au loin, il reste assez grand pour être vu et touché. */
 const MIN_SCALE = 0.26;
 const CRY_MS = 800;
-/** Ensuite sa bulle se referme : il reste là, on peut lui reparler. */
-const BUBBLE_MS = 9000;
+/** Une remarque se referme seule, après le temps de la lire. Une réponse reste. */
+const readingMs = (words: string) => 6000 + words.length * 45;
+/** Passages d'une réponse à l'autre avant qu'il y voie une hésitation. */
+const SWAPS = 4;
+/** Clics rapprochés : il s'ébouriffe, puis il va bouder. */
+const CLICKS = { withinMs: 2500, ruffle: 4, sulk: 6 };
+const SULK_MS = 12_000;
+/** Le menton haut. */
+const SULKING_TILT = -14;
+/** En mode Clippy, il revient à la charge. */
+const NAG_MS = 6000;
 
 export interface Gil {
-  /** Sans scène à jouer, il n'est pas là. */
-  play(act: Act | undefined): void;
+  /** Suit la journée. Sans scène à jouer, il n'est pas là, mais on peut l'appeler. */
+  play(act: Act | undefined, day: Day): void;
   /** Il vole jusqu'à un objet du décor et en parle, puis reste là jusqu'à la scène suivante. */
   visit(stop: Stop): void;
   tick(seconds: number, camera: PerspectiveCamera): void;
@@ -29,17 +44,23 @@ function freeWidth(layer: HTMLElement): number {
   return phone && phone.top < area.bottom - 1 ? phone.left - area.left : area.width;
 }
 
+/** Relance une animation CSS déjà jouée. */
+function replay(element: HTMLElement, name: string): void {
+  element.classList.remove(name);
+  void element.offsetWidth;
+  element.classList.add(name);
+}
+
 export function createGil(parent: HTMLElement): Gil {
   const bird = document.createElement("button");
   bird.type = "button";
   bird.className = "gil";
   bird.hidden = true; // jusqu'à ce que sa place dans le décor soit connue
-  bird.setAttribute("aria-label", "Gil, le corbeau");
+  bird.setAttribute("aria-controls", "gil-menu");
   bird.innerHTML = drawing;
 
   const cry = document.createElement("span");
   cry.className = "gil-cry";
-  cry.textContent = "Kraa !";
   cry.setAttribute("aria-hidden", "true");
 
   const bubble = document.createElement("div");
@@ -48,15 +69,43 @@ export function createGil(parent: HTMLElement): Gil {
   const text = document.createElement("p");
   text.setAttribute("role", "status");
   const buttons = document.createElement("div");
-  const more = document.createElement("button");
-  more.type = "button";
-  more.textContent = "Dis-m'en plus";
-  const hush = document.createElement("button");
-  hush.type = "button";
-  hush.textContent = "Chut";
-  buttons.append(more, hush);
-  bubble.append(text, buttons);
-  parent.append(bird, cry, bubble);
+  const help = button("Aide-moi ici", () => answerHelp());
+  help.className = "main";
+  const more = button("Dis-m'en plus", () => {
+    if (line?.more) talk(line.more, { stays: true });
+    hush.focus();
+  });
+  const no = button("Non", () => {
+    nextNag = performance.now() + NAG_MS;
+    talk("Très bien. Je redemande dans cinq secondes.", { stays: true });
+    bird.focus();
+  });
+  const quit = button("Quitter le mode Clippy", () => setClippy(false));
+  const hush = button("Chut", () => {
+    setPrefs({ silent: true });
+    closeBubble();
+  });
+  buttons.append(help, more, no, quit, hush);
+  const close = button("×", () => closeBubble());
+  close.className = "close";
+  close.setAttribute("aria-label", "Fermer la bulle");
+  bubble.append(text, buttons, close);
+
+  const menu = createMenu({
+    onHelp: () => answerHelp(),
+    onChat: () => {
+      const story = day && pick(storiesFor(day));
+      if (story) speak(story, { stays: true });
+    },
+    onPrefs: (change) => setPrefs(change),
+    onClippy: () => setClippy(!clippy),
+  });
+
+  const call = button("Appeler Gil", () => answerHelp());
+  call.className = "gil-call";
+  call.hidden = true;
+
+  parent.append(bird, menu.element, cry, call, bubble);
 
   const head = bird.querySelector<SVGGElement>(".head");
   const pupil = bird.querySelector<SVGCircleElement>(".pupil");
@@ -66,74 +115,177 @@ export function createGil(parent: HTMLElement): Gil {
   const origin = new Vector3();
   const projected = new Vector3();
   const pointer = { x: innerWidth * 0.6, y: innerHeight * 0.4 };
+  let day: Day | undefined;
   let act: Act | undefined;
-  let stop: Stop | undefined;
-  let ahead: Stop[] = [];
+  let home: Stop | undefined; // sa place dans la scène
+  let stop: Stop | undefined; // là où il est, ou là où il va
   let flight = 1; // avancée du vol, de 0 à 1
   let flightSeconds = 1;
-  let waiting = 0;
-  let topic = 0;
-  let asleep = false;
-  let muted = false;
   let over = false; // tête tournée vers l'arrière
   let line: Line | undefined;
+
+  let prefs = loadPrefs();
+  const pick = createPicker();
+  let clippy = false;
+  let nags = 0;
+  let nextNag = 0;
+
+  let asleep = false;
+  let dozing = false;
+  let speaking = false;
+  let sulking = false;
+  let gesture: Gesture | undefined;
+  let gestureStart = 0;
+
+  let lastMove = performance.now();
+  let bored = 0; // ce qu'il a déjà fait pour s'occuper depuis que rien ne bouge
+  let offered = false; // une proposition d'aide par étape
+  let swaps = 0;
+  let lastChoice: Element | undefined;
+  let clicks: number[] = [];
+
   let cryTimer = 0;
+  let letterTimer = 0;
   let talkTimer = 0;
   let bubbleTimer = 0;
+  let ruffleTimer = 0;
+  let sulkTimer = 0;
 
   const isFlying = () => flight < 1;
+  const isMenuOpen = () => !menu.element.hidden;
+  const may = (kind: Kind) => day !== undefined && maySpeak(kind, day.step, prefs);
 
-  const sleep = (value: boolean) => {
-    asleep = value;
-    bird.classList.toggle("asleep", value);
+  /** Endormi ou non, d'après tout ce qui peut le tenir éveillé. */
+  const settle = () => {
+    const awake = speaking || sulking || clippy || isFlying() || isMenuOpen();
+    asleep = !awake && (dozing || prefs.silent || act?.night === true);
+    bird.classList.toggle("asleep", asleep);
+    bird.classList.toggle("sulking", sulking && !isFlying());
+    bird.setAttribute("aria-label", `Gil, le corbeau${prefs.silent ? ", se tait" : ""}`);
+    bird.setAttribute("aria-expanded", String(isMenuOpen()));
+  };
+
+  const setPrefs = (change: Partial<Prefs>) => {
+    prefs = { ...prefs, ...change };
+    savePrefs(prefs);
+    menu.show(prefs, clippy);
+    settle();
   };
 
   const closeBubble = () => {
     clearTimeout(cryTimer);
     clearTimeout(bubbleTimer);
+    speaking = false;
+    // le bouton touché disparaît avec la bulle
+    if (bubble.contains(document.activeElement) && !bird.hidden) bird.focus();
     bubble.hidden = true;
     bird.classList.remove("talking");
+    settle();
+  };
+
+  const closeMenu = () => {
+    if (menu.element.contains(document.activeElement)) bird.focus();
+    menu.element.hidden = true;
+    settle();
+  };
+
+  const openMenu = () => {
+    closeBubble();
+    menu.show(prefs, clippy);
+    menu.element.hidden = false;
+    settle();
   };
 
   /** Jamais pendant qu'on lit ou qu'on s'en sert. */
-  const closeLater = () => {
+  const closeLater = (delay: number) => {
     clearTimeout(bubbleTimer);
     bubbleTimer = window.setTimeout(() => {
-      if (bubble.matches(":hover, :focus-within")) closeLater();
+      if (bubble.matches(":hover, :focus-within")) closeLater(delay);
       else closeBubble();
-    }, BUBBLE_MS);
+    }, delay);
   };
 
-  const talk = (words: string, next?: string) => {
+  /** Un bruit écrit dans le décor, près de sa tête. */
+  const letter = (sound: string, ms = 950) => {
+    clearTimeout(letterTimer);
+    cry.textContent = sound;
+    cry.style.animationDuration = `${ms}ms`;
+    replay(cry, "on");
+    letterTimer = window.setTimeout(() => cry.classList.remove("on"), ms);
+  };
+
+  interface Manner {
+    /** On lui a demandé : la bulle attend qu'on la ferme. */
+    stays?: boolean;
+    /** Il propose son aide. */
+    offer?: boolean;
+  }
+
+  const talk = (words: string, { stays = false, offer = false }: Manner, next?: string) => {
     text.textContent = words;
     more.hidden = next === undefined;
+    help.hidden = !offer;
+    no.hidden = !clippy || !offer;
+    quit.hidden = !clippy;
+    hush.hidden = clippy;
     bubble.hidden = false;
+    bubble.classList.toggle("away", !stop);
+    if (!stop) bubble.style.transform = "";
     bird.classList.add("talking");
     clearTimeout(talkTimer);
     talkTimer = window.setTimeout(() => bird.classList.remove("talking"), 900);
-    closeLater();
+    clearTimeout(bubbleTimer);
+    if (!stays) closeLater(readingMs(words));
   };
 
   /** Il crie dans le décor, puis sa bulle s'ouvre. */
-  const speak = (next: Line) => {
+  const speak = (next: Line, manner: Manner = {}) => {
     closeBubble();
+    closeMenu();
+    gesture = undefined;
     line = next;
-    cry.classList.remove("on");
-    void cry.offsetWidth; // relance l'animation
-    cry.classList.add("on");
+    speaking = true;
+    settle();
+    if (stillness.matches || !stop) {
+      talk(next.text, manner, next.more);
+      return;
+    }
+    letter("Kraa !");
     bird.classList.add("talking");
-    cryTimer = window.setTimeout(() => talk(next.text, next.more), stillness.matches ? 0 : CRY_MS);
+    cryTimer = window.setTimeout(() => talk(next.text, manner, next.more), CRY_MS);
+  };
+
+  const answerHelp = () => {
+    if (!day) return;
+    nextNag = performance.now() + 3 * NAG_MS;
+    speak({ text: helpFor(day) }, { stays: true });
+  };
+
+  const setClippy = (on: boolean) => {
+    clippy = on;
+    nags = 0;
+    nextNag = performance.now() + NAG_MS;
+    speak({
+      text: on ? "D'accord. On va le regretter tous les deux." : "Merci. N'en parlons plus.",
+    });
+  };
+
+  const insist = (step: Day["step"]) => {
+    nextNag = performance.now() + NAG_MS;
+    replay(bird, "hop");
+    speak({ text: nag(step, nags++) }, { stays: true, offer: true });
   };
 
   const land = () => {
     bird.classList.remove("flying");
-    waiting = stop?.stay ?? 0;
-    sleep(muted || stop?.asleep === true);
-    if (!asleep && stop?.line) speak(stop.line);
+    settle();
+    if (stop?.line) speak(stop.line);
   };
 
   const flyTo = (next: Stop) => {
     closeBubble();
+    closeMenu();
+    gesture = undefined;
     stop = next;
     if (position.distanceTo(next.at) < 0.05) {
       // déjà là : il ne fait pas semblant de décoller
@@ -141,70 +293,244 @@ export function createGil(parent: HTMLElement): Gil {
       land();
       return;
     }
-    sleep(false);
     origin.copy(position);
     flightSeconds = stillness.matches
       ? 0.001
       : Math.min(2.4, 0.9 + origin.distanceTo(next.at) * 0.07);
     flight = 0;
+    settle();
     bird.classList.add("flying");
   };
 
-  const onPointer = (e: PointerEvent) => {
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
+  const makeGesture = (next: Gesture) => {
+    gesture = next;
+    gestureStart = performance.now();
+    letter(next.sound, duration(next) * 1000);
   };
-  addEventListener("pointermove", onPointer);
+
+  const ruffle = () => {
+    closeBubble();
+    closeMenu();
+    letter("KRAAA !", 1000);
+    replay(bird, "ruffled");
+    clearTimeout(ruffleTimer);
+    ruffleTimer = window.setTimeout(() => bird.classList.remove("ruffled"), 1000);
+  };
+
+  const stopSulking = () => {
+    clearTimeout(sulkTimer);
+    sulking = false;
+    settle();
+  };
+
+  /** Une fois calmé, il reprend sa place. Jamais pendant qu'on lui parle. */
+  const comeBack = () => {
+    if (speaking || isMenuOpen()) {
+      sulkTimer = window.setTimeout(comeBack, 3000);
+      return;
+    }
+    stopSulking();
+    if (home) flyTo({ at: home.at });
+  };
+
+  const sulk = () => {
+    if (!home) return;
+    sulking = true;
+    flyTo({ at: act?.sulkAt ?? home.at });
+    clearTimeout(sulkTimer);
+    sulkTimer = window.setTimeout(comeBack, SULK_MS);
+  };
+
+  /** On ne sait pas quoi répondre : il regarde une réponse, puis l'autre, et propose de comparer. */
+  const hesitate = () => {
+    offered = true;
+    makeGesture(gestures.compare);
+    const offer = may("help") && pick(hesitations);
+    if (!offer) return;
+    speaking = true; // rien d'autre ne commence pendant le geste
+    cryTimer = window.setTimeout(
+      () => speak(offer, { offer: true }),
+      duration(gestures.compare) * 1000,
+    );
+  };
+
+  /** Ce qu'il fait quand plus rien ne bouge, et au bout de combien de secondes. */
+  const pastimes: [seconds: number, start: () => void][] = [
+    [
+      14,
+      () => {
+        if (!offered && document.querySelector(".phone .choice")) hesitate();
+        else makeGesture(gestures.wonder);
+      },
+    ],
+    [
+      20,
+      () => {
+        const story = day && may("story") && pick(storiesFor(day));
+        if (story) speak(story);
+      },
+    ],
+    [26, () => makeGesture(gestures.tap)],
+    [34, () => makeGesture(gestures.tap)],
+    [
+      50,
+      () => {
+        dozing = true;
+        settle();
+      },
+    ],
+  ];
+
+  const live = setInterval(() => {
+    const now = performance.now();
+    const step = day?.step;
+    const busy =
+      document.hidden ||
+      !stop ||
+      isFlying() ||
+      isMenuOpen() ||
+      sulking ||
+      // un test de réflexes se passe dans le calme
+      document.querySelector(".pad.waiting, .pad.go");
+    if (!step || busy || isExhausted(step)) {
+      lastMove = now;
+    } else if (clippy) {
+      // sauf si on est en train de viser un de ses boutons
+      const aiming = bubble.matches(":hover, :focus-within") && now - lastMove < 3000;
+      if (now > nextNag && !aiming) insist(step);
+    } else if (speaking || asleep) {
+      lastMove = now;
+    } else {
+      const [seconds, start] = pastimes[bored] ?? [Number.POSITIVE_INFINITY, () => {}];
+      if (now - lastMove < seconds * 1000) return;
+      bored++;
+      start();
+    }
+  }, 500);
 
   const blink = setInterval(() => {
     bird.classList.add("blink");
     setTimeout(() => bird.classList.remove("blink"), 130);
   }, 3700);
 
+  const listening = new AbortController();
+  const listen = { signal: listening.signal };
+
+  const onActivity = () => {
+    lastMove = performance.now();
+    bored = 0;
+    if (!dozing) return;
+    dozing = false;
+    settle();
+  };
+  const onPointer = (e: PointerEvent) => {
+    // le décor bouge sous une souris immobile : le navigateur annonce quand même un mouvement
+    if (e.clientX === pointer.x && e.clientY === pointer.y && e.type === "pointermove") return;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    onActivity();
+  };
+  addEventListener("pointermove", onPointer, listen);
+  addEventListener(
+    "pointerdown",
+    (e) => {
+      onPointer(e);
+      const target = e.target as Node;
+      if (isMenuOpen() && !menu.element.contains(target) && !bird.contains(target)) closeMenu();
+    },
+    listen,
+  );
+  addEventListener(
+    "keydown",
+    (e) => {
+      onActivity();
+      if (e.key !== "Escape") return;
+      closeMenu();
+      closeBubble();
+    },
+    listen,
+  );
+
+  /** La souris ou le clavier va d'une réponse à l'autre. */
+  const onChoice = (e: Event) => {
+    const choice = e.target instanceof Element && e.target.closest(".choice");
+    if (!choice || choice === lastChoice) return;
+    lastChoice = choice;
+    swaps++;
+    if (swaps < SWAPS || offered || clippy || asleep || speaking || isFlying() || !stop) return;
+    hesitate();
+  };
+  addEventListener("pointerover", onChoice, listen);
+  addEventListener("focusin", onChoice, listen);
+
+  signals.addEventListener(
+    "mistake",
+    () => {
+      if (stop && !isFlying() && !prefs.silent) makeGesture(gestures.shade);
+    },
+    listen,
+  );
+
   bird.addEventListener("click", () => {
-    if (isFlying() || !act) return;
-    muted = false;
-    sleep(false);
-    ahead = []; // on lui parle : il reste là
-    bird.classList.remove("hop");
-    void bird.offsetWidth;
-    bird.classList.add("hop");
-    speak(act.chat[topic++ % act.chat.length] ?? act.chat[0]);
-  });
-  more.addEventListener("click", () => {
-    if (line?.more) talk(line.more);
-    ahead = [];
-    hush.focus();
-  });
-  hush.addEventListener("click", () => {
-    muted = true;
-    closeBubble();
-    sleep(true);
-    bird.focus();
+    if (isFlying() || !day) return;
+    const now = performance.now();
+    clicks = [...clicks.filter((t) => now - t < CLICKS.withinMs), now];
+    if (sulking) {
+      // on vient le chercher : il répond
+      clicks = [];
+      sulking = false;
+      openMenu();
+    } else if (clicks.length >= CLICKS.sulk && !isExhausted(day.step)) {
+      clicks = [];
+      sulk();
+    } else if (clicks.length >= CLICKS.ruffle) ruffle();
+    else if (isMenuOpen()) closeMenu();
+    else openMenu();
   });
 
   return {
-    play(next) {
-      if (!next) {
-        bird.hidden = true;
-        closeBubble();
-        stop = undefined;
+    play(next, today) {
+      const sameScene = next === act;
+      if (sameScene && today.step === day?.step) {
+        day = today;
         return;
       }
+      day = today;
       act = next;
-      topic = 0;
+      offered = false;
+      swaps = 0;
+      lastChoice = undefined;
+      gesture = undefined;
+      closeBubble();
+      closeMenu();
+      onActivity();
+      call.hidden = next !== undefined;
+      if (!next) {
+        stopSulking();
+        bird.hidden = true;
+        stop = undefined;
+        home = undefined;
+        return;
+      }
+      const remark = may("remark") ? pick(remarksFor(today)) : undefined;
+      if (sameScene && stop && !sulking) {
+        // même endroit, étape suivante : il commente sans bouger
+        if (isFlying()) stop = { ...stop, line: remark };
+        else if (remark) speak(remark);
+        return;
+      }
+      stopSulking();
       bird.classList.toggle("hot", next.hot === true);
       bird.classList.toggle("night", next.night === true);
       if (next.from) position.copy(next.from);
-      const [first, ...rest] = next.stops;
-      ahead = rest;
-      flyTo(first);
+      home = { at: next.at, line: remark };
+      flyTo(home);
     },
 
     visit(next) {
       if (!stop) return;
-      muted = false;
-      ahead = [];
+      stopSulking();
+      home = next;
       flyTo(next);
     },
 
@@ -217,10 +543,6 @@ export function createGil(parent: HTMLElement): Gil {
         position.lerpVectors(origin, stop.at, eased);
         position.y += Math.sin(Math.PI * eased) * arc;
         if (!isFlying()) land();
-      } else if (ahead.length > 0) {
-        waiting -= seconds;
-        const next = waiting <= 0 ? ahead.shift() : undefined;
-        if (next) flyTo(next);
       }
 
       const width = parent.clientWidth;
@@ -239,14 +561,20 @@ export function createGil(parent: HTMLElement): Gil {
       bird.style.transform =
         `translate(${x}px, ${y}px) scale(${scale * facing}, ${scale}) ` +
         `translate(${-DRAWING.feetX}px, ${-DRAWING.feetY}px)`;
+      bird.style.setProperty("--scale", scale.toFixed(2));
       bird.hidden = false;
 
       if (!isFlying() && !asleep) {
+        const elapsed = (performance.now() - gestureStart) / 1000;
+        const posed = gesture && tiltAt(gesture, elapsed, stillness.matches);
+        if (gesture && posed === undefined) gesture = undefined;
         // le corps ne bouge pas : pour voir derrière, il regarde par-dessus son épaule
         const margin = over ? -30 : 60;
-        over = pointer.x < x - margin;
+        over = sulking || (posed === undefined && pointer.x < x - margin);
         const look = Math.atan2(pointer.y - (top + 35 * scale), Math.abs(pointer.x - x) + 60);
-        const tilt = MathUtils.clamp(look * 38, -20, over ? 12 : 24);
+        const tilt = sulking
+          ? SULKING_TILT
+          : (posed ?? MathUtils.clamp(look * 38, -20, over ? 12 : 24));
         if (head) head.style.transform = `scaleX(${over ? -1 : 1}) rotate(${tilt}deg)`;
         pupil?.setAttribute("cy", String(33 + MathUtils.clamp(look * 4, -3, 3)));
       }
@@ -255,26 +583,25 @@ export function createGil(parent: HTMLElement): Gil {
       const cryX = x + side * 70 * scale - (side < 0 ? cry.offsetWidth : 0);
       cry.style.transform = `translate(${cryX}px, ${top - 34}px) rotate(${side * -7}deg)`;
 
-      if (!bubble.hidden) {
+      const open = isMenuOpen() ? menu.element : bubble;
+      if (!open.hidden) {
         const beak = x + facing * DRAWING.headX * scale;
-        const room = freeWidth(parent) - bubble.offsetWidth - 10;
-        const left = MathUtils.clamp(beak - bubble.offsetWidth / 2, 10, Math.max(10, room));
-        const bubbleTop = Math.max(8, top - bubble.offsetHeight - 12);
-        bubble.style.transform = `translate(${left}px, ${bubbleTop}px)`;
-        const tail = MathUtils.clamp(beak - left, 22, bubble.offsetWidth - 22);
-        bubble.style.setProperty("--tail", `${tail}px`);
+        const room = freeWidth(parent) - open.offsetWidth - 10;
+        const left = MathUtils.clamp(beak - open.offsetWidth / 2, 10, Math.max(10, room));
+        const openTop = Math.max(8, top - open.offsetHeight - 12);
+        open.style.transform = `translate(${left}px, ${openTop}px)`;
+        const tail = MathUtils.clamp(beak - left, 22, open.offsetWidth - 22);
+        open.style.setProperty("--tail", `${tail}px`);
       }
     },
 
     dispose() {
-      removeEventListener("pointermove", onPointer);
+      listening.abort();
+      clearInterval(live);
       clearInterval(blink);
-      clearTimeout(cryTimer);
-      clearTimeout(talkTimer);
-      clearTimeout(bubbleTimer);
-      bird.remove();
-      cry.remove();
-      bubble.remove();
+      for (const timer of [cryTimer, letterTimer, talkTimer, bubbleTimer, ruffleTimer, sulkTimer])
+        clearTimeout(timer);
+      for (const element of [bird, menu.element, cry, call, bubble]) element.remove();
     },
   };
 }

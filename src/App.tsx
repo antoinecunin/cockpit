@@ -38,7 +38,7 @@ export function App({ day, setDay }: Props) {
 
   return (
     <main>
-      <SceneView view={viewOf(day)} act={actOf(day)} />
+      <SceneView view={viewOf(day)} act={actOf(day)} day={day} />
       <header className="caption" aria-live="polite">
         <h1>{title}</h1>
         <p>{text}</p>

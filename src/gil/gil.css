@@ -20,19 +20,26 @@
 .gil svg {
   pointer-events: none;
 }
+/* Le dessin est réduit : le contour garde son épaisseur */
+.gil:focus-visible {
+  outline-width: calc(4px / var(--scale, 1));
+}
 .gil.night {
   filter: brightness(0.72) saturate(0.8);
 }
 .gil .fly,
 .gil .tuck,
 .gil .lid,
+.gil .ruff,
 .gil.flying .perch,
 .gil.asleep .head {
   display: none;
 }
 .gil.flying .fly,
 .gil.asleep .tuck,
-.gil.blink .lid {
+.gil.blink .lid,
+.gil.sulking .lid,
+.gil.ruffled .ruff {
   display: block;
 }
 .gil .head {
@@ -72,6 +79,10 @@
   animation: gil-hop 0.34s ease-out;
 }
 
+.gil.ruffled .perch {
+  animation: gil-shake 0.12s linear infinite;
+}
+
 .gil-cry {
   position: absolute;
   left: 0;
@@ -89,6 +100,7 @@
 
 .gil-bubble {
   position: absolute;
+  z-index: 1; /* devant le récit et les chapitres */
   left: 0;
   top: 0;
   width: max-content;
@@ -120,6 +132,7 @@
   position: relative;
   z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   gap: 0.45rem;
   margin-top: 0.55rem;
 }
@@ -132,6 +145,116 @@
   border-radius: 0.5rem;
 }
 
+.gil-bubble button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.gil-bubble .main {
+  color: #fff;
+  background: var(--go);
+}
+.gil-bubble .close {
+  position: absolute;
+  z-index: 1;
+  top: -1rem;
+  right: -1rem;
+  width: 2.2rem;
+  min-height: 2.2rem;
+  padding: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+  border-radius: 50%;
+}
+@media (hover: hover) {
+  .gil-bubble button:hover,
+  .gil-call:hover {
+    color: var(--ink);
+    background: var(--sun);
+  }
+}
+
+.gil-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  width: 19rem;
+  padding: 0.75rem;
+}
+.gil-menu button {
+  position: relative;
+  z-index: 1;
+}
+.gil-menu label,
+.gil-menu p {
+  grid-column: 1 / -1;
+}
+.gil-menu p {
+  margin-bottom: 0.2rem;
+  font-size: 1.1rem;
+}
+.gil-menu .ends {
+  display: flex;
+  justify-content: space-between;
+}
+/* Un trait d'encre et un pion */
+.gil-menu input {
+  display: block;
+  width: 100%;
+  height: 1.9rem;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(var(--ink), var(--ink)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+.gil-menu input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  background: var(--sun);
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+}
+.gil-menu input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.7rem;
+  height: 1.7rem;
+  background: var(--sun);
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+}
+
+/* En chemin, il n'est pas dans l'image : on l'appelle, il répond hors champ */
+.gil-call {
+  position: absolute;
+  left: 3vw;
+  bottom: calc(3.5vh + 3.4rem);
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+}
+.gil-bubble.away {
+  top: auto;
+  left: 3vw;
+  bottom: calc(3.5vh + 7.6rem);
+}
+
+.gil-bubble.away::after {
+  left: -4px;
+  bottom: 1rem;
+  transform: translateX(-50%) rotate(135deg) skew(12deg, 12deg);
+}
+
+@keyframes gil-shake {
+  25% {
+    transform: translateX(-4px) rotate(-1.5deg);
+  }
+  75% {
+    transform: translateX(4px) rotate(1.5deg);
+  }
+}
 @keyframes gil-breathe {
   50% {
     transform: scale(1.012, 1.025);
@@ -183,11 +306,25 @@
   .gil-cry {
     font-size: 1.9rem;
   }
+  .gil-bubble .close {
+    right: -0.5rem;
+  }
+  .gil-call {
+    left: 0.7rem;
+    bottom: 4rem;
+  }
+  .gil-bubble.away {
+    left: 0.7rem;
+    bottom: 7.6rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .gil *,
   .gil-cry.on {
     animation: none;
     transition: none;
+  }
+  .gil-cry.on {
+    opacity: 1;
   }
 }
