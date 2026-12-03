@@ -51,6 +51,15 @@ main {
 .scene[data-ready] canvas {
   opacity: 1;
 }
+/* Gil et les repères apparaissent avec le décor, pas sur le croquis */
+.scene > .decor,
+.scene > .gil {
+  transition: opacity 0.6s;
+}
+.scene:not([data-ready]) > .decor,
+.scene:not([data-ready]) > .gil {
+  opacity: 0;
+}
 
 .corner {
   position: absolute;
@@ -422,7 +431,9 @@ main {
   .haze {
     animation: none;
   }
-  .scene canvas {
+  .scene canvas,
+  .scene > .decor,
+  .scene > .gil {
     transition: none;
   }
 }
@@ -470,6 +481,9 @@ main {
 }
 .day.covered * {
   animation-play-state: paused;
+}
+body:has(> #root > .page.covering) > #loader {
+  visibility: hidden;
 }
 .page > nav a {
   display: inline-block;
