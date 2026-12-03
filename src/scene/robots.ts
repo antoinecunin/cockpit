@@ -40,7 +40,7 @@ function addWheel(world: World, truck: Group, x: number, side: number): void {
 
 /** QrX16 : 4x4 sans conducteur de 2,9 m, avec un plateau et un siège pour ramener l'explorateur. */
 export function addTruck(world: World): Group {
-  const truck = world.place(0, 0);
+  const truck = world.place(0, 0, 0, "truck");
   for (const x of [-0.92, 0.92]) for (const side of [-1, 1]) addWheel(world, truck, x, side);
 
   // châssis et capot
@@ -119,7 +119,7 @@ export interface Guard {
 
 /** CH2019 : petit robot de garde de 55 cm, qui tourne autour du camp. */
 export function addGuard(world: World): Guard {
-  const guard = world.place(0, 0);
+  const guard = world.place(0, 0, 0, "guard");
   world.add(guard, box(0.55, 0.17, 0.34), palette.cream, [0, 0.23, 0]);
   world.add(guard, box(0.56, 0.05, 0.35, 0.01), palette.orange, [0, 0.17, 0]);
   for (const x of [-0.18, 0.18]) {

@@ -1,0 +1,587 @@
+.page:has(.grelot) {
+  padding: 0.4rem max(1rem, calc(50vw - 40rem)) 3rem;
+}
+main.grelot {
+  position: static;
+  display: grid;
+  gap: 0.8rem;
+  overflow: visible;
+}
+.grelot header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+  align-items: baseline;
+}
+.grelot h1 {
+  font-size: 3.6rem;
+  font-weight: 700;
+  line-height: 0.95;
+}
+.grelot h2 {
+  font-weight: 700;
+  line-height: 0.95;
+}
+.grelot a {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* En direct : l'explorateur à gauche, ce que dit Grelot à droite */
+.grelot .live {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 21rem;
+  border: 4px solid;
+}
+.grelot .picture {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 4px solid;
+}
+.grelot .picture > p {
+  position: absolute;
+  left: 0.7rem;
+  bottom: 0.7rem;
+  padding: 0.2rem 0.6rem 0.3rem;
+  font-weight: 600;
+  background: var(--paper);
+  border: 3px solid;
+}
+.grelot .display {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.8rem 1.2rem 1rem;
+  background: #fff;
+}
+.grelot .display .when {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.grelot .display h2 {
+  margin-top: auto;
+  font-size: 2.6rem;
+}
+.grelot .display[data-level="warm"] {
+  background: var(--sun);
+}
+.grelot .body-value {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+  align-items: baseline;
+}
+.grelot .body-value strong {
+  font-size: 6.6rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.grelot .display dl {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0.8rem;
+  justify-content: space-between;
+  padding-top: 0.6rem;
+  margin-top: auto;
+  border-top: 3px solid;
+}
+.grelot .display dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.grelot .display dt {
+  font-size: 1.15rem;
+}
+.grelot .display dd {
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+/* L'écran se vide : une consigne */
+.grelot .display[data-level="hot"] {
+  color: #fff;
+  background: var(--hot);
+  animation: grelot-hit 0.35s steps(4);
+}
+.grelot .display[data-level="hot"] h2 {
+  font-size: clamp(3.6rem, 8.4vw, 7.4rem);
+  white-space: nowrap;
+}
+.grelot .display[data-level="hot"] h2 + p {
+  margin: 0.4rem 0 auto;
+  font-size: 1.8rem;
+}
+.grelot .display[data-level="hot"] .body-value strong {
+  font-size: 2.2rem;
+}
+.grelot .display .team {
+  font-weight: 600;
+}
+@keyframes grelot-hit {
+  25% {
+    transform: translate(-8px, 4px);
+  }
+  50% {
+    transform: translate(7px, -4px);
+  }
+  75% {
+    transform: translate(-4px, 2px);
+  }
+}
+
+/* Le dessin */
+.grelot .torso {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.grelot .torso .sky {
+  fill: #9fd0c8;
+  stroke: none;
+}
+.grelot .torso .sun {
+  fill: var(--sun);
+}
+.grelot .torso .dune {
+  fill: #f1b878;
+}
+.grelot .torso .dune.far {
+  fill: #fbdca8;
+  stroke-width: 4;
+}
+.grelot .torso[data-night="true"] .sky {
+  fill: #22336a;
+}
+.grelot .torso[data-night="true"] .dune {
+  fill: #57589a;
+}
+.grelot .torso[data-night="true"] .dune.far {
+  fill: #3a4a86;
+}
+.grelot .torso .stars {
+  stroke: #f4ecd0;
+}
+.grelot .torso .floor {
+  fill: #22336a;
+  stroke: none;
+}
+.grelot .torso .mat {
+  fill: #8fa6cc;
+}
+.grelot .torso .pillow {
+  fill: #fff;
+}
+.grelot .torso .blanket {
+  fill: var(--go);
+}
+.grelot .torso .skin {
+  fill: #b9764f;
+}
+.grelot .torso .shirt,
+.grelot .torso .collar {
+  fill: #d2452c;
+}
+.grelot .torso .scarf {
+  fill: #f7eed9;
+}
+.grelot .torso .bag {
+  fill: #1a736c;
+}
+.grelot .torso .strap {
+  fill: #1b1a2e;
+}
+.grelot .torso .fold {
+  fill: none;
+  stroke-width: 5;
+}
+.grelot .torso .fold.thin {
+  stroke-width: 3.5;
+}
+.grelot .torso .button {
+  stroke-width: 10;
+}
+.grelot .torso .case {
+  fill: #fff;
+  stroke-width: 7;
+}
+.grelot .torso .light {
+  fill: #3fb58b;
+  stroke-width: 5;
+}
+.grelot .torso[data-level="warm"] .light {
+  fill: var(--sun);
+}
+.grelot .torso[data-level="hot"] .light {
+  fill: #ff5a36;
+}
+.grelot .torso .dot {
+  fill: var(--ink);
+  stroke: none;
+}
+.grelot .torso .shadow {
+  fill: #1b1a2e;
+  opacity: 0.3;
+  stroke: none;
+}
+.grelot .torso .cloth {
+  fill: #e8743b;
+}
+.grelot .torso .buzz > path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 7;
+}
+.grelot .torso .burst {
+  fill: var(--sun);
+}
+.grelot .torso .buzz text {
+  font-size: 46px;
+  font-weight: 700;
+  fill: var(--ink);
+  stroke: none;
+}
+.grelot .torso .figure {
+  animation: grelot-breath 3.6s ease-in-out infinite alternate;
+}
+.grelot .torso[data-walking="true"] .figure {
+  animation: grelot-walk 0.45s ease-in-out infinite alternate;
+}
+.grelot .torso[data-level="hot"] .device {
+  animation: grelot-buzz 1.6s linear infinite;
+}
+@keyframes grelot-breath {
+  to {
+    transform: translateY(-4px);
+  }
+}
+@keyframes grelot-walk {
+  from {
+    transform: translate(-3px, 5px);
+  }
+  to {
+    transform: translate(3px, -5px);
+  }
+}
+@keyframes grelot-buzz {
+  0%,
+  8%,
+  16%,
+  24%,
+  32% {
+    transform: translate(-5px, 1px);
+  }
+  4%,
+  12%,
+  20%,
+  28%,
+  36% {
+    transform: translate(5px, -1px);
+  }
+  40%,
+  100% {
+    transform: none;
+  }
+}
+
+/* Les gestes du visiteur */
+.grelot .actions {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 0.7rem;
+}
+.grelot .actions button,
+.grelot .pace button {
+  min-height: 3.4rem;
+  padding: 0.3rem 0.8rem;
+  font-weight: 700;
+  background: #fff;
+  border: 4px solid var(--ink);
+}
+.grelot .actions button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.grelot .actions .surge {
+  font-size: 1.7rem;
+  color: #fff;
+  background: var(--hot);
+}
+@media (hover: hover) {
+  .grelot .actions button[aria-pressed="false"]:hover,
+  .grelot .pace button:hover {
+    background: var(--sun);
+  }
+  .grelot .actions .surge:hover {
+    background: #a52f16;
+  }
+}
+.grelot .spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* La courbe de la journée */
+.grelot .day-chart figcaption {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.grelot .plot {
+  position: relative;
+  background: #fff;
+  border: 3px solid;
+  cursor: crosshair;
+}
+.grelot .plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.grelot .plot path {
+  fill: none;
+  stroke: var(--ink);
+  vector-effect: non-scaling-stroke;
+}
+.grelot .plot .body {
+  position: relative;
+  height: 8.6rem;
+}
+.grelot .plot .work {
+  position: relative;
+  height: 2.6rem;
+  border-top: 3px solid;
+}
+.grelot .plot .work path {
+  fill: #e0b56f;
+  stroke-width: 2;
+}
+.grelot .plot .night {
+  fill: #e3e2ee;
+  stroke: none;
+}
+.grelot .plot .grid {
+  stroke: #1b1a2e33;
+}
+.grelot .plot path.limit {
+  stroke: var(--hot);
+  stroke-width: 3;
+  stroke-dasharray: 10 6;
+}
+.grelot .plot .over {
+  fill: #f3b09f;
+  stroke: none;
+}
+.grelot .plot .line {
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.grelot .tick {
+  position: absolute;
+  left: 0.4rem;
+  font-size: 1.05rem;
+  line-height: 1;
+  transform: translateY(-115%);
+}
+.grelot .tick.limit {
+  font-weight: 700;
+  color: #a52f16;
+}
+.grelot .work .tick {
+  top: 0.3rem;
+  transform: none;
+}
+.grelot .forced {
+  position: absolute;
+  top: 0.2rem;
+  padding: 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.grelot .pin {
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: -0.55rem;
+  background: var(--go);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  outline: 2px solid #fff;
+}
+.grelot .pin.hot {
+  background: var(--hot);
+}
+.grelot .cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid;
+}
+.grelot .tip {
+  position: absolute;
+  bottom: 0.3rem;
+  padding: 0.1rem 0.5rem 0.2rem;
+  white-space: nowrap;
+  color: var(--paper);
+  background: var(--ink);
+  transform: translateX(-50%);
+}
+.grelot .hours-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.05rem;
+}
+/* chaque heure est centrée sous son trait, sauf aux deux bouts */
+.grelot .hours-axis span {
+  display: flex;
+  justify-content: center;
+  width: 0;
+  white-space: nowrap;
+}
+.grelot .hours-axis span:first-child {
+  justify-content: flex-start;
+}
+.grelot .hours-axis span:last-child {
+  justify-content: flex-end;
+}
+.grelot .pace {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.grelot .pace button {
+  min-height: 2.75rem;
+  font-weight: 600;
+  border-width: 3px;
+}
+
+/* Plus bas : à quoi il sert, ce qu'il envoie, ce qui est vrai */
+.grelot .more {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.2rem;
+  padding-top: 1.4rem;
+  margin-top: 1rem;
+  border-top: 4px solid;
+}
+.grelot .more h2 {
+  margin-bottom: 0.7rem;
+  font-size: 2.1rem;
+}
+.grelot .more dt {
+  font-weight: 700;
+}
+.grelot .more dd,
+.grelot .more section > p {
+  margin-bottom: 0.7rem;
+}
+.grelot .more ol {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+.grelot .more li {
+  padding: 0.5rem 0.8rem 0.6rem;
+  background: #fff;
+  border: 3px solid;
+}
+.grelot .more li[data-waiting="true"] {
+  background: var(--sun);
+  border-style: dashed;
+}
+.grelot .more li span {
+  display: block;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 50rem) {
+  .page:has(.grelot) {
+    padding: 0 0.8rem 2rem;
+    font-size: 1.15rem;
+  }
+  .page:has(.grelot) > nav a {
+    padding: 0.7rem 0 0.4rem;
+  }
+  main.grelot {
+    gap: 0.6rem;
+  }
+  .grelot h1 {
+    font-size: 2.6rem;
+  }
+  .grelot .live {
+    grid-template: 12.8rem 15rem / 1fr;
+    height: auto;
+  }
+  .grelot .picture {
+    display: flex;
+    flex-direction: column;
+    border-right: 0;
+    border-bottom: 4px solid;
+  }
+  .grelot .torso {
+    flex: 1;
+    min-height: 0;
+  }
+  .grelot .picture > p {
+    position: static;
+    border-width: 3px 0 0;
+  }
+  .grelot .display {
+    padding: 0.5rem 0.8rem 0.7rem;
+  }
+  .grelot .display h2 {
+    font-size: 2rem;
+  }
+  .grelot .body-value strong {
+    font-size: 4.6rem;
+  }
+  .grelot .display dd {
+    font-size: 1.8rem;
+  }
+  .grelot .display dt {
+    font-size: 1.05rem;
+  }
+  .grelot .display[data-level="hot"] h2 {
+    font-size: clamp(3.4rem, 19vw, 5.4rem);
+  }
+  .grelot .display[data-level="hot"] h2 + p {
+    font-size: 1.35rem;
+  }
+  .grelot .actions {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .grelot .actions button {
+    padding: 0.3rem;
+    line-height: 1.05;
+  }
+  .grelot .actions .surge {
+    grid-column: 1 / -1;
+    font-size: 1.5rem;
+  }
+  .grelot .more {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grelot .display[data-level],
+  .grelot .torso[data-level] .figure,
+  .grelot .torso[data-level] .device {
+    animation: none;
+  }
+}

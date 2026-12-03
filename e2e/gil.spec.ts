@@ -120,3 +120,46 @@ test("en chemin, il n'est pas là, mais il répond", async ({ page }) => {
   await expect(page.getByText(/35\s*minutes de marche/)).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("un objet du décor interrompt tout, et le carnet ouvert le laisse tranquille", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await open(page);
+  const tent = page.getByRole("button", { name: "La tente" });
+  const robot = page.getByRole("button", { name: "Le petit robot" });
+  const bubble = page.locator(".gil-bubble:not(.gil-menu)");
+
+  // menu ouvert
+  await gil(page).click();
+  await tent.press("Enter");
+  await expect(menu(page)).toBeHidden();
+  await expect(page.getByText("Son plus proche voisin, c'est moi.")).toBeVisible();
+
+  // il boude (le premier clic ne compte plus)
+  await page.waitForTimeout(2600);
+  await gil(page).evaluate((bird: HTMLElement) => {
+    for (let i = 0; i < 6; i++) bird.click();
+  });
+  await expect(gil(page)).toHaveClass(/sulking/);
+  await robot.press("Enter");
+  await expect(gil(page)).not.toHaveClass(/sulking/);
+  await expect(bubble).toBeVisible();
+
+  // il se tait : on lui montre un objet, il répond, puis se rendort
+  await page.getByRole("button", { name: "Chut" }).click();
+  await expect(gil(page)).toHaveClass(/asleep/);
+  await tent.press("Enter");
+  await expect(bubble).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(gil(page)).toHaveClass(/asleep/);
+
+  // carnet ouvert : même le mode Clippy attend
+  await gil(page).click();
+  await menu(page).getByRole("button", { name: "Mode Clippy" }).click();
+  await tent.press("Enter");
+  await page.getByRole("button", { name: "Dis-m'en plus" }).click();
+  await expect(page.getByRole("dialog", { name: "La tente" })).toBeVisible();
+  await page.waitForTimeout(8000);
+  await expect(bubble).toBeHidden();
+});

@@ -22,6 +22,9 @@ const readingMs = (words: string) => 6000 + words.length * 45;
 const SWAPS = 4;
 /** Clics rapprochés : il s'ébouriffe, puis il va bouder. */
 const CLICKS = { withinMs: 2500, ruffle: 4, sulk: 6 };
+/** Entre la bulle et sa tête, et autour d'un repère du décor, en pixels. */
+const GAP = 12;
+const MARK = 14;
 const SULK_MS = 12_000;
 /** Le menton haut. */
 const SULKING_TILT = -14;
@@ -42,6 +45,17 @@ function freeWidth(layer: HTMLElement): number {
   const phone = document.querySelector(".phone")?.getBoundingClientRect();
   const area = layer.getBoundingClientRect();
   return phone && phone.top < area.bottom - 1 ? phone.left - area.left : area.width;
+}
+
+/** La pointe de la bulle : elle s'allonge quand la bulle monte. */
+function addTail(element: HTMLElement): SVGPathElement {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "tail");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  svg.append(path);
+  element.append(svg);
+  return path;
 }
 
 /** Relance une animation CSS déjà jouée. */
@@ -72,6 +86,11 @@ export function createGil(parent: HTMLElement): Gil {
   const help = button("Aide-moi ici", () => answerHelp());
   help.className = "main";
   const more = button("Dis-m'en plus", () => {
+    if (line?.open) {
+      closeBubble();
+      line.open();
+      return;
+    }
     if (line?.more) talk(line.more, { stays: true });
     hush.focus();
   });
@@ -100,6 +119,10 @@ export function createGil(parent: HTMLElement): Gil {
     onPrefs: (change) => setPrefs(change),
     onClippy: () => setClippy(!clippy),
   });
+
+  const tails = new Map<HTMLElement, SVGPathElement>(
+    [bubble, menu.element].map((element) => [element, addTail(element)]),
+  );
 
   const call = button("Appeler Gil", () => answerHelp());
   call.className = "gil-call";
@@ -144,6 +167,9 @@ export function createGil(parent: HTMLElement): Gil {
   let lastChoice: Element | undefined;
   let clicks: number[] = [];
 
+  /** Place de la bulle ouverte par rapport au bec, choisie une fois à son ouverture. */
+  let spot: { dx: number; lift: number } | undefined;
+
   let cryTimer = 0;
   let letterTimer = 0;
   let talkTimer = 0;
@@ -152,6 +178,8 @@ export function createGil(parent: HTMLElement): Gil {
   let sulkTimer = 0;
 
   const isFlying = () => flight < 1;
+  /** Une page du carnet est ouverte devant le décor. */
+  const isReading = () => document.querySelector("dialog[open]") !== null;
   const isMenuOpen = () => !menu.element.hidden;
   const may = (kind: Kind) => day !== undefined && maySpeak(kind, day.step, prefs);
 
@@ -193,6 +221,7 @@ export function createGil(parent: HTMLElement): Gil {
     closeBubble();
     menu.show(prefs, clippy);
     menu.element.hidden = false;
+    spot = undefined;
     settle();
   };
 
@@ -203,6 +232,48 @@ export function createGil(parent: HTMLElement): Gil {
       if (bubble.matches(":hover, :focus-within")) closeLater(delay);
       else closeBubble();
     }, delay);
+  };
+
+  /** La bulle monte ou se décale pour laisser voir les repères du décor et le récit. */
+  const chooseSpot = (open: HTMLElement, beak: number, top: number) => {
+    const area = parent.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = open;
+    const right = Math.max(10, freeWidth(parent) - width - 10);
+    const marks = [...parent.querySelectorAll(".decor .mark")]
+      .filter((mark) => mark instanceof HTMLElement && mark.offsetParent)
+      .map((mark) => mark.getBoundingClientRect());
+    const caption = document.querySelector(".caption")?.getBoundingClientRect();
+    const highest = Math.max(0, top - height - GAP - 8);
+    let best = { dx: -width / 2, lift: 0 };
+    let lowest = Number.POSITIVE_INFINITY;
+    for (let lift = 0; lift <= highest; lift += 12) {
+      for (const share of [0.5, 0.3, 0.7, 0.1, 0.9]) {
+        const x = MathUtils.clamp(beak - width * share, 10, right);
+        const y = top - height - GAP - lift;
+        const covers = (box: DOMRect, margin: number) =>
+          box.right - area.x > x - margin &&
+          box.left - area.x < x + width + margin &&
+          box.bottom - area.y > y - margin &&
+          box.top - area.y < y + height + margin;
+        const hidden = marks.filter((mark) => covers(mark, MARK)).length;
+        const cost =
+          hidden * 300 +
+          (caption && covers(caption, 0) ? 600 : 0) +
+          lift +
+          Math.abs(share - 0.5) * 60;
+        if (cost >= lowest) continue;
+        lowest = cost;
+        best = { dx: x - beak, lift };
+      }
+    }
+    return best;
+  };
+
+  const drawTail = (open: HTMLElement, beak: number, lift: number) => {
+    // la pointe part du bord de la bulle, même si le bec dépasse
+    const base = MathUtils.clamp(beak, 26, open.offsetWidth - 26);
+    const path = `M${base - 11} 0L${beak} ${GAP + lift}L${base + 11} 0`;
+    tails.get(open)?.setAttribute("d", path);
   };
 
   /** Un bruit écrit dans le décor, près de sa tête. */
@@ -221,14 +292,15 @@ export function createGil(parent: HTMLElement): Gil {
     offer?: boolean;
   }
 
-  const talk = (words: string, { stays = false, offer = false }: Manner, next?: string) => {
+  const talk = (words: string, { stays = false, offer = false }: Manner, hasMore = false) => {
     text.textContent = words;
-    more.hidden = next === undefined;
+    more.hidden = !hasMore;
     help.hidden = !offer;
     no.hidden = !clippy || !offer;
     quit.hidden = !clippy;
     hush.hidden = clippy;
     bubble.hidden = false;
+    spot = undefined;
     bubble.classList.toggle("away", !stop);
     if (!stop) bubble.style.transform = "";
     bird.classList.add("talking");
@@ -246,13 +318,14 @@ export function createGil(parent: HTMLElement): Gil {
     line = next;
     speaking = true;
     settle();
+    const hasMore = next.more !== undefined || next.open !== undefined;
     if (stillness.matches || !stop) {
-      talk(next.text, manner, next.more);
+      talk(next.text, manner, hasMore);
       return;
     }
     letter("Kraa !");
     bird.classList.add("talking");
-    cryTimer = window.setTimeout(() => talk(next.text, manner, next.more), CRY_MS);
+    cryTimer = window.setTimeout(() => talk(next.text, manner, hasMore), CRY_MS);
   };
 
   const answerHelp = () => {
@@ -325,7 +398,7 @@ export function createGil(parent: HTMLElement): Gil {
 
   /** Une fois calmé, il reprend sa place. Jamais pendant qu'on lui parle. */
   const comeBack = () => {
-    if (speaking || isMenuOpen()) {
+    if (speaking || isMenuOpen() || isReading()) {
       sulkTimer = window.setTimeout(comeBack, 3000);
       return;
     }
@@ -390,6 +463,7 @@ export function createGil(parent: HTMLElement): Gil {
       isFlying() ||
       isMenuOpen() ||
       sulking ||
+      isReading() ||
       // un test de réflexes se passe dans le calme
       document.querySelector(".pad.waiting, .pad.go");
     if (!step || busy || isExhausted(step)) {
@@ -431,6 +505,13 @@ export function createGil(parent: HTMLElement): Gil {
     onActivity();
   };
   addEventListener("pointermove", onPointer, listen);
+  addEventListener(
+    "resize",
+    () => {
+      spot = undefined;
+    },
+    listen,
+  );
   addEventListener(
     "pointerdown",
     (e) => {
@@ -586,12 +667,12 @@ export function createGil(parent: HTMLElement): Gil {
       const open = isMenuOpen() ? menu.element : bubble;
       if (!open.hidden) {
         const beak = x + facing * DRAWING.headX * scale;
-        const room = freeWidth(parent) - open.offsetWidth - 10;
-        const left = MathUtils.clamp(beak - open.offsetWidth / 2, 10, Math.max(10, room));
-        const openTop = Math.max(8, top - open.offsetHeight - 12);
-        open.style.transform = `translate(${left}px, ${openTop}px)`;
-        const tail = MathUtils.clamp(beak - left, 22, open.offsetWidth - 22);
-        open.style.setProperty("--tail", `${tail}px`);
+        if (!spot) {
+          spot = chooseSpot(open, beak, top);
+          drawTail(open, -spot.dx, spot.lift);
+        }
+        const openTop = Math.max(8, top - open.offsetHeight - GAP - spot.lift);
+        open.style.transform = `translate(${Math.max(10, beak + spot.dx)}px, ${openTop}px)`;
       }
     },
 

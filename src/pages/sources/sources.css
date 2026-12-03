@@ -1,0 +1,177 @@
+/* `main` est plein écran dans la journée ; ici la page défile */
+main.sources {
+  position: static;
+  overflow: visible;
+
+  h1 {
+    margin-top: 1rem;
+    font-size: clamp(3rem, 9vw, 5.2rem);
+    font-weight: 700;
+    line-height: 0.9;
+  }
+  .lead {
+    max-width: 34rem;
+    margin: 1rem 0 2.5rem;
+    font-size: 1.6rem;
+  }
+  h2 {
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 0.15em;
+  }
+  a:hover {
+    background: var(--sun);
+  }
+  .reference {
+    margin-top: 0.5rem;
+    font-size: 1.1rem;
+  }
+  .reference a {
+    display: block;
+    width: fit-content;
+    font-weight: 600;
+  }
+
+  /* Vrai : des cases pleines, à l'encre */
+  .real h2 {
+    width: fit-content;
+    padding: 0.3rem 0.9rem 0.45rem;
+    color: #fff;
+    background: var(--go);
+    border: 4px solid var(--ink);
+    transform: rotate(-1.5deg);
+  }
+  .real h3 {
+    margin: 1.6rem 0 0.7rem;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+    gap: 1rem;
+  }
+  .facts li {
+    display: grid;
+    grid-template-columns: 8.2rem 1fr;
+    background: #fff;
+    border: 4px solid var(--ink);
+  }
+  .facts li > div {
+    padding: 0.8rem 1rem 1rem;
+  }
+  .facts .mark {
+    display: grid;
+    place-items: center;
+    padding: 0.6rem;
+    text-align: center;
+    background: #f1b878;
+    border-right: 4px solid var(--ink);
+  }
+  .mark svg {
+    width: 100%;
+    max-width: 7rem;
+  }
+  .mark strong {
+    font-size: 2.3rem;
+    font-weight: 700;
+    line-height: 0.95;
+    white-space: nowrap;
+  }
+  .facts h4 {
+    margin-bottom: 0.3rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  /* pas de trou quand il reste une case seule */
+  .facts li:last-child:nth-child(odd),
+  .made-up li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .decor {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem 2rem;
+  }
+  .decor li {
+    padding-top: 0.6rem;
+    border-top: 3px solid;
+  }
+
+  /* Inventé : des cases en pointillé, comme un crayonné */
+  .made-up {
+    margin-top: 3.5rem;
+  }
+  .made-up h2 {
+    width: fit-content;
+    padding: 0.3rem 0.9rem 0.45rem;
+    border: 4px dashed var(--ink);
+    transform: rotate(1deg);
+  }
+  .made-up ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.5rem), 1fr));
+    gap: 1rem;
+    margin-top: 1.4rem;
+  }
+  .made-up li {
+    padding: 0.8rem 1rem 1rem;
+    border: 3px dashed var(--ink);
+  }
+  .made-up h3 {
+    margin-bottom: 0.3rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .person {
+    margin-top: 3.5rem;
+    padding: 1.2rem 1.4rem 1.4rem;
+    background: var(--sun);
+    border: 4px solid var(--ink);
+  }
+  .person p {
+    max-width: 44rem;
+    margin-top: 0.6rem;
+  }
+  .person a:hover {
+    background: var(--paper);
+  }
+  footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    font-size: 1.15rem;
+    border-top: 4px solid;
+  }
+  footer h2 {
+    margin-bottom: 0.6rem;
+    font-size: 1.6rem;
+  }
+  footer li {
+    margin-top: 0.3rem;
+  }
+
+  @media (max-width: 30rem) {
+    .facts li {
+      grid-template-columns: 1fr;
+    }
+    .facts .mark {
+      padding: 0.5rem;
+      border-right: 0;
+      border-bottom: 4px solid var(--ink);
+    }
+    .mark svg {
+      width: 5.5rem;
+    }
+  }
+}

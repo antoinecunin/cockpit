@@ -116,17 +116,18 @@
 .gil-bubble[hidden] {
   display: none;
 }
-.gil-bubble::after {
-  content: "";
+.gil-bubble .tail {
   position: absolute;
-  left: var(--tail, 50%);
-  bottom: -13px;
-  width: 20px;
-  height: 20px;
-  background: #fff;
-  border: solid var(--ink);
-  border-width: 0 3px 3px 0;
-  transform: translateX(-50%) rotate(45deg) skew(12deg, 12deg);
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 1px;
+  overflow: visible;
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 .gil-bubble div {
   position: relative;
@@ -241,10 +242,20 @@
   bottom: calc(3.5vh + 7.6rem);
 }
 
+.gil-bubble.away .tail {
+  display: none;
+}
 .gil-bubble.away::after {
-  left: -4px;
+  content: "";
+  position: absolute;
+  left: -12px;
   bottom: 1rem;
-  transform: translateX(-50%) rotate(135deg) skew(12deg, 12deg);
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border: solid var(--ink);
+  border-width: 0 0 3px 3px;
+  transform: rotate(45deg) skew(12deg, 12deg);
 }
 
 @keyframes gil-shake {

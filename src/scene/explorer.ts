@@ -144,6 +144,7 @@ export async function addExplorer(world: World): Promise<Explorer> {
   const chestAt = worldPosition(chest);
   wear(hat(world), head, worldPosition(head).add(new Vector3(0, 0.125, 0.02)));
   const backpack = raidBackpack(world);
+  backpack.name = "backpack";
   wear(backpack, chest, chestAt.clone().add(new Vector3(0, 0, -0.25)));
   const sensor = new Group();
   const disc = cylinder(0.04, 0.04, 0.03, 16);

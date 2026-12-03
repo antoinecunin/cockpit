@@ -1,5 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Day } from "./day/day";
+import type { Decor } from "./decor/createDecor";
+import { Notebook } from "./decor/Notebook";
+import type { SceneObject } from "./decor/objects";
 import type { ActName } from "./gil/script";
 import type { View } from "./scene/createScene";
 
@@ -13,25 +16,44 @@ interface Props {
 
 interface Live {
   show(props: Props): void;
+  focus(object: SceneObject): void;
   dispose(): void;
 }
 
-async function start(canvas: HTMLCanvasElement, layer: HTMLElement, first: Props): Promise<Live> {
-  const [{ createScene }, { createGil }, { acts }] = await Promise.all([
+async function start(
+  canvas: HTMLCanvasElement,
+  layer: HTMLElement,
+  first: Props,
+  open: (object: SceneObject) => void,
+): Promise<Live> {
+  const [{ createScene }, { createDecor }, { createGil }, { acts }] = await Promise.all([
     import("./scene/createScene"),
+    import("./decor/createDecor"),
     import("./gil/createGil"),
     import("./gil/script"),
   ]);
   const gil = createGil(layer);
   try {
-    const scene = await createScene(canvas, { view: first.view, onFrame: gil.tick });
+    let decor: Decor | undefined;
+    const scene = await createScene(canvas, {
+      view: first.view,
+      onFrame(seconds, camera) {
+        decor?.tick();
+        gil.tick(seconds, camera);
+      },
+    });
+    const spots = createDecor(layer, scene, { visit: gil.visit, open });
+    decor = spots;
     return {
       show({ view, act, day }) {
         scene.show(view);
+        spots.show(view);
         gil.play(act && acts[act], day);
       },
+      focus: spots.focus,
       dispose() {
         scene.dispose();
+        spots.dispose();
         gil.dispose();
       },
     };
@@ -46,6 +68,7 @@ export function SceneView({ view, act, day }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const live = useRef<Live>(undefined);
   const latest = useRef<Props>({ view, act, day });
+  const [opened, setOpened] = useState<SceneObject>();
 
   useEffect(() => {
     latest.current = { view, act, day };
@@ -60,7 +83,7 @@ export function SceneView({ view, act, day }: Props) {
     parent.append(canvas);
     let closed = false;
 
-    start(canvas, parent, latest.current)
+    start(canvas, parent, latest.current, setOpened)
       .then((started) => {
         if (closed) {
           started.dispose();
@@ -81,5 +104,14 @@ export function SceneView({ view, act, day }: Props) {
     };
   }, []);
 
-  return <div className="scene" ref={holder} />;
+  const close = () => {
+    setOpened(undefined);
+    if (opened) live.current?.focus(opened);
+  };
+  return (
+    <>
+      <div className="scene" ref={holder} />
+      {opened && <Notebook object={opened} onClose={close} />}
+    </>
+  );
 }
