@@ -292,6 +292,8 @@ export async function addExplorer(world: World): Promise<Explorer> {
       }
       actions[gesture].reset().play();
       actions[gesture].time = startAt[gesture] ?? 0;
+      // sans animation, `tick` n'est jamais appelé : il faut prendre la pose ici
+      mixer.update(0);
       const object = held[gesture];
       if (object) object.visible = true;
     },
