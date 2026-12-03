@@ -1,4 +1,4 @@
-import { MathUtils } from "three";
+import { BufferGeometry, Float32BufferAttribute, MathUtils } from "three";
 
 /** Générateur à graine fixe : le décor est le même à chaque visite. */
 export function seeded(seed: number): () => number {
@@ -69,4 +69,64 @@ export function groundHeight(x: number, z: number): number {
   const r = Math.hypot(x, z * 1.15);
   const ripples = 0.4 * noise(x * 0.07, z * 0.07) * MathUtils.smoothstep(r, 16, 40);
   return top * MathUtils.smoothstep(r, 26, 70) + ripples;
+}
+
+/** Lignes de la grille du sol : serrées près du camp et de la balise, larges au loin. */
+function gridLines(from: number, to: number, nearFrom: number, nearTo: number): number[] {
+  const lines: number[] = [];
+  let at = from;
+  while (at < to) {
+    lines.push(at);
+    const away = Math.max(0, nearFrom - at, at - nearTo);
+    at += 1.5 + away * 0.028;
+  }
+  lines.push(to);
+  return lines;
+}
+
+const gridX = gridLines(-360, 360, -50, 65);
+const gridZ = gridLines(-440, 120, -75, 25);
+
+/** Le sol en triangles. */
+export function groundGeometry(): BufferGeometry {
+  const positions = gridZ.flatMap((z) => gridX.flatMap((x) => [x, groundHeight(x, z), z]));
+  const indices: number[] = [];
+  const width = gridX.length;
+  for (let j = 0; j < gridZ.length - 1; j++) {
+    for (let i = 0; i < width - 1; i++) {
+      const a = j * width + i;
+      indices.push(a, a + width, a + 1, a + width, a + width + 1, a + 1);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** Hauteur du sol tel qu'il est dessiné : des triangles, pas une courbe. */
+export function drawnHeight(x: number, z: number): number {
+  const i = Math.max(
+    1,
+    gridX.findIndex((line) => line > x),
+  );
+  const j = Math.max(
+    1,
+    gridZ.findIndex((line) => line > z),
+  );
+  const x0 = gridX[i - 1] ?? 0;
+  const x1 = gridX[i] ?? 0;
+  const z0 = gridZ[j - 1] ?? 0;
+  const z1 = gridZ[j] ?? 0;
+  const u = (x - x0) / (x1 - x0);
+  const v = (z - z0) / (z1 - z0);
+  const right = groundHeight(x1, z0);
+  const front = groundHeight(x0, z1);
+  if (u + v < 1) {
+    const corner = groundHeight(x0, z0);
+    return corner + u * (right - corner) + v * (front - corner);
+  }
+  const corner = groundHeight(x1, z1);
+  return corner + (1 - u) * (front - corner) + (1 - v) * (right - corner);
 }

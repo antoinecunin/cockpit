@@ -2,12 +2,11 @@ import {
   type BufferGeometry,
   CatmullRomCurve3,
   DodecahedronGeometry,
-  PlaneGeometry,
   TubeGeometry,
   Vector3,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { groundHeight, seeded } from "./ground";
+import { groundGeometry, groundHeight, seeded } from "./ground";
 import { Kind, palette, type World } from "./world";
 
 /** Tube dont le rayon varie : radius(t) est un facteur, t va de 0 à 1 le long de la courbe. */
@@ -147,13 +146,7 @@ function addStump(world: World): void {
 export function addNature(world: World): void {
   const random = seeded(11);
 
-  const ground = new PlaneGeometry(720, 560, 400, 300);
-  ground.rotateX(-Math.PI / 2);
-  ground.translate(0, 0, -160);
-  const p = ground.getAttribute("position");
-  for (let i = 0; i < p.count; i++) p.setY(i, groundHeight(p.getX(i), p.getZ(i)));
-  ground.computeVertexNormals();
-  world.add(world.scene, ground, palette.sand, [0, 0, 0], [0, 0, 0], Kind.ground);
+  world.add(world.scene, groundGeometry(), palette.sand, [0, 0, 0], [0, 0, 0], Kind.ground);
 
   for (const t of trees) {
     const minRadius = 0.018 + 0.0013 * Math.hypot(t.x, t.z - 17);

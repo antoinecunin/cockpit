@@ -10,7 +10,7 @@ import {
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { BEACON } from "./camp";
-import { groundHeight } from "./ground";
+import { drawnHeight, groundHeight } from "./ground";
 import { Kind, type World } from "./world";
 
 /** Mesuré sur l'animation : un pas toutes les 0,533 s, à 1,38 m/s. */
@@ -53,20 +53,6 @@ function point({ x, z, angle }: Shot, along: number, across: number): Vector3 {
   const c = Math.cos(angle);
   const s = Math.sin(angle);
   return new Vector3(x + c * along - s * across, 0, z + s * along + c * across);
-}
-
-/** Hauteur du sol tel qu'il est dessiné : des triangles, pas une courbe. */
-function drawnHeight(x: number, z: number): number {
-  const w = 720 / 400;
-  const d = 560 / 300;
-  const i = Math.floor(x / w);
-  const j = Math.floor(z / d);
-  const u = x / w - i;
-  const v = z / d - j;
-  const h = (a: number, b: number) => groundHeight((i + a) * w, (j + b) * d);
-  return u + v < 1
-    ? h(0, 0) + u * (h(1, 0) - h(0, 0)) + v * (h(0, 1) - h(0, 0))
-    : h(1, 1) + (1 - u) * (h(0, 1) - h(1, 1)) + (1 - v) * (h(1, 0) - h(1, 1));
 }
 
 /** Suite de marques au sol, dans l'ordre où elles apparaissent. */
