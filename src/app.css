@@ -11,6 +11,12 @@
   color: var(--ink);
   background: #f1b878;
 }
+/* Le téléphone suit la hauteur de la fenêtre : ses textes aussi */
+@media (min-width: 50.01rem) {
+  :root {
+    font-size: clamp(75%, 1.95vh, 112%);
+  }
+}
 *,
 *::before,
 *::after {
