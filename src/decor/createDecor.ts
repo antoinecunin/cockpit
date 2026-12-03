@@ -90,14 +90,17 @@ export function createDecor(
       return { x: ((x + 1) / 2) * free.width, y: ((1 - y) / 2) * free.height };
     };
     const { x, y } = onScreen(perch);
-    const [caption] = free.covers;
+    const [caption, , hours] = free.covers;
     const under = caption && caption.left < x + BUBBLE.half && caption.right > x - BUBBLE.half;
     const ceiling = under ? caption.bottom : 0;
     if (y - ceiling >= BUBBLE.height) return perch;
+    const floor = (hours?.top ?? free.height) - 6; // plus bas, on ne pourrait plus le toucher
     const at = perch.clone();
     for (let step = 0; step < 1; step += 0.01) {
       const p = perch.clone().lerp(camera.position, step);
-      at.copy(above(p.x, 0, p.z));
+      const next = above(p.x, 0, p.z);
+      if (onScreen(next).y > floor) break;
+      at.copy(next);
       if (onScreen(at).y - ceiling >= BUBBLE.height) break;
     }
     return at;
