@@ -47,8 +47,20 @@ const keys: SkyKey[] = [
   key(24, NIGHT, 1),
 ];
 
-/** Règle le ciel, les teintes et la direction de la lumière pour une heure donnée. */
-export function applySky(hour: number, uniforms: InkUniforms, sun: DirectionalLight): void {
+/** Sous le sable, l'ombre et la lumière se ressemblent. Le jour, puis la nuit. */
+const STORM = [
+  key(0, "#6b3d1d #d9a058 #e8bc80 #b07c52 #26120d #ffe0a0").colors,
+  key(0, "#1c1a2c #5a4a52 #9a8a94 #51465f #0d0a16 #f4ecd0").colors,
+] as const;
+const mixed = new Color();
+
+/** Règle le ciel, les teintes et la direction de la lumière pour une heure et un vent donnés. */
+export function applySky(
+  hour: number,
+  uniforms: InkUniforms,
+  sun: DirectionalLight,
+  wind: number,
+): void {
   const after = keys.findIndex((k) => k.hour > hour);
   const b = keys.at(after < 1 ? -1 : after);
   const a = keys.at(after < 1 ? -2 : after - 1);
@@ -56,7 +68,15 @@ export function applySky(hour: number, uniforms: InkUniforms, sun: DirectionalLi
   const t = MathUtils.clamp((hour - a.hour) / (b.hour - a.hour), 0, 1);
   for (const name of tints) uniforms[name].value.copy(a.colors[name]).lerp(b.colors[name], t);
   uniforms.night.value = MathUtils.lerp(a.night, b.night, t);
-  uniforms.heatHaze.value = MathUtils.lerp(a.heat, b.heat, t);
+  uniforms.heatHaze.value = MathUtils.lerp(a.heat, b.heat, t) * (1 - wind);
+  const { night, sandLow, sandTop } = uniforms;
+  const [day, dark] = STORM;
+  sandLow.value.copy(day.skyLow).lerp(dark.skyLow, night.value);
+  sandTop.value.copy(day.skyTop).lerp(dark.skyTop, night.value);
+  const veil = MathUtils.smoothstep(wind, 0.4, 1);
+  for (const name of tints) {
+    uniforms[name].value.lerp(mixed.copy(day[name]).lerp(dark[name], night.value), veil);
+  }
 
   const isDay = hour >= SUNRISE && hour <= SUNSET;
   const course = isDay

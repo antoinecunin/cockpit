@@ -84,19 +84,30 @@ function addTent(world: World): void {
   }
 }
 
-/** Le drapeau montre le vent. */
-function addFlag(world: World): void {
+type Flutter = (wind: number, gust: number) => void;
+
+/** Le drapeau montre le vent. Renvoie de quoi le faire battre. */
+function addFlag(world: World): Flutter {
   const flag = world.place(-11.8, -7.4, 0.2);
   world.add(flag, cylinder(0.035, 0.05, 5.2, 8), palette.ink, [0, 2.6, 0]);
   const cloth = new PlaneGeometry(1.3, 0.72, 12, 2);
   const p = cloth.getAttribute("position");
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i) + 0.65;
-    p.setZ(i, 0.13 * Math.sin(x * 5) * x);
-    p.setY(i, p.getY(i) - 0.1 * x * x);
-  }
-  cloth.computeVertexNormals();
+  const flat = p.clone();
+  let shown = Number.NaN;
+  const flutter: Flutter = (wind, gust) => {
+    if (wind === 0 && shown === 0) return;
+    shown = wind;
+    for (let i = 0; i < p.count; i++) {
+      const x = flat.getX(i) + 0.65;
+      p.setZ(i, (0.13 + 0.04 * wind) * Math.sin(x * (5 + 2 * wind) - gust * 14) * x);
+      p.setY(i, flat.getY(i) - 0.1 * (1 - wind) * x * x);
+    }
+    p.needsUpdate = true;
+    cloth.computeVertexNormals();
+  };
+  flutter(0, 0);
   world.add(flag, cloth, palette.red, [0.68, 4.75, 0]);
+  return flutter;
 }
 
 /** Antenne satellite plate, qui relie le camp au QG. */
@@ -247,13 +258,13 @@ export function addBeacon(world: World): Group {
   return beacon;
 }
 
-export function addCamp(world: World): { dust: Group[]; leak: Group } {
+export function addCamp(world: World): { dust: Group[]; leak: Group; flutter: Flutter } {
   addTent(world);
-  addFlag(world);
+  const flutter = addFlag(world);
   addAntenna(world);
   const dust = addSolarPanels(world);
   addTarp(world);
   const leak = addWaterTanks(world);
   addFoodCrates(world);
-  return { dust, leak };
+  return { dust, leak, flutter };
 }

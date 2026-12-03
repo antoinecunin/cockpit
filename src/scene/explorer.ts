@@ -7,20 +7,31 @@ import {
   Group,
   Mesh,
   type Object3D,
+  Quaternion,
   TorusGeometry,
   Vector3,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Color } from "./color";
+import { bow, reach } from "./pose";
 import { box, cylinder, Kind, palette, type World } from "./world";
 
-export type Gesture = "phone" | "drink" | "walk" | "idle";
+type Clip = "phone" | "drink" | "walk" | "idle";
+/** Assis par terre : la tête rentrée, une main sur le chapeau, ou tranquille. */
+type Seat = "brace" | "rest";
+export type Gesture = Clip | Seat;
 
 export interface Explorer {
   body: Group;
   backpack: Group;
   play(gesture: Gesture): void;
   tick(seconds: number): void;
+}
+
+interface Sitting {
+  pose: Map<Object3D, Quaternion>;
+  /** Descente du modèle, pour que le bassin touche le sol. */
+  drop: number;
 }
 
 /** Couleurs des habits. Le modèle code chaque zone par une couleur pure. */
@@ -75,7 +86,7 @@ function hat(world: World): Group {
   return group;
 }
 
-function raidBackpack(world: World): Group {
+export function raidBackpack(world: World): Group {
   const group = new Group();
   world.add(group, box(0.36, 0.62, 0.26, 0.07), palette.teal);
   world.add(group, box(0.34, 0.15, 0.28, 0.06), palette.orange, [0, 0.36, 0]);
@@ -152,12 +163,12 @@ export async function addExplorer(world: World): Promise<Explorer> {
   wear(sensor, chest, chestAt.clone().add(new Vector3(-0.07, -0.03, 0.15)));
 
   const mixer = new AnimationMixer(model.scene);
-  const action = (name: Gesture): AnimationAction => {
+  const action = (name: Clip): AnimationAction => {
     const clip = model.animations.find((c) => c.name === name);
     if (!clip) throw new Error(`Animation introuvable : ${name}`);
     return mixer.clipAction(clip);
   };
-  const actions: Record<Gesture, AnimationAction> = {
+  const actions: Record<Clip, AnimationAction> = {
     phone: action("phone"),
     drink: action("drink"),
     walk: action("walk"),
@@ -165,7 +176,7 @@ export async function addExplorer(world: World): Promise<Explorer> {
   };
 
   /** Met l'objet dans la main la plus proche du visage, et renvoie l'instant où elle l'est. */
-  const hold = (gesture: Gesture, object: Group): number => {
+  const hold = (gesture: Clip, object: Group): number => {
     const { time, hand } = closestHand(actions[gesture]);
     actions[gesture].play();
     actions[gesture].time = time;
@@ -198,32 +209,102 @@ export async function addExplorer(world: World): Promise<Explorer> {
     return best;
   };
 
-  const held: Partial<Record<Gesture, Group>> = { phone: phone(world), drink: flask(world) };
-  const startAt: Partial<Record<Gesture, number>> = {};
+  const held: Partial<Record<Clip, Group>> = { phone: phone(world), drink: flask(world) };
+  const startAt: Partial<Record<Clip, number>> = {};
   for (const gesture of ["phone", "drink"] as const) {
     const object = held[gesture];
     if (object) startAt[gesture] = hold(gesture, object);
   }
 
+  const limb = (side: "l" | "r", ...names: [string, string, string]) =>
+    names.map((name) => bone(side + name)) as [Object3D, Object3D, Object3D];
+  /** Hauteur de la hanche quand il est assis par terre. */
+  const SEAT_HEIGHT = 0.13;
+
+  /** Pose assise, calculée une fois pour toutes : dos en arrière, genoux pliés. */
+  const sit = (seat: Seat): Sitting => {
+    const away = { position: body.position.clone(), quaternion: body.quaternion.clone() };
+    body.position.set(0, 0, 0);
+    body.quaternion.identity();
+    actions.idle.reset().play();
+    mixer.update(0);
+    body.updateMatrixWorld(true);
+    const feet = (["l", "r"] as const).map((side) => bone(`${side}foot`));
+    const soles = feet.map((foot) => foot.getWorldQuaternion(new Quaternion()));
+    const hip = worldPosition(bone("lthigh")).y - SEAT_HEIGHT;
+    const from = (x: number, y: number, z: number) => new Vector3(x, y + hip, z);
+
+    const braced = seat === "brace";
+    bow(bone("pelvis"), -0.22);
+    bow(bone("spine1"), braced ? 0.3 : 0.12);
+    bow(chest, braced ? 0.34 : 0.14);
+    bow(bone("neck"), braced ? 0.28 : 0.1);
+    bow(head, braced ? 0.3 : 0.1);
+    for (const [i, side] of (["l", "r"] as const).entries()) {
+      const out = side === "l" ? 1 : -1;
+      const ankle = from(out * 0.13, 0.1, (side === "l" ? 0.44 : 0.5) - (braced ? 0.06 : 0));
+      reach(limb(side, "thigh", "calf", "foot"), ankle, new Vector3(out * 0.16, 1, 0.4));
+      const foot = feet[i];
+      const sole = soles[i];
+      const leg = foot?.parent?.getWorldQuaternion(new Quaternion());
+      if (foot && sole && leg) foot.quaternion.copy(leg.invert().multiply(sole));
+      body.updateMatrixWorld(true);
+      const knee = worldPosition(bone(`${side}calf`));
+      const wrist = knee.add(new Vector3(-out * 0.05, 0.075, 0.1));
+      const arm = limb(side, "upperarm", "forearm", "hand");
+      if (braced && side === "r") {
+        wrist.copy(worldPosition(head)).add(new Vector3(-0.2, 0.1, 0.12));
+        reach(arm, wrist, new Vector3(-1, -0.5, 0.4));
+      } else {
+        reach(arm, wrist, new Vector3(out, -0.6, -0.2));
+      }
+    }
+    const pose = new Map<Object3D, Quaternion>();
+    for (const o of bones.values()) pose.set(o, o.quaternion.clone());
+    actions.idle.stop();
+    body.position.copy(away.position);
+    body.quaternion.copy(away.quaternion);
+    return { pose, drop: -hip };
+  };
+  const seats: Record<Seat, Sitting> = {
+    brace: sit("brace"),
+    rest: sit("rest"),
+  };
+  const isSeat = (gesture: Gesture): gesture is Seat => gesture in seats;
+
   let current: Gesture | undefined;
+  let breath = 0;
   return {
     body,
     backpack,
     play(gesture) {
       if (gesture === current) return;
-      if (current) {
+      if (current && !isSeat(current)) {
         actions[current].stop();
         const object = held[current];
         if (object) object.visible = false;
       }
       current = gesture;
+      model.scene.position.y = isSeat(gesture) ? seats[gesture].drop : 0;
+      if (isSeat(gesture)) {
+        for (const [o, rotation] of seats[gesture].pose) o.quaternion.copy(rotation);
+        return;
+      }
       actions[gesture].reset().play();
       actions[gesture].time = startAt[gesture] ?? 0;
       const object = held[gesture];
       if (object) object.visible = true;
     },
-    tick: (seconds) => {
-      mixer.update(seconds);
+    tick(seconds) {
+      if (!current || !isSeat(current)) {
+        mixer.update(seconds);
+        return;
+      }
+      // assis, il respire
+      const upright = seats[current].pose.get(chest);
+      breath += seconds;
+      if (upright) chest.quaternion.copy(upright);
+      chest.rotateZ(0.018 * Math.sin(breath * 1.9));
     },
   };
 }

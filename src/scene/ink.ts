@@ -1,7 +1,9 @@
 import {
   Camera,
+  DataTexture,
   DoubleSide,
   HalfFloatType,
+  LinearFilter,
   type Material,
   Matrix4,
   Mesh,
@@ -9,6 +11,7 @@ import {
   NearestFilter,
   type PerspectiveCamera,
   PlaneGeometry,
+  RepeatWrapping,
   Scene,
   ShaderMaterial,
   type Texture,
@@ -17,8 +20,8 @@ import {
   type WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
-import { LAMP } from "./camp";
 import { Color } from "./color";
+import { seeded } from "./ground";
 import antialiasFragment from "./shaders/antialias.frag.glsl?raw";
 import inkFragment from "./shaders/ink.frag.glsl?raw";
 import type { Inked, World } from "./world";
@@ -82,9 +85,32 @@ export function inkUniforms() {
     heatHaze: { value: 0 },
     /** Change de temps en temps, pour que le trait paraisse redessiné. */
     boil: { value: 0 },
+    /** Sable dans l'air, de 0 à 1, et temps qui le fait avancer. */
+    wind: { value: 0 },
+    gust: { value: 0 },
+    /** Couleur du sable en l'air, près du sol et en hauteur. */
+    sandLow: { value: new Color() },
+    sandTop: { value: new Color() },
+    /** Lampe allumée : sa place, sa force et sa portée (1 : celle de la tente). */
+    lamp: { value: new Vector3() },
+    lampGlow: { value: 0 },
+    lampReach: { value: 1 },
   };
 }
 export type InkUniforms = ReturnType<typeof inkUniforms>;
+
+/** Image de 64 × 64 hasards, pour le sable en l'air. */
+function grainTexture(): DataTexture {
+  const random = seeded(7);
+  const data = Uint8Array.from({ length: 64 * 64 * 4 }, () => random() * 256);
+  const texture = new DataTexture(data, 64, 64);
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 export interface InkRenderer {
   resize(width: number, height: number, pixelRatio: number): void;
@@ -120,15 +146,16 @@ export function createInkRenderer(
     cameraWorld: { value: new Matrix4() },
     cameraPosition3: { value: new Vector3() },
   };
+  const grain = grainTexture();
   const ink = fullScreen(
     new ShaderMaterial({
       uniforms: {
         ...uniforms,
         ...view,
-        lamp: { value: LAMP },
         flatColor: { value: flatColor },
         light: { value: light },
         normalDepth: { value: normalDepth },
+        grain: { value: grain },
       },
       depthTest: false,
       depthWrite: false,
@@ -172,6 +199,7 @@ export function createInkRenderer(
     },
     dispose() {
       for (const target of targets) target.dispose();
+      grain.dispose();
       for (const { mesh } of world.inked) {
         mesh.geometry.dispose();
         (mesh.material as Material).dispose();

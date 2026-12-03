@@ -2,6 +2,7 @@ import {
   DirectionalLight,
   type Group,
   LinearSRGBColorSpace,
+  MathUtils,
   Mesh,
   type MeshLambertMaterial,
   type Object3D,
@@ -13,14 +14,15 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { addBeacon, addCamp, BEACON } from "./camp";
+import { addBeacon, addCamp, BEACON, LAMP } from "./camp";
 import { Color } from "./color";
 import { addExplorer, type Gesture } from "./explorer";
-import { groundHeight } from "./ground";
+import { drawnHeight, groundHeight } from "./ground";
 import { createInkRenderer, inkUniforms } from "./ink";
 import { addNature } from "./nature";
 import { addGuard, addTruck } from "./robots";
 import { applySky } from "./sky";
+import { addTrip, filmTrip, LANTERN, PARKED, SEATED, TREK, TRIP } from "./trip";
 import { AT_BEACON, createWalk, TRUCK_AT_BEACON, travelSeconds } from "./walk";
 import { World } from "./world";
 
@@ -74,9 +76,12 @@ const setups: Record<Exclude<Place, "walk" | "back">, Setup> = {
     truck: { ...TRUCK_AT_BEACON, angle: 0 },
   },
   night: { truck: { x: 0.6, z: -0.6, angle: -0.45 } },
-  trek: { truck: { x: 0.6, z: -0.6, angle: -0.45 } },
-  storm: { truck: { x: 0.6, z: -0.6, angle: -0.45 } },
-  shelter: { truck: { x: 0.6, z: -0.6, angle: -0.45 } },
+  trek: {
+    explorer: { ...TREK.explorer, gesture: "phone", backpack: true },
+    truck: TREK.truck,
+  },
+  storm: { explorer: { ...SEATED, gesture: "brace", backpack: false }, truck: PARKED },
+  shelter: { explorer: { ...SEATED, gesture: "rest", backpack: false }, truck: PARKED },
 };
 
 /** Budget de pixels : au-delà, l'image est calculée plus petite puis agrandie. */
@@ -86,7 +91,7 @@ const MIN_PIXELS = 0.4e6;
 const FRAME_SECONDS = 1 / 30;
 
 function standOn(object: Group, x: number, z: number, angle: number, slope = false): void {
-  object.position.set(x, groundHeight(x, z), z);
+  object.position.set(x, drawnHeight(x, z), z);
   object.rotation.set(0, angle, 0);
   if (slope) followSlope(object);
 }
@@ -100,6 +105,11 @@ function followSlope(object: Group): void {
     groundHeight(x, z - 1) - groundHeight(x, z + 1),
   ).normalize();
   object.quaternion.premultiply(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), normal));
+}
+
+/** Une tempête sans vent précisé souffle à pleine force. */
+function windOf({ place, wind }: View): number {
+  return wind ?? (place === "storm" || place === "shelter" ? 1 : 0);
 }
 
 const HIGHLIGHT = new Color("#ffd63d");
@@ -125,12 +135,15 @@ export async function createScene(
 ): Promise<SceneHandle> {
   const world = new World();
   addNature(world);
-  const { dust, leak } = addCamp(world);
+  const nature = world.scene.children.length;
+  const { dust, leak, flutter } = addCamp(world);
+  const guard = addGuard(world);
+  const camp = world.scene.children.slice(nature);
   const beacon = addBeacon(world);
   const truck = addTruck(world);
-  const guard = addGuard(world);
   const explorer = await addExplorer(world);
   const walk = createWalk(world, explorer.body, truck, beacon, standOn);
+  const trip = addTrip(world, standOn);
 
   const sun = new DirectionalLight(0xffffff, Math.PI);
   sun.castShadow = true;
@@ -203,6 +216,8 @@ export async function createScene(
   let view = firstView;
   let hour = view.hour;
   let startHour = hour;
+  let wind = 0;
+  let gust = 0;
   let travelled = 0;
   let shadowHour = Number.NaN;
   let place: Place | undefined;
@@ -215,6 +230,13 @@ export async function createScene(
     place = next;
     shadowHour = Number.NaN;
     walk.hide();
+    wind = windOf(view);
+    const away = next === "trek" || next === "storm" || next === "shelter";
+    for (const object of camp) object.visible = !away;
+    trip.show(away ? next : undefined);
+    sun.target.position.set(away ? TRIP.x : 0, 0, away ? TRIP.z : 0);
+    uniforms.lamp.value.copy(next === "shelter" ? LANTERN : LAMP);
+    uniforms.lampReach.value = next === "shelter" ? 0.36 : 1;
     if (next === "walk" || next === "back") {
       travelled = 0;
       startHour = next === "walk" ? view.hour - 0.6 : hour;
@@ -247,6 +269,8 @@ export async function createScene(
       const z = BEACON.z + (narrow ? 14 : 13);
       camera.position.set(x + sway * 2.5, groundHeight(x, z) + 1.6, z);
       camera.lookAt(x + 0.4, groundHeight(BEACON.x, BEACON.z) + (narrow ? 1.6 : 2.6), BEACON.z - 4);
+    } else if (place === "trek" || place === "storm" || place === "shelter") {
+      filmTrip(place, narrow, sway, camera);
     } else {
       camera.position.set((narrow ? -0.6 : 0.75) + sway * 3.5, 1.85, 18.4);
       camera.lookAt(narrow ? -0.8 : 0.7, narrow ? 3.2 : 3.9, -6);
@@ -282,7 +306,19 @@ export async function createScene(
       hour += (view.hour - hour) * (still ? 1 : Math.min(1, seconds * 2.8));
       if (Math.abs(view.hour - hour) < 0.002) hour = view.hour;
     }
-    applySky(hour, uniforms, sun);
+    const blowing = windOf(view);
+    wind += (blowing - wind) * (still ? 1 : Math.min(1, seconds * 1.2));
+    if (Math.abs(blowing - wind) < 0.004) wind = blowing;
+    if (!still && wind > 0) gust += seconds * (0.4 + 0.6 * wind);
+    uniforms.wind.value = wind;
+    uniforms.gust.value = gust;
+    applySky(hour, uniforms, sun, wind);
+    sun.position.add(sun.target.position);
+    // dans la tempête, il fait assez sombre pour allumer
+    const dark = place === "shelter" ? 1 : MathUtils.smoothstep(wind, 0.6, 1);
+    uniforms.lampGlow.value = Math.max(uniforms.night.value, dark);
+    flutter(wind, gust);
+    trip.blow(wind, gust);
 
     if (!still) {
       explorer.tick(seconds);
