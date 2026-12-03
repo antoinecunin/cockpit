@@ -47,7 +47,7 @@ function away(day: Day): Moment[] {
   } else {
     all.push({
       hour: signsHour(day),
-      ...heard("Il voit l'horizon jaunir. Il demande si c'est grave. On ne sait pas."),
+      ...heard("Il voit un nuage de sable. Il demande si ça vient vers lui. On ne sait pas."),
       there:
         day.tarp === undefined
           ? "Il regarde l'horizon, et il hésite."
@@ -208,7 +208,7 @@ export function tomorrowSituation(day: Day): Situation {
       title: inStorm
         ? "Il est dans la tempête."
         : day.step === "signs"
-          ? "Il demande si c'est grave."
+          ? "Il demande si ça vient vers lui."
           : "Il est en route.",
       text: "Sa radio est allumée. On peut lui parler à toute heure.",
       known: [

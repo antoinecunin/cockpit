@@ -28,7 +28,7 @@ test("le jour 38 se joue directement, jusqu'au bout", async ({ page }) => {
   await press(page, "Marcher");
   await heading(page, "Tempête ? Pas sûr.");
   await expectAccessible(page);
-  await press(page, /Rester assis/);
+  await press(page, /M'asseoir/);
   await heading(page, "Tête baissée");
   await expectAccessible(page);
   await press(page, "C'est fait");

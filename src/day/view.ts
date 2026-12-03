@@ -84,9 +84,8 @@ export function viewOf(day: Day): View {
 export function actOf(day: Day): ActName | undefined {
   const { place } = viewOf(day);
   if (place === "walk" || place === "back") return undefined;
-  // pendant la tempête, il est à l'abri derrière les caisses
-  if (day.step === "storm") return undefined;
-  if (place === "trek" || place === "storm" || place === "shelter") return undefined;
+  // pendant la tempête, au camp, il est à l'abri derrière les caisses
+  if (day.step === "storm" && !isAway(day)) return undefined;
   if (place !== "camp") return place;
   if (isTomorrow(day) || day.step === "evening" || day.step === "decision") return "evening";
   if (day.step === "panels" || day.step === "reflex") return day.radio ?? "radio";

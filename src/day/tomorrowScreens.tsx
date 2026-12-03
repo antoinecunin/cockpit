@@ -104,7 +104,7 @@ export const tomorrowScreens = {
       <Status hour={hourOf(day)} link={linkOf(day)} />
       <h2>Tempête ? Pas sûr.</h2>
       <p>
-        L'horizon jaunit, la pression de l'air baisse.{" "}
+        Un nuage de sable barre l'horizon. Il peut aussi passer à côté.{" "}
         {decided(day).radio === "panel"
           ? "À la radio, l'équipe hésite aussi."
           : "Sans les mesures d'hier, on ne peut que deviner."}
@@ -116,7 +116,7 @@ export const tomorrowScreens = {
           onClick={() => onNext({ tarp: true })}
         />
         <Choice
-          title="Rester assis contre le 4x4"
+          title="M'asseoir contre le 4x4"
           cost="Aucun effort. Mais si la tempête vient, vous serez en plein dedans."
           onClick={() => onNext({ tarp: false })}
         />

@@ -258,7 +258,7 @@ function nextMorning(day: Day): Case {
   return {
     image: "horizon",
     hour: hourText(signsHour(day)),
-    title: "L'horizon jaunit.",
+    title: "Un nuage de sable, au loin.",
     text: day.tarp ? "Je monte l'abri sans être sûr." : "Je m'assois contre le 4x4. On verra bien.",
   };
 }

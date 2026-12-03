@@ -45,7 +45,7 @@ export function story(day: Day): { title: string; text: string } {
         ? "Pas un souffle. C'est ce que disaient mes mesures."
         : "Ciel bleu, pas un souffle. J'ai du mal à croire mes mesures.",
     ],
-    signs: [dunes, "Je faisais une pause. L'horizon a changé de couleur."],
+    signs: [dunes, "Je me suis levé pour mieux voir. L'horizon est devenu brun."],
     measures: [`Jour 38, ${now}`, "Je ne pars pas. Aujourd'hui, repos."],
     reading: [`${now}, à la station météo`, "Je finis en une demi-heure, au frais."],
     crates: [camp, "La vipère d'hier est sous les caisses. Mon petit déjeuner aussi."],
@@ -55,8 +55,8 @@ export function story(day: Day): { title: string; text: string } {
       isAway(day)
         ? isSheltered(day)
           ? "Le ciel a disparu. Sous ma bâche, il fait presque calme."
-          : "Le ciel a disparu. Je ne vois plus mes pieds."
-        : "Je suis dans la tente. Dehors, on ne voit plus le 4x4.",
+          : "Le ciel a disparu. J'ai du sable jusque dans les oreilles."
+        : "Je suis dans la tente. Dehors, le camp s'efface.",
     ],
     voice: [now, "Deux heures que ça souffle."],
     calm: [

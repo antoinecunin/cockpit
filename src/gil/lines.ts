@@ -366,7 +366,7 @@ export function helpFor(day: Day): string {
       return `S'arrêter : un corps à ${body(false)} °C, et toute la journée pour récupérer. Une heure de plus : on avance, mais le corps monte à ${body(true)} °C. L'alerte est à 38. Dans les deux cas, l'abri est prêt à temps.`;
     }
     case "signs":
-      return "Monter l'abri : une demi-heure d'effort, perdue si rien ne vient. Rester assis : rien à perdre, sauf si la tempête vient. Personne ne peut vous dire laquelle est la bonne.";
+      return "Monter l'abri : une demi-heure d'effort, perdue si rien ne vient. Vous asseoir : rien à perdre, sauf si la tempête vient. Personne ne peut vous dire laquelle est la bonne.";
     case "measures":
       return `Y retourner : une heure et demie de marche et de mesures, à la fraîche, et vous saurez pour le vent. Vous recoucher : plus de repos, mais la même question. Il fait ${Math.round(airTemperature(hourOf(day)))} °C.`;
     case "reading":
