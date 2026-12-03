@@ -40,8 +40,8 @@ export interface Case {
   hour: string;
   title: string;
   text: string;
-  /** Bruit dessiné dans l'image. */
-  sound?: string;
+  /** Bruit dessiné dans l'image, et sa place (de 0 à 1) pour ne pas cacher ce qui le fait. */
+  sound?: { text: string; x: number; y: number };
   /** Un moment qui a compté prend plus de place. */
   wide?: boolean;
 }
@@ -91,7 +91,7 @@ function panels(day: Day): Case | undefined {
         hour,
         title: "Le petit robot fait le ménage.",
         text: "Il brosse les panneaux. Moi, je pars à la fraîche.",
-        sound: "Frrt frrt",
+        sound: { text: "Frrt frrt", x: 0.06, y: 0.8 },
       }
     : {
         image: "panneaux-moi",
@@ -136,7 +136,7 @@ function leak({ pump }: Day): Case | undefined {
         hour: hourText(13),
         title: "Je répare la fuite.",
         text: `Une heure en plein soleil. ${lost} perdus.`,
-        sound: "Clang !",
+        sound: { text: "Clang\u00a0!", x: 0.06, y: 0.62 },
         wide: true,
       }
     : {
@@ -144,7 +144,7 @@ function leak({ pump }: Day): Case | undefined {
         hour: hourText(13),
         title: "La fuite attendra le soir.",
         text: `Je l'écoute couler, à l'ombre. ${lost} perdus.`,
-        sound: "Ploc… ploc…",
+        sound: { text: "Ploc… ploc…", x: 0.1, y: 0.58 },
       };
 }
 
@@ -171,7 +171,7 @@ function night({ snake }: Day): Case {
         hour,
         title: "Une vipère. On la laisse passer.",
         text: "Le robot la surveille. Elle repart vers la dune.",
-        sound: "Ssss…",
+        sound: { text: "Ssss…", x: 0.52, y: 0.64 },
         wide: true,
       }
     : {
@@ -179,7 +179,7 @@ function night({ snake }: Day): Case {
         hour,
         title: "Le robot chasse la vipère.",
         text: "Elle est sous les caisses. Demain, je regarderai avant d'y mettre la main.",
-        sound: "Bzzz !",
+        sound: { text: "Bzzz\u00a0!", x: 0.06, y: 0.42 },
       };
 }
 
@@ -194,6 +194,8 @@ function gilOn({ pump }: Day): string {
   if (pump === "later") return "Une flaque pour moi tout seul. Merci.";
   return "Vous avez sauté des pages. Moi, j'ai tout vu.";
 }
+
+const decided = { leave: " Je pars.", postpone: " J'attends un jour." };
 
 /** La planche de la journée. Un moment sauté n'a pas de case, ou une case neutre. */
 export function boardOf(day: Day): Board {
@@ -216,7 +218,7 @@ export function boardOf(day: Day): Board {
     ),
     gil: gilOn(day),
     next: {
-      title: `Jour ${DAY + 1}. ${day.raid === "postpone" ? "J'attends un jour." : "Je pars."}`,
+      title: `Jour ${DAY + 1}.${day.raid ? decided[day.raid] : ""}`,
       text: tomorrow(day),
     },
     figures,

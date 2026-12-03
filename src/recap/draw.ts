@@ -8,7 +8,7 @@ const SUN = "#ffd63d";
 const HOT = "#c93d20";
 const MARGIN = 30;
 const GUTTER = 20;
-const HEADER = 118;
+const HEADER = 138;
 const CASE_HEIGHT = 384;
 /** Décalage des bords de case : les gouttières penchent, comme dans un album. */
 const SLANT = 14;
@@ -67,6 +67,17 @@ class Pen {
     return lines;
   }
 
+  /** Même nombre de lignes, mais de longueurs proches : pas de mot seul à la fin. */
+  balance(text: string, width: number): string[] {
+    let best = this.wrap(text, width);
+    for (let w = width; w > width / 2; w -= 12) {
+      const tighter = this.wrap(text, w);
+      if (tighter.length > best.length) break;
+      best = tighter;
+    }
+    return best;
+  }
+
   lines(lines: string[], x: number, y: number, height: number, color = INK) {
     this.ctx.fillStyle = color;
     lines.forEach((line, i) => {
@@ -121,7 +132,7 @@ function drawCase(pen: Pen, shape: Point[], content: Case, image?: HTMLImageElem
 
   pen.font(28, 500);
   const inner = Math.min(topRight[0], bottomRight[0]) - Math.max(topLeft[0], bottomLeft[0]);
-  const text = pen.wrap(content.text, inner - 50);
+  const text = pen.balance(content.text, inner - 50);
   const width = pen.widest(text) + 26;
   const boxHeight = text.length * 31 + 16;
   const textX = bottomRight[0] - width + 5;
@@ -131,15 +142,15 @@ function drawCase(pen: Pen, shape: Point[], content: Case, image?: HTMLImageElem
 
   if (content.sound) {
     ctx.save();
-    ctx.translate(left + (right - left) * 0.1, top + height * 0.6);
+    ctx.translate(left + (right - left) * content.sound.x, top + height * content.sound.y);
     ctx.rotate(-0.16);
-    pen.font(74, 700);
+    pen.font(68, 700);
     ctx.lineJoin = "round";
     ctx.strokeStyle = INK;
     ctx.lineWidth = 16;
-    ctx.strokeText(content.sound, 0, 0);
+    ctx.strokeText(content.sound.text, 0, 0);
     ctx.fillStyle = SUN;
-    ctx.fillText(content.sound, 0, 0);
+    ctx.fillText(content.sound.text, 0, 0);
     ctx.restore();
   }
 }
@@ -170,7 +181,7 @@ function rowShapes(row: Case[], y: number, width: number, tilt: number): Point[]
 function drawQr(pen: Pen, grid: boolean[][], x: number, y: number, size: number) {
   const { ctx } = pen;
   pen.box(x, y, size, size, "#fff");
-  // quatre modules blancs autour, comme le veut la norme ; modules entiers pour rester nets
+  // quatre modules blancs autour, comme le veut la norme
   const module = size / (grid.length + 8);
   ctx.fillStyle = "#000";
   grid.forEach((row, j) => {
@@ -211,13 +222,13 @@ export async function drawBoard(board: Board, options: DrawOptions): Promise<Blo
     }
   }
   const grid = url === undefined ? undefined : qrCode(url);
-  const header = narrow ? 250 : HEADER;
+  const header = narrow ? 262 : HEADER;
   const footerTop = header + rows.length * (CASE_HEIGHT + GUTTER) + 4;
-  const footer = narrow ? (grid ? 640 : 440) : 190;
-  const height = footerTop + footer + 56;
+  const footer = narrow ? (grid ? 630 : 420) : 190;
+  const height = footerTop + footer + (narrow ? 98 : 56);
 
   const canvas = document.createElement("canvas");
-  const scale = narrow ? 2 : 1.6;
+  const scale = narrow ? 1.8 : 1.6;
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
   const ctx = canvas.getContext("2d");
@@ -230,11 +241,9 @@ export async function drawBoard(board: Board, options: DrawOptions): Promise<Blo
 
   // en-tête
   pen.font(72, 700);
-  pen.lines([board.title], MARGIN, 80, 0);
-  const titleWidth = ctx.measureText(board.title).width;
+  pen.lines([board.title], MARGIN, 76, 0);
   pen.font(28, 500);
-  if (narrow) pen.lines([board.subtitle], MARGIN, 118, 0);
-  else pen.lines([board.subtitle], MARGIN + titleWidth + 24, 78, 0);
+  pen.lines([board.subtitle], MARGIN, 114, 0);
 
   // cases
   let index = 0;
@@ -249,17 +258,30 @@ export async function drawBoard(board: Board, options: DrawOptions): Promise<Blo
   // Gil, perché sur le bord de la première rangée
   const gilSize = 128;
   const gilX = width - MARGIN - gilSize - 10;
-  if (gil) ctx.drawImage(gil, gilX, header - gilSize * 0.738 - 3, gilSize, gilSize * 0.8);
+  if (gil) {
+    // retourné vers sa bulle
+    ctx.save();
+    ctx.translate(gilX + gilSize, header - gilSize * 0.738 - 3);
+    ctx.scale(-1, 1);
+    ctx.drawImage(gil, 0, 0, gilSize, gilSize * 0.8);
+    ctx.restore();
+  }
   pen.font(28, 600);
   const said = ctx.measureText(board.gil).width + 32;
-  const bubbleX = gilX - said + (narrow ? 60 : -26);
-  const bubbleY = narrow ? 138 - 4 : 22;
+  const bubbleX = gilX - said - 22;
+  const bubbleY = header - (narrow ? 116 : 112);
   ctx.beginPath();
   ctx.roundRect(bubbleX, bubbleY, said, 48, 20);
+  ctx.lineWidth = 8;
+  ctx.stroke();
+  // la pointe, vers le bec
+  ctx.moveTo(gilX - 34, bubbleY + 14);
+  ctx.lineTo(gilX - 2, bubbleY + 40);
+  ctx.lineTo(gilX - 40, bubbleY + 36);
+  ctx.closePath();
+  ctx.stroke();
   ctx.fillStyle = "#fff";
   ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.stroke();
   pen.lines([board.gil], bubbleX + 16, bubbleY + 34, 0);
 
   // pied : le lendemain, les chiffres, le QR code
@@ -271,8 +293,8 @@ export async function drawBoard(board: Board, options: DrawOptions): Promise<Blo
   pen.box(MARGIN, footerTop, nextWidth, nextHeight, SUN, 7);
   pen.font(42, 700);
   pen.lines([board.next.title], MARGIN + 20, footerTop + 50, 0);
-  pen.font(30, 500);
-  pen.lines(pen.wrap(board.next.text, nextWidth - 40), MARGIN + 20, footerTop + 90, 34);
+  pen.font(34, 500);
+  pen.lines(pen.balance(board.next.text, nextWidth - 40), MARGIN + 20, footerTop + 94, 38);
 
   const figuresX = narrow ? MARGIN : MARGIN + nextWidth + GUTTER;
   const figuresY = narrow ? footerTop + nextHeight + GUTTER : footerTop;
@@ -302,7 +324,8 @@ export async function drawBoard(board: Board, options: DrawOptions): Promise<Blo
   }
 
   pen.font(24, 500);
-  pen.lines([board.note], MARGIN, height - 22, 0);
+  const note = pen.balance(board.note, inner);
+  pen.lines(note, MARGIN, height - 22 - (note.length - 1) * 28, 28);
   if (grid && !narrow) {
     ctx.textAlign = "right";
     pen.font(26, 700);

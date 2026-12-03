@@ -115,6 +115,7 @@ export function bodyPeak(day: Day): number {
 
 /** Ce qui arrive le lendemain, d'après les choix de la journée. */
 export function tomorrow(day: Day): string {
+  if (!day.raid) return "Le jour se lève. Partir ou attendre, rien n'est décidé.";
   if (day.raid === "postpone") {
     return day.stayed
       ? "Un jour à l'ombre. Je partirai reposé, et je sais quand le vent se lève."

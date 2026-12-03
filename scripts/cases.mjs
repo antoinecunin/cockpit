@@ -40,7 +40,7 @@ const shots = {
   "fuite-reparer": {
     view: { ...camp, place: "leak", hour: 13, leaking: true },
     from: [1.6, 1.1, -2.2],
-    to: [-1.2, 0.95, -6],
+    to: [-0.9, 1.3, -6],
   },
   "fuite-attendre": {
     view: { ...camp, place: "leak", hour: 13, leaking: true },
@@ -60,7 +60,7 @@ const shots = {
   "vipere-chasser": {
     view: { ...camp, place: "night", hour: 23, guard: "snake" },
     from: [-7.6, 1.3, 7.2],
-    to: [-4.2, 0.5, 4.2],
+    to: [-4.2, -0.35, 4.2],
   },
   nuit: {
     view: { ...camp, place: "night", hour: 23 },
@@ -70,7 +70,7 @@ const shots = {
 };
 
 const wanted = process.argv.slice(2);
-const server = await createServer({ server: { port: 8213, strictPort: true } });
+const server = await createServer();
 await server.listen();
 const browser = await chromium.launch({
   args: ["--use-angle=gl", "--enable-gpu", "--ignore-gpu-blocklist"],
@@ -89,7 +89,7 @@ try {
   );
   for (const [name, shot] of Object.entries(shots)) {
     if (wanted.length > 0 && !wanted.includes(name)) continue;
-    await page.goto("http://localhost:8213/vide");
+    await page.goto(`${server.resolvedUrls.local[0]}vide`);
     await page.evaluate(async ({ view, from, to, ground }) => {
       const [{ createScene }, { groundHeight }] = await Promise.all([
         import("/src/scene/createScene.ts"),
