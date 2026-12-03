@@ -56,6 +56,7 @@ const setups: Record<Place, Setup> = {
 
 /** Budget de pixels : au-delà, l'image est calculée plus petite puis agrandie. */
 const MAX_PIXELS = 1.35e6;
+const MIN_PIXELS = 0.4e6;
 
 function standOn(object: Group, x: number, z: number, angle: number): void {
   object.position.set(x, groundHeight(x, z), z);
@@ -115,14 +116,13 @@ export async function createScene(
   const ink = createInkRenderer(renderer, world, uniforms);
   const camera = new PerspectiveCamera(34, 1, 0.1, 900);
 
+  let pixels = MAX_PIXELS;
+  let redraw = true;
   const resize = () => {
+    redraw = true;
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
-    ink.resize(
-      width,
-      height,
-      Math.min(2, devicePixelRatio, Math.sqrt(MAX_PIXELS / (width * height))),
-    );
+    ink.resize(width, height, Math.min(2, devicePixelRatio, Math.sqrt(pixels / (width * height))));
     camera.aspect = width / height;
     camera.fov = camera.aspect < 1.2 ? 44 : 34;
     camera.updateProjectionMatrix();
@@ -138,6 +138,33 @@ export async function createScene(
   addEventListener("pointermove", onPointer);
 
   const stillness = matchMedia("(prefers-reduced-motion: reduce)");
+  // Appareil trop lent : image plus petite, puis décor fixe, redessiné seulement s'il change.
+  let frozen = false;
+  let samples = 0;
+  let sampled = 0;
+  const watchSpeed = (seconds: number) => {
+    samples++;
+    sampled += seconds;
+    if (sampled < 1.5) return;
+    const average = sampled / samples;
+    samples = 0;
+    sampled = 0;
+    if (average < 1 / 24) return;
+    if (average > 0.2 || pixels <= MIN_PIXELS) {
+      frozen = average > 1 / 15;
+      redraw = true;
+      return;
+    }
+    pixels = Math.max(MIN_PIXELS, pixels * 0.6);
+    resize();
+  };
+  const onVisibility = () => {
+    samples = 0;
+    sampled = 0;
+    timer.reset();
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+
   const timer = new Timer();
   let hour = startHour;
   let goal = startHour;
@@ -178,8 +205,15 @@ export async function createScene(
 
   renderer.setAnimationLoop(() => {
     timer.update();
-    const seconds = Math.min(0.1, timer.getDelta());
-    const still = stillness.matches;
+    const elapsed = timer.getDelta();
+    const seconds = Math.min(0.1, elapsed);
+    if (!frozen) watchSpeed(elapsed);
+    const still = frozen || stillness.matches;
+    if (still && !redraw) {
+      onFrame?.(seconds, camera);
+      return;
+    }
+    redraw = false;
     hour += (goal - hour) * (still ? 1 : Math.min(1, seconds * 2.8));
     if (Math.abs(goal - hour) < 0.002) hour = goal;
     const next = placeAt(goal);
@@ -208,10 +242,12 @@ export async function createScene(
     camera,
     setHour(next) {
       goal = next;
+      redraw = true;
     },
     dispose() {
       renderer.setAnimationLoop(null);
       observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       removeEventListener("pointermove", onPointer);
       ink.dispose();
       renderer.dispose();
