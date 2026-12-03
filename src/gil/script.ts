@@ -7,6 +7,8 @@ import { above } from "../scene/world";
 export interface Line {
   text: string;
   more?: string;
+  /** À la place de `more` : ouvre une page. */
+  open?: () => void;
 }
 
 export interface Stop {
