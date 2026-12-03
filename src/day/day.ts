@@ -115,16 +115,17 @@ export function bodyPeak(day: Day): number {
 
 /** Ce qui arrive le lendemain, d'après les choix de la journée. */
 export function tomorrow(day: Day): string {
+  if (!day.raid) return "Le jour se lève. Partir ou attendre, rien n'est décidé.";
   if (day.raid === "postpone") {
     return day.stayed
-      ? "Un jour à l'ombre. Vous partirez reposé, et vous savez quand le vent se lève."
-      : "Vous retournez à la station météo à l'aube, pour finir les mesures. Le voyage attendra.";
+      ? "Un jour à l'ombre. Je partirai reposé, et je sais quand le vent se lève."
+      : "Je retourne à la station météo à l'aube, pour finir les mesures. Le voyage attendra.";
   }
   if (day.stayed)
-    return "Départ à l'aube, les jambes lourdes. À midi le vent se lève : votre abri est déjà monté.";
+    return "Départ à l'aube, les jambes lourdes. À midi le vent se lève : mon abri est déjà monté.";
   return day.radio === "panel"
-    ? "À midi, une tempête de sable vous surprend. Cinq heures caché derrière le 4x4, avec une voix à la radio."
-    : "À midi, une tempête de sable vous surprend. Cinq heures caché derrière le 4x4, radio éteinte. On vous cherche.";
+    ? "À midi, une tempête de sable me surprend. Cinq heures caché derrière le 4x4, avec une voix à la radio."
+    : "À midi, une tempête de sable me surprend. Cinq heures caché derrière le 4x4, radio éteinte. On me cherche.";
 }
 
 export function hourOf(day: Day): number {

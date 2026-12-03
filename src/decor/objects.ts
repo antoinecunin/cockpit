@@ -113,7 +113,7 @@ export const objects: SceneObject[] = [
       "J'y dors, et j'y range tout ce qui craint le sable.",
       "Je la ferme toujours : un serpent aussi cherche l'ombre.",
     ],
-    fact: "En 2003, Stéphane Lévin a passé 121 jours seul dans l'Arctique, dont 106 sans voir le soleil.",
+    fact: "Stéphane Lévin a passé 121 jours seul dans l'Arctique, dont 106 sans voir le soleil.",
     sources: [
       {
         title: "Qui est Stéphane Lévin, l'explorateur ?",
