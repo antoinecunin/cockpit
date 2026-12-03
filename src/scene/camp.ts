@@ -180,7 +180,9 @@ function addTarp(world: World): void {
 }
 
 /** Cuves de 1 000 L, remplies à leur vrai niveau. */
-function addWaterTanks(world: World): void {
+/** Réservoirs d'eau. Renvoie la flaque et le filet d'eau du robinet qui fuit. */
+function addWaterTanks(world: World): Group {
+  const leak = new Group();
   for (let i = 0; i < water.tanks; i++) {
     const tank = world.place(-3.3 + i * 1.4, -7.7, 0.08);
     const level = Math.max(0, Math.min(1, water.left / water.litresPerTank - i));
@@ -199,7 +201,14 @@ function addWaterTanks(world: World): void {
     world.add(tank, cylinder(0.12, 0.12, 0.08, 16), palette.ink, [0, 1.18, 0]);
     const tap = cylinder(0.05, 0.05, 0.12, 12);
     world.add(tank, tap, palette.red, [0, 0.26, 0.55], [Math.PI / 2, 0, 0]);
+    if (i === water.tanks - 1) {
+      tank.add(leak);
+      world.add(leak, cylinder(0.018, 0.012, 0.24, 8), palette.water, [0, 0.13, 0.62]);
+      const puddle = cylinder(0.85, 0.85, 0.012, 28);
+      world.add(leak, puddle, palette.water, [0.1, 0.02, 1.5]).scale.z = 1.1;
+    }
   }
+  return leak;
 }
 
 /** Caisses de 80 × 40 × 40 cm, empilées par trois. */
@@ -238,13 +247,13 @@ export function addBeacon(world: World): Group {
   return beacon;
 }
 
-export function addCamp(world: World): { dust: Group[] } {
+export function addCamp(world: World): { dust: Group[]; leak: Group } {
   addTent(world);
   addFlag(world);
   addAntenna(world);
   const dust = addSolarPanels(world);
   addTarp(world);
-  addWaterTanks(world);
+  const leak = addWaterTanks(world);
   addFoodCrates(world);
-  return { dust };
+  return { dust, leak };
 }

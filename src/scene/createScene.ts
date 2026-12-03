@@ -16,18 +16,19 @@ import { createInkRenderer, inkUniforms } from "./ink";
 import { addNature } from "./nature";
 import { addGuard, addTruck } from "./robots";
 import { applySky } from "./sky";
-import { createWalk } from "./walk";
+import { createWalk, travelSeconds } from "./walk";
 import { World } from "./world";
 
-export type Place = "camp" | "walk" | "beacon" | "back" | "shade" | "night";
+export type Place = "camp" | "leak" | "walk" | "beacon" | "back" | "shade" | "night";
 
-/** Ce que le décor montre : un lieu, une heure, et la durée du trajet si on marche. */
+/** Ce que le décor montre : un lieu, une heure et l'état du camp. */
 export interface View {
   place: Place;
   hour: number;
-  seconds?: number;
   /** Le vent a couvert les panneaux de sable. */
-  dusty?: boolean;
+  dusty: boolean;
+  /** Le robinet d'un réservoir goutte. */
+  leaking: boolean;
   guard: "patrol" | "sweep" | "snake";
 }
 
@@ -40,6 +41,11 @@ const setups: Record<Exclude<Place, "walk" | "back">, Setup> = {
   camp: {
     explorer: { x: -1.7, z: 4.4, angle: 0.35, gesture: "phone", backpack: true },
     truck: { x: 0.6, z: -0.6, angle: -0.45 },
+  },
+  // en plein soleil, devant le réservoir
+  leak: {
+    explorer: { x: -0.4, z: -4.6, angle: -2.1, gesture: "idle", backpack: false },
+    truck: { x: 3.6, z: -1.2, angle: -0.45 },
   },
   shade: {
     explorer: { x: -2.3, z: -4.4, angle: 0.35, gesture: "drink", backpack: false },
@@ -97,7 +103,7 @@ export async function createScene(
 ): Promise<SceneHandle> {
   const world = new World();
   addNature(world);
-  const { dust } = addCamp(world);
+  const { dust, leak } = addCamp(world);
   const beacon = addBeacon(world);
   const truck = addTruck(world);
   const guard = addGuard(world);
@@ -208,9 +214,8 @@ export async function createScene(
 
   const aim = () => {
     const narrow = camera.aspect < 1.2;
-    const seconds = view.seconds ?? 8;
     const walking = place === "walk" || place === "back";
-    const filmed = walking && walk.show(travelled / seconds, seconds, place === "back", camera);
+    const filmed = walking && walk.show(travelled, place === "back", camera);
     if (filmed) {
       // la marche a sa propre caméra
     } else if (place === "beacon" || walking) {
@@ -239,7 +244,7 @@ export async function createScene(
     if (view.place !== place) enter(view.place);
     if (place === "walk" || place === "back") {
       // l'heure défile avec la marche ; sans animation, on montre le milieu du trajet
-      const total = view.seconds ?? 8;
+      const total = travelSeconds[place];
       travelled = still ? total / 2 : Math.min(total, travelled + seconds);
       hour = startHour + (view.hour - startHour) * (travelled / total);
     } else {
@@ -253,7 +258,8 @@ export async function createScene(
       uniforms.boil.value = (Math.floor(timer.getElapsed() / 0.52) * 1.7) % 50;
     }
     const round = still ? 0 : timer.getElapsed() / 9;
-    for (const layer of dust) layer.visible = view.dusty === true;
+    for (const layer of dust) layer.visible = view.dusty;
+    leak.visible = view.leaking;
     guard.brush.visible = view.guard === "sweep";
     guard.spotted.visible = view.guard === "snake";
     if (view.guard === "sweep") {
@@ -272,9 +278,13 @@ export async function createScene(
     onFrame?.(seconds, camera);
 
     // les ombres sont refaites quand le soleil bouge, et de temps en temps pour les personnages
+    // (elles coûtent cher : jamais à chaque image, même quand l'heure défile)
+    frame++;
+    const settled = view.hour === hour && shadowHour !== hour;
     const sunMoved = !(Math.abs(hour - shadowHour) < 0.01);
-    if (sunMoved) shadowHour = hour;
-    renderer.shadowMap.needsUpdate = sunMoved || (!still && ++frame % 8 === 0);
+    const refresh = Number.isNaN(shadowHour) || settled || frame % (sunMoved ? 5 : 8) === 0;
+    if (refresh) shadowHour = hour;
+    renderer.shadowMap.needsUpdate = refresh && (!still || sunMoved || settled);
     ink.render(camera);
   });
 
