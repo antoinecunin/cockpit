@@ -16,17 +16,44 @@ const press = (page: Page, name: string | RegExp) =>
 
 test("la page Sources sépare le vrai de l'inventé", async ({ page }) => {
   await page.goto("/#sources");
-  const real = page.getByRole("region", { name: "C'est vrai" });
-  await expect(real.getByRole("heading", { name: "Le capteur vibre" })).toBeVisible();
-  await expect(
-    page
-      .getByRole("region", { name: "C'est inventé ou simulé" })
-      .getByRole("heading", { name: "La température de son corps" }),
-  ).toBeVisible();
-  // chaque fiche vraie cite au moins une page
-  for (const fact of await real.locator(".facts > li").all()) {
+  const row = (story: string | RegExp) =>
+    page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: story }) });
+  await expect(row("12 litres d'eau par jour").getByText("Vrai", { exact: true })).toBeVisible();
+  await expect(row("Un homme seul").getByText("Inventé", { exact: true })).toBeVisible();
+  // ce qui est vrai, même en partie, cite au moins une page
+  const real = page.locator(".sources-row").filter({ hasNot: page.locator(".sources-invented") });
+  expect(await real.count()).toBeGreaterThan(8);
+  for (const fact of await real.all()) {
     await expect(fact.getByRole("link").first()).toHaveAttribute("href", /^https:/);
   }
+});
+
+test("la page Sources garde sa mise en page en venant de la journée", async ({ page }) => {
+  const layout = () =>
+    page.locator(".sources :is(h1, h2, h3, p, img, li, strong)").evaluateAll((elements) =>
+      elements.map((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return [x, y + scrollY, width, height].map(Math.round);
+      }),
+    );
+  const settled = () =>
+    page.evaluate(async () => {
+      await document.fonts.ready;
+      await document.querySelector<HTMLImageElement>(".sources-picture img")?.decode();
+    });
+  await page.goto("/#sources");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await settled();
+  const direct = await layout();
+
+  await page.goto("/");
+  await page.reload();
+  // les styles du décor sont chargés
+  await page.locator(".scene[data-ready]").waitFor({ state: "attached" });
+  await page.getByRole("link", { name: "Vrai ou inventé ?" }).press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Vrai ou inventé ?" })).toBeVisible();
+  await settled();
+  expect(await layout()).toEqual(direct);
 });
 
 // à part : enchaîné au test précédent, ce contrôle fait planter le Firefox de Playwright
