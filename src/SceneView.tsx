@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
+import type { ActName } from "./gil/script";
+import type { View } from "./scene/createScene";
 
 interface Props {
-  /** Heure du décor. */
-  hour: number;
-  /** Numéro du moment de la journée, que Gil commente. */
-  moment: number;
+  view: View;
+  /** Ce que joue Gil. */
+  act: ActName | undefined;
 }
 
 interface Live {
@@ -20,13 +21,13 @@ async function start(canvas: HTMLCanvasElement, layer: HTMLElement, first: Props
   ]);
   const gil = createGil(layer);
   try {
-    const scene = await createScene(canvas, { hour: first.hour, onFrame: gil.tick });
-    let playing: number | undefined;
+    const scene = await createScene(canvas, { view: first.view, onFrame: gil.tick });
+    let playing: ActName | "none" = "none";
     return {
-      show({ hour, moment }) {
-        scene.setHour(hour);
-        if (moment !== playing) gil.play(acts[moment] ?? acts[0]);
-        playing = moment;
+      show({ view, act }) {
+        scene.show(view);
+        if (act !== playing) gil.play(act && acts[act]);
+        playing = act ?? "none";
       },
       dispose() {
         scene.dispose();
@@ -40,15 +41,15 @@ async function start(canvas: HTMLCanvasElement, layer: HTMLElement, first: Props
 }
 
 /** Le décor en 3D et Gil. Sans eux (appareil trop ancien), l'outil reste utilisable. */
-export function SceneView({ hour, moment }: Props) {
+export function SceneView({ view, act }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const live = useRef<Live>(undefined);
-  const latest = useRef<Props>({ hour, moment });
+  const latest = useRef<Props>({ view, act });
 
   useEffect(() => {
-    latest.current = { hour, moment };
+    latest.current = { view, act };
     live.current?.show(latest.current);
-  }, [hour, moment]);
+  }, [view, act]);
 
   useEffect(() => {
     const parent = holder.current;

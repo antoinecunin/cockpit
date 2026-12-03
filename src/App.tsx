@@ -1,35 +1,55 @@
-import { useState } from "react";
-import { moments } from "./moments";
+import { useEffect, useState } from "react";
+import { advance, type Choices, type Day, newDay, type Step, steps } from "./day/day";
+import { Screen } from "./day/Screen";
+import { story } from "./day/story";
+import { actOf, travel, viewOf } from "./day/view";
 import { SceneView } from "./SceneView";
 
+const chapters: { label: string; from: Step }[] = [
+  { label: "Matin", from: "dawn" },
+  { label: "Balise", from: "walk" },
+  { label: "15 h", from: "blurred" },
+  { label: "Soir", from: "evening" },
+  { label: "Nuit", from: "snake" },
+];
+
 export function App() {
-  const [index, setIndex] = useState(0);
-  const moment = moments[index] ?? moments[0];
+  const [day, setDay] = useState<Day>(newDay);
+  const { title, text } = story(day);
+  const position = steps.indexOf(day.step);
+  const chapter = chapters.findLast((c) => steps.indexOf(c.from) <= position);
+  const next = (choices?: Choices) => setDay((d) => advance(d, choices));
+
+  // un trajet se termine tout seul ; sans animations, c'est le visiteur qui avance
+  useEffect(() => {
+    const seconds = travel[day.step];
+    if (seconds === undefined || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setTimeout(
+      () => setDay((d) => (d.step === day.step ? advance(d) : d)),
+      seconds * 1000,
+    );
+    return () => clearTimeout(timer);
+  }, [day.step]);
 
   return (
     <main>
-      <SceneView hour={moment.hour} moment={index} />
+      <SceneView view={viewOf(day)} act={actOf(day)} />
       <header className="caption" aria-live="polite">
-        <h1>{moment.title}</h1>
-        <p>{moment.story}</p>
+        <h1>{title}</h1>
+        <p>{text}</p>
       </header>
       <section className="phone" aria-label="Outil de l'explorateur">
-        <div className={`screen ${moment.tone ?? ""}`}>
-          {moment.screen}
-          <button type="button" onClick={() => setIndex((index + 1) % moments.length)}>
-            {moment.action}
-          </button>
-        </div>
+        <Screen day={day} onNext={next} />
       </section>
       <nav className="hours" aria-label="Moments de la journée">
-        {moments.map((m, i) => (
+        {chapters.map((c) => (
           <button
-            key={m.label}
+            key={c.from}
             type="button"
-            aria-pressed={i === index}
-            onClick={() => setIndex(i)}
+            aria-pressed={c === chapter}
+            onClick={() => setDay({ ...day, step: c.from })}
           >
-            {m.label}
+            {c.label}
           </button>
         ))}
       </nav>

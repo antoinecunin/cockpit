@@ -158,6 +158,119 @@ main {
   border-color: var(--ink);
 }
 
+/* Décisions : deux réponses, avec ce que chacune coûte */
+.choices {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: auto;
+}
+.screen .choice {
+  display: grid;
+  gap: 0.15rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0.65rem 0.8rem 0.75rem;
+  text-align: left;
+  color: var(--ink);
+  background: #fff;
+}
+.choice strong {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.choice span {
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .screen .choice:hover {
+    background: var(--sun);
+  }
+}
+
+/* Test de réflexes */
+.screen .pad {
+  flex: 1;
+  margin-top: 1rem;
+  font-size: 2rem;
+}
+.screen .pad.waiting {
+  background: var(--ink);
+}
+.screen .pad.go {
+  color: var(--ink);
+  background: var(--sun);
+}
+.screen .pad.early {
+  background: var(--hot);
+}
+.screen .quiet {
+  min-height: 2.75rem;
+  margin-top: 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+
+/* 15 h : l'écran habituel, vu par quelqu'un d'épuisé */
+.notice {
+  padding-bottom: 0.6rem;
+  font-weight: 600;
+  border-bottom: 3px solid;
+}
+.haze {
+  animation: haze 3.4s ease-in-out infinite alternate;
+  filter: blur(2.2px);
+}
+.menu {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+.screen .menu button {
+  min-height: 2.75rem;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: #e9dfc6;
+  border-width: 2px;
+}
+@keyframes haze {
+  from {
+    filter: blur(1.5px);
+    transform: translateX(-3px);
+  }
+  to {
+    filter: blur(3.2px);
+    transform: translateX(4px);
+  }
+}
+
+/* Bilan */
+.lines {
+  border-top: 3px solid;
+}
+.lines div {
+  padding: 0.45rem 0 0.5rem;
+  border-bottom: 2px solid;
+}
+.lines dt {
+  font-size: 1.05rem;
+}
+.lines dd {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.small {
+  margin: 0.7rem 0;
+  font-size: 1.05rem;
+}
+
 .screen.hot h2 {
   color: var(--hot);
 }
@@ -263,6 +376,9 @@ main {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .haze {
+    animation: none;
+  }
   .scene canvas {
     transition: none;
   }

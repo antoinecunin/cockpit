@@ -10,9 +10,12 @@ const DRAWING = { length: 185, feetX: 104, feetY: 148, headX: 36, height: 150 };
 /** Au loin, il reste assez grand pour être vu et touché. */
 const MIN_SCALE = 0.26;
 const CRY_MS = 800;
+/** Ensuite sa bulle se referme : il reste là, on peut lui reparler. */
+const BUBBLE_MS = 9000;
 
 export interface Gil {
-  play(act: Act): void;
+  /** Sans scène à jouer, il n'est pas là. */
+  play(act: Act | undefined): void;
   tick(seconds: number, camera: PerspectiveCamera): void;
   dispose(): void;
 }
@@ -72,6 +75,7 @@ export function createGil(parent: HTMLElement): Gil {
   let line: Line | undefined;
   let cryTimer = 0;
   let talkTimer = 0;
+  let bubbleTimer = 0;
 
   const isFlying = () => flight < 1;
 
@@ -82,8 +86,18 @@ export function createGil(parent: HTMLElement): Gil {
 
   const closeBubble = () => {
     clearTimeout(cryTimer);
+    clearTimeout(bubbleTimer);
     bubble.hidden = true;
     bird.classList.remove("talking");
+  };
+
+  /** Jamais pendant qu'on lit ou qu'on s'en sert. */
+  const closeLater = () => {
+    clearTimeout(bubbleTimer);
+    bubbleTimer = window.setTimeout(() => {
+      if (bubble.matches(":hover, :focus-within")) closeLater();
+      else closeBubble();
+    }, BUBBLE_MS);
   };
 
   const talk = (words: string, next?: string) => {
@@ -93,6 +107,7 @@ export function createGil(parent: HTMLElement): Gil {
     bird.classList.add("talking");
     clearTimeout(talkTimer);
     talkTimer = window.setTimeout(() => bird.classList.remove("talking"), 900);
+    closeLater();
   };
 
   /** Il crie dans le décor, puis sa bulle s'ouvre. */
@@ -160,6 +175,12 @@ export function createGil(parent: HTMLElement): Gil {
 
   return {
     play(next) {
+      bird.hidden = next === undefined;
+      if (!next) {
+        closeBubble();
+        stop = undefined;
+        return;
+      }
       act = next;
       topic = 0;
       bird.classList.toggle("hot", next.hot === true);
@@ -226,6 +247,7 @@ export function createGil(parent: HTMLElement): Gil {
       clearInterval(blink);
       clearTimeout(cryTimer);
       clearTimeout(talkTimer);
+      clearTimeout(bubbleTimer);
       bird.remove();
       cry.remove();
       bubble.remove();

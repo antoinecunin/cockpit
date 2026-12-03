@@ -47,8 +47,8 @@ const heat: Line = {
 
 const stump = above(STUMP.x - 0.5, 1, STUMP.z);
 
-export const acts: [Act, ...Act[]] = [
-  {
+export const acts = {
+  dawn: {
     from: above(-6, 5, -12),
     stops: [
       {
@@ -63,27 +63,39 @@ export const acts: [Act, ...Act[]] = [
     ],
     chat: [trees, beetle, viper],
   },
-  {
+  panel: {
+    stops: [{ at: stump, line: { text: "Un kilo de plus sur le dos. Moi, je voyage à vide." } }],
+    chat: [trees, beetle, viper],
+  },
+  rationed: {
+    stops: [
+      { at: stump, line: { text: "Deux heures de radio par jour. Reste à tomber au bon moment." } },
+    ],
+    chat: [trees, beetle, viper],
+  },
+  beacon: {
     from: above(BEACON.x - 9, 6, BEACON.z - 3),
     stops: [{ at: above(BEACON_ROCK.x, 0.43, BEACON_ROCK.z), line: heat }],
     chat: [viper, beetle],
     hot: true,
   },
-  {
+  shade: {
     // l'explorateur est épuisé : Gil montre l'ombre et se tait
     from: above(-9, 6, -10),
     stops: [{ at: above(-4.85, 1.27, -5.4) }],
     chat: [{ text: "Il reste de la place à l'ombre." }],
     hot: true,
   },
-  {
+  evening: {
     from: above(-8, 6, -10),
     stops: [{ at: stump, line: trees }],
     chat: [beetle, viper, heat],
   },
-  {
+  night: {
     stops: [{ at: stump, asleep: true }],
     chat: [{ text: "La nuit, voyez ça avec le robot." }],
     night: true,
   },
-];
+} satisfies Record<string, Act>;
+
+export type ActName = keyof typeof acts;

@@ -7,6 +7,7 @@ const QUARTER = Math.PI / 2;
 
 function addWheel(world: World, truck: Group, x: number, side: number): void {
   const wheel = new Group();
+  wheel.name = "wheel";
   wheel.position.set(x, 0.4, side * 0.7);
   truck.add(wheel);
   world.add(wheel, cylinder(0.37, 0.37, 0.25, 30), palette.ink, [0, 0, 0], [QUARTER, 0, 0]);

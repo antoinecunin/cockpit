@@ -16,15 +16,16 @@ import { createInkRenderer, inkUniforms } from "./ink";
 import { addNature } from "./nature";
 import { addGuard, addTruck } from "./robots";
 import { applySky } from "./sky";
+import { createWalk } from "./walk";
 import { World } from "./world";
 
-type Place = "camp" | "shade" | "beacon" | "night";
+export type Place = "camp" | "walk" | "beacon" | "back" | "shade" | "night";
 
-function placeAt(hour: number): Place {
-  if (hour > 21.5 || hour < 5) return "night";
-  if (hour > 13 && hour < 17) return "shade";
-  if (hour > 8.5 && hour <= 13) return "beacon";
-  return "camp";
+/** Ce que le décor montre : un lieu, une heure, et la durée du trajet si on marche. */
+export interface View {
+  place: Place;
+  hour: number;
+  seconds?: number;
 }
 
 interface Setup {
@@ -32,7 +33,7 @@ interface Setup {
   truck: { x: number; z: number; angle: number };
 }
 
-const setups: Record<Place, Setup> = {
+const setups: Record<Exclude<Place, "walk" | "back">, Setup> = {
   camp: {
     explorer: { x: -1.7, z: 4.4, angle: 0.35, gesture: "phone", backpack: true },
     truck: { x: 0.6, z: -0.6, angle: -0.45 },
@@ -58,9 +59,10 @@ const setups: Record<Place, Setup> = {
 const MAX_PIXELS = 1.35e6;
 const MIN_PIXELS = 0.4e6;
 
-function standOn(object: Group, x: number, z: number, angle: number): void {
+function standOn(object: Group, x: number, z: number, angle: number, slope = false): void {
   object.position.set(x, groundHeight(x, z), z);
   object.rotation.set(0, angle, 0);
+  if (slope) followSlope(object);
 }
 
 /** Incline un véhicule selon la pente. */
@@ -76,19 +78,19 @@ function followSlope(object: Group): void {
 
 export interface SceneHandle {
   camera: PerspectiveCamera;
-  setHour(hour: number): void;
+  show(view: View): void;
   dispose(): void;
 }
 
 export interface SceneOptions {
-  hour: number;
+  view: View;
   /** Appelé avant chaque image, une fois la caméra placée. */
   onFrame?: (seconds: number, camera: PerspectiveCamera) => void;
 }
 
 export async function createScene(
   canvas: HTMLCanvasElement,
-  { hour: startHour, onFrame }: SceneOptions,
+  { view: firstView, onFrame }: SceneOptions,
 ): Promise<SceneHandle> {
   const world = new World();
   addNature(world);
@@ -97,6 +99,7 @@ export async function createScene(
   const truck = addTruck(world);
   const guard = addGuard(world);
   const explorer = await addExplorer(world);
+  const walk = createWalk(world, explorer.body, truck, beacon, standOn);
 
   const sun = new DirectionalLight(0xffffff, Math.PI);
   sun.castShadow = true;
@@ -166,8 +169,10 @@ export async function createScene(
   document.addEventListener("visibilitychange", onVisibility);
 
   const timer = new Timer();
-  let hour = startHour;
-  let goal = startHour;
+  let view = firstView;
+  let hour = view.hour;
+  let startHour = hour;
+  let travelled = 0;
   let shadowHour = Number.NaN;
   let place: Place | undefined;
   let sway = 0;
@@ -175,9 +180,19 @@ export async function createScene(
 
   const enter = (next: Place) => {
     place = next;
+    shadowHour = Number.NaN;
+    walk.hide();
+    if (next === "walk" || next === "back") {
+      travelled = 0;
+      startHour = next === "walk" ? view.hour - 0.6 : hour;
+      explorer.body.visible = true;
+      explorer.backpack.visible = true;
+      explorer.play("walk");
+      return;
+    }
+    if (next === "beacon") walk.arrive();
     const setup = setups[next];
-    standOn(truck, setup.truck.x, setup.truck.z, setup.truck.angle);
-    followSlope(truck);
+    standOn(truck, setup.truck.x, setup.truck.z, setup.truck.angle, true);
     // à 1,5 km du camp, la balise ne se voit pas depuis les tentes
     beacon.visible = next === "beacon";
     explorer.body.visible = setup.explorer !== undefined;
@@ -186,12 +201,16 @@ export async function createScene(
       explorer.backpack.visible = setup.explorer.backpack;
       explorer.play(setup.explorer.gesture);
     }
-    shadowHour = Number.NaN;
   };
 
   const aim = () => {
     const narrow = camera.aspect < 1.2;
-    if (place === "beacon") {
+    const seconds = view.seconds ?? 8;
+    const walking = place === "walk" || place === "back";
+    const filmed = walking && walk.show(travelled / seconds, seconds, place === "back", camera);
+    if (filmed) {
+      // la marche a sa propre caméra
+    } else if (place === "beacon" || walking) {
       const x = BEACON.x - 2.6;
       const z = BEACON.z + (narrow ? 14 : 13);
       camera.position.set(x + sway * 2.5, groundHeight(x, z) + 1.6, z);
@@ -214,10 +233,16 @@ export async function createScene(
       return;
     }
     redraw = false;
-    hour += (goal - hour) * (still ? 1 : Math.min(1, seconds * 2.8));
-    if (Math.abs(goal - hour) < 0.002) hour = goal;
-    const next = placeAt(goal);
-    if (next !== place) enter(next);
+    if (view.place !== place) enter(view.place);
+    if (place === "walk" || place === "back") {
+      // l'heure défile avec la marche ; sans animation, on montre le milieu du trajet
+      const total = view.seconds ?? 8;
+      travelled = still ? total / 2 : Math.min(total, travelled + seconds);
+      hour = startHour + (view.hour - startHour) * (travelled / total);
+    } else {
+      hour += (view.hour - hour) * (still ? 1 : Math.min(1, seconds * 2.8));
+      if (Math.abs(view.hour - hour) < 0.002) hour = view.hour;
+    }
     applySky(hour, uniforms, sun);
 
     if (!still) {
@@ -240,8 +265,8 @@ export async function createScene(
 
   return {
     camera,
-    setHour(next) {
-      goal = next;
+    show(next) {
+      view = next;
       redraw = true;
     },
     dispose() {
