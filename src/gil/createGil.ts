@@ -16,6 +16,8 @@ const BUBBLE_MS = 9000;
 export interface Gil {
   /** Sans scène à jouer, il n'est pas là. */
   play(act: Act | undefined): void;
+  /** Il vole jusqu'à un objet du décor et en parle, puis reste là jusqu'à la scène suivante. */
+  visit(stop: Stop): void;
   tick(seconds: number, camera: PerspectiveCamera): void;
   dispose(): void;
 }
@@ -197,6 +199,13 @@ export function createGil(parent: HTMLElement): Gil {
       const [first, ...rest] = next.stops;
       ahead = rest;
       flyTo(first);
+    },
+
+    visit(next) {
+      if (!stop) return;
+      muted = false;
+      ahead = [];
+      flyTo(next);
     },
 
     tick(seconds, camera) {
