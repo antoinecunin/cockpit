@@ -69,3 +69,17 @@ test("l'équipe suit la journée du visiteur, coupure comprise", async ({ page }
   await page.getByRole("link", { name: "Retour à la journée" }).click();
   await expect(tool(page).getByRole("heading", { name: "Un réservoir fuit." })).toBeVisible();
 });
+
+test("on va d'une page à l'autre sans perdre sa journée", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await press(page, "Commencer la journée");
+  for (const name of ["Son capteur", "Son équipe", "Vrai ou inventé ?"]) {
+    await page.getByRole("link", { name }).press("Enter");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: "Retour à la journée" }).click();
+    await expect(
+      tool(page).getByRole("heading", { name: "Votre radio ne tiendra pas." }),
+    ).toBeVisible();
+  }
+});

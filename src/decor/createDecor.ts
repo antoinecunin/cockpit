@@ -140,7 +140,7 @@ export function createDecor(
   });
 
   // le texte d'abord : c'est le premier de la page
-  const panels = [...document.querySelectorAll(".caption, .phone, .hours")];
+  const panels = [...document.querySelectorAll(".corner, .phone, .hours")];
   /** Place libre à l'écran, entre le texte, les chapitres et le téléphone. Mesurée rarement. */
   let free = { width: 0, height: 0, covers: [] as DOMRect[] };
   const measure = () => {

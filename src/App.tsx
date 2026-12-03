@@ -39,10 +39,17 @@ export function App({ day, setDay }: Props) {
   return (
     <main>
       <SceneView view={viewOf(day)} act={actOf(day)} day={day} />
-      <header className="caption" aria-live="polite">
-        <h1>{title}</h1>
-        <p>{text}</p>
-      </header>
+      <div className="corner">
+        <header className="caption" aria-live="polite">
+          <h1>{title}</h1>
+          <p>{text}</p>
+        </header>
+        <nav className="pages" aria-label="En savoir plus">
+          <a href="#capteur">Son capteur</a>
+          <a href="#equipe">Son équipe</a>
+          <a href="#sources">Vrai ou inventé ?</a>
+        </nav>
+      </div>
       <section className="phone" aria-label="Outil de l'explorateur">
         <Screen day={day} onNext={next} />
       </section>

@@ -52,11 +52,15 @@ main {
   opacity: 1;
 }
 
-.caption {
+.corner {
   position: absolute;
   left: 3vw;
   top: 4vh;
   max-width: min(31rem, 52vw);
+  pointer-events: none;
+}
+.caption {
+  width: fit-content;
   background: var(--paper);
   border: 3px solid;
   padding: 0.55rem 0.95rem 0.7rem;
@@ -66,6 +70,29 @@ main {
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.05;
+}
+
+.pages {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+.pages a {
+  display: flex;
+  align-items: center;
+  min-height: 2.2rem;
+  padding: 0 0.7rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--paper);
+  text-decoration: none;
+  background: var(--ink);
+  pointer-events: auto;
+}
+.pages a:hover {
+  color: var(--ink);
+  background: var(--sun);
 }
 
 .hours {
@@ -327,10 +354,12 @@ main {
   .scene {
     bottom: 50vh;
   }
-  .caption {
+  .corner {
     top: 0.7rem;
     left: 0.7rem;
     max-width: calc(100vw - 1.4rem);
+  }
+  .caption {
     padding: 0.35rem 0.7rem 0.45rem;
     font-size: 1.1rem;
   }
