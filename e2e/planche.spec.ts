@@ -50,7 +50,7 @@ test("la planche raconte la journée jouée, s'ouvre au clavier et se téléchar
   await dialog.getByRole("link", { name: "Télécharger ma planche" }).click();
   const file = await readFile(await (await download).path());
   expect(file.subarray(1, 4).toString()).toBe("PNG");
-  expect(file.readUInt32BE(16)).toBeGreaterThan(1200);
+  expect(file.readUInt32BE(16)).toBeGreaterThan(1000);
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

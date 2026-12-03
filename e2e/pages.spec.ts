@@ -2,7 +2,6 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 async function expectAccessible(page: Page) {
-  // le lien de retour, hors de tout repère, appartient à Root.tsx
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
   const overflow = await page.evaluate(
@@ -28,6 +27,12 @@ test("la page Sources sépare le vrai de l'inventé", async ({ page }) => {
   for (const fact of await real.locator(".facts > li").all()) {
     await expect(fact.getByRole("link").first()).toHaveAttribute("href", /^https:/);
   }
+});
+
+// à part : enchaîné au test précédent, ce contrôle fait planter le Firefox de Playwright
+test("la page Sources est accessible", async ({ page }) => {
+  await page.goto("/#sources");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expectAccessible(page);
 });
 
