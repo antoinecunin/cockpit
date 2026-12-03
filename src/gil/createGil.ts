@@ -221,7 +221,8 @@ export function createGil(parent: HTMLElement): Gil {
         height /
         (2 * position.distanceTo(camera.position) * Math.tan(MathUtils.degToRad(camera.fov / 2)));
       const scale = Math.max(MIN_SCALE, (pixelsPerMetre * LENGTH_M) / DRAWING.length);
-      const facing = (isFlying() ? screenX(stop.at) : pointer.x) >= x ? 1 : -1;
+      // en vol il regarde où il va ; posé, seule sa tête suit la souris
+      const facing = isFlying() && screenX(stop.at) < x ? -1 : 1;
       const top = y - DRAWING.height * scale;
 
       bird.style.transform =
@@ -229,7 +230,11 @@ export function createGil(parent: HTMLElement): Gil {
         `translate(${-DRAWING.feetX}px, ${-DRAWING.feetY}px)`;
 
       if (!isFlying() && !asleep) {
-        const look = Math.atan2(pointer.y - (top + 35 * scale), Math.abs(pointer.x - x) + 60);
+        // ce qui se passe dans son dos ne le concerne pas
+        const look =
+          pointer.x < x - 40
+            ? 0
+            : Math.atan2(pointer.y - (top + 35 * scale), Math.abs(pointer.x - x) + 60);
         if (head) head.style.transform = `rotate(${MathUtils.clamp(look * 38, -20, 24)}deg)`;
         pupil?.setAttribute("cy", String(33 + MathUtils.clamp(look * 4, -3, 3)));
       }

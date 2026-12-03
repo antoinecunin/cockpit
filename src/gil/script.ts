@@ -62,7 +62,7 @@ export const acts = {
   radio: {
     stops: [
       {
-        at: above(4.6, 1.02, -4.7),
+        at: stump,
         line: { text: "Tout ce soleil, et personne n'y branche la radio." },
       },
     ],
