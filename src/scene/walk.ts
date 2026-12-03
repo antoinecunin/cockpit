@@ -1,6 +1,5 @@
 import {
   type BufferGeometry,
-  CatmullRomCurve3,
   CircleGeometry,
   type Group,
   type Mesh,
@@ -28,6 +27,11 @@ const FRONT_WHEEL = 0.92;
 const STEPS_BEFORE = 20;
 const BEFORE = STEPS_BEFORE * STEP_LENGTH;
 
+/** Où il travaille : juste devant la station météo. */
+export const AT_BEACON = { x: BEACON.x - 1.15, z: BEACON.z + 0.35 };
+/** Le 4x4 s'arrête derrière lui. */
+export const TRUCK_AT_BEACON = { x: AT_BEACON.x - 4.2, z: AT_BEACON.z - 1.7 };
+
 interface Shot {
   /** Point de départ de l'explorateur, et sens de la marche (0 : vers la droite de l'image). */
   x: number;
@@ -45,7 +49,7 @@ const shots: [Shot, Shot, Shot] = [
   // le long des panneaux, en quittant le camp
   { x: 7, z: 0, angle: 0.17, firstFoot: 0, sand: false, distance: 9 },
   { x: 49, z: -2, angle: 0.17, firstFoot: 1, sand: true, distance: 10 },
-  { x: BEACON.x - 3.2 - SHOT_LENGTH, z: BEACON.z + 1.9, angle: 0, firstFoot: 0, sand: true },
+  { x: AT_BEACON.x - SHOT_LENGTH, z: AT_BEACON.z, angle: 0, firstFoot: 0, sand: true },
 ];
 
 /** Point à `along` mètres devant le départ et `across` mètres vers la caméra. */
@@ -120,34 +124,6 @@ function reveal({ mesh, perMark, gap }: Trail, metres: number): void {
   mesh.geometry.setDrawRange(0, marks * perMark);
 }
 
-/** Trois heures de mesures : il a tourné autour de la balise, et il est revenu. */
-function workPrints(world: World): Trail {
-  const around: [number, number][] = [
-    [-3.2, 1.9],
-    [-2.2, 1.2],
-    [-1, 1.15],
-    [0.3, 1.25],
-    [1.25, 0.4],
-    [0.9, -0.9],
-    [-0.4, -1.2],
-    [-1.3, -0.4],
-    [-1.5, 0.7],
-    [-2.3, 1.75],
-    [-3.2, 2.05],
-  ];
-  const path = new CatmullRomCurve3(
-    around.map(([x, z]) => new Vector3(BEACON.x + x, 0, BEACON.z + z)),
-  );
-  const count = Math.round(path.getLength() / 0.6);
-  const marks = Array.from({ length: count }, (_, i) => {
-    const way = path.getTangentAt(i / (count - 1));
-    const foot = i % 2 ? 0.09 : -0.09;
-    const at = path.getPointAt(i / (count - 1)).add(new Vector3(-way.z * foot, 0, way.x * foot));
-    return bootprint(at, Math.atan2(way.z, way.x));
-  });
-  return addTrail(world, marks, 0.6);
-}
-
 /** Écarts entre les deux lignes de marche, pour que les traces du matin restent lisibles. */
 const lines = {
   out: { explorer: 0, truck: -1.7, truckAhead: -4.2 },
@@ -189,9 +165,7 @@ export function createWalk(
   const all = trails.flatMap((t) =>
     t ? [t.out.feet, t.out.tyres, t.back.feet, t.back.tyres] : [],
   );
-  const work = workPrints(world);
   const hide = () => {
-    work.mesh.visible = false;
     for (const { mesh } of all) mesh.visible = false;
   };
   hide();
@@ -206,7 +180,6 @@ export function createWalk(
       for (const trail of [last.out.feet, last.out.tyres]) trail.mesh.visible = true;
       reveal(last.out.feet, everything);
       reveal(last.out.tyres, everything + lines.out.truckAhead + FRONT_WHEEL);
-      work.mesh.visible = true;
     },
     show(travelled, back, camera) {
       // au retour, on ne revoit pas le départ de la balise

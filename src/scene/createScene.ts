@@ -16,7 +16,7 @@ import { createInkRenderer, inkUniforms } from "./ink";
 import { addNature } from "./nature";
 import { addGuard, addTruck } from "./robots";
 import { applySky } from "./sky";
-import { createWalk, travelSeconds } from "./walk";
+import { AT_BEACON, createWalk, TRUCK_AT_BEACON, travelSeconds } from "./walk";
 import { World } from "./world";
 
 export type Place = "camp" | "leak" | "walk" | "beacon" | "back" | "shade" | "night";
@@ -52,14 +52,8 @@ const setups: Record<Exclude<Place, "walk" | "back">, Setup> = {
     truck: { x: 1.2, z: -1.2, angle: -0.45 },
   },
   beacon: {
-    explorer: {
-      x: BEACON.x - 3.2,
-      z: BEACON.z + 1.9,
-      angle: 1.45,
-      gesture: "idle",
-      backpack: true,
-    },
-    truck: { x: BEACON.x - 7.4, z: BEACON.z + 0.2, angle: 0.1 },
+    explorer: { ...AT_BEACON, angle: Math.PI / 2, gesture: "idle", backpack: true },
+    truck: { ...TRUCK_AT_BEACON, angle: 0 },
   },
   night: { truck: { x: 0.6, z: -0.6, angle: -0.45 } },
 };
