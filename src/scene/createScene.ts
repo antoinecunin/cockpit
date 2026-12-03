@@ -232,7 +232,8 @@ export async function createScene(
     const elapsed = timer.getDelta();
     if (!frozen) watchSpeed(elapsed);
     pending += elapsed;
-    if (pending < FRAME_SECONDS - 0.004) {
+    // un nouveau lieu se dessine tout de suite : Gil a besoin de la bonne caméra
+    if (view.place === place && pending < FRAME_SECONDS - 0.004) {
       onFrame?.(Math.min(0.1, elapsed), camera);
       return;
     }

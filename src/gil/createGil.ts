@@ -31,6 +31,7 @@ export function createGil(parent: HTMLElement): Gil {
   const bird = document.createElement("button");
   bird.type = "button";
   bird.className = "gil";
+  bird.hidden = true; // jusqu'à ce que sa place dans le décor soit connue
   bird.setAttribute("aria-label", "Gil, le corbeau");
   bird.innerHTML = drawing;
 
@@ -182,8 +183,8 @@ export function createGil(parent: HTMLElement): Gil {
 
   return {
     play(next) {
-      bird.hidden = next === undefined;
       if (!next) {
+        bird.hidden = true;
         closeBubble();
         stop = undefined;
         return;
@@ -229,6 +230,7 @@ export function createGil(parent: HTMLElement): Gil {
       bird.style.transform =
         `translate(${x}px, ${y}px) scale(${scale * facing}, ${scale}) ` +
         `translate(${-DRAWING.feetX}px, ${-DRAWING.feetY}px)`;
+      bird.hidden = false;
 
       if (!isFlying() && !asleep) {
         // le corps ne bouge pas : pour voir derrière, il regarde par-dessus son épaule
