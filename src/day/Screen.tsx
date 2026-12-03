@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BODY_ALERT, bodyTemperature } from "../mission/body";
 import { airTemperature } from "../mission/climate";
 import { DAYS_LEFT, food, raid, water } from "../mission/stock";
+import { Recap } from "../recap/Recap";
 import {
   activities,
   advice,
@@ -15,7 +16,6 @@ import {
   leaveBefore,
   returnHour,
   type Step,
-  tomorrow,
 } from "./day";
 import { Reflex } from "./Reflex";
 
@@ -27,8 +27,6 @@ interface Props {
 const litres = (n: number) => `${n.toLocaleString("fr-FR")} L`;
 const degrees = (n: number, digits = 0) =>
   `${n.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits })}\u00a0°C`;
-const secondsText = (ms: number) =>
-  `${(ms / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} s`;
 
 function Status({ hour, link = "Réseau OK" }: { hour: number; link?: string }) {
   return (
@@ -163,48 +161,6 @@ function FirstOrder({ onNext }: Pick<Props, "onNext">) {
       action="J'y suis"
       onDone={() => onNext({ simpleScreen: elapsed() })}
     />
-  );
-}
-
-function Recap({ day, onNext }: Props) {
-  return (
-    <>
-      <h2>Le lendemain</h2>
-      <p>{tomorrow(day)}</p>
-      <dl className="lines">
-        <div>
-          <dt>Votre corps, au plus chaud</dt>
-          <dd>{degrees(bodyPeak(day), 1)}</dd>
-        </div>
-        <div>
-          <dt>Eau restante au camp</dt>
-          <dd>{litres(water.left - leakLitres[day.pump ?? "later"])}</dd>
-        </div>
-        {day.normalScreen !== undefined && day.simpleScreen !== undefined && (
-          <div>
-            <dt>Pour trouver la consigne, épuisé</dt>
-            <dd>
-              {secondsText(day.normalScreen)}, puis {secondsText(day.simpleScreen)} écran vidé
-            </dd>
-          </div>
-        )}
-        {day.morningReflex !== undefined && day.eveningReflex !== undefined && (
-          <div>
-            <dt>Réflexes, matin et soir</dt>
-            <dd>
-              {day.morningReflex} et {day.eveningReflex} ms
-            </dd>
-          </div>
-        )}
-      </dl>
-      <p className="small">
-        La météo et le corps sont simulés. Vos temps sont les vrais, et ils restent sur votre
-        appareil.
-      </p>
-      <button type="button" onClick={() => onNext()}>
-        Essayer d'autres choix
-      </button>
-    </>
   );
 }
 
@@ -464,7 +420,7 @@ const screens: Record<Step, Render> = {
       </button>
     </>
   ),
-  recap: (props) => <Recap {...props} />,
+  recap: ({ day, onNext }) => <Recap day={day} onNext={() => onNext()} />,
 };
 
 const tones: Partial<Record<Step, string>> = {
