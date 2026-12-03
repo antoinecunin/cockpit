@@ -24,7 +24,18 @@ import { applySky } from "./sky";
 import { AT_BEACON, createWalk, TRUCK_AT_BEACON, travelSeconds } from "./walk";
 import { World } from "./world";
 
-export type Place = "camp" | "leak" | "walk" | "beacon" | "back" | "shade" | "night";
+export type Place =
+  | "camp"
+  | "leak"
+  | "walk"
+  | "beacon"
+  | "back"
+  | "shade"
+  | "night"
+  /** Jour 38 : en voyage dans les dunes, puis la tempête, sans abri ou sous l'abri. */
+  | "trek"
+  | "storm"
+  | "shelter";
 
 /** Ce que le décor montre : un lieu, une heure et l'état du camp. */
 export interface View {
@@ -35,6 +46,8 @@ export interface View {
   /** Le robinet d'un réservoir goutte. */
   leaking: boolean;
   guard: "patrol" | "sweep" | "snake";
+  /** Sable dans l'air, de 0 (rien) à 1 (tempête). */
+  wind?: number;
 }
 
 interface Setup {
@@ -61,6 +74,9 @@ const setups: Record<Exclude<Place, "walk" | "back">, Setup> = {
     truck: { ...TRUCK_AT_BEACON, angle: 0 },
   },
   night: { truck: { x: 0.6, z: -0.6, angle: -0.45 } },
+  trek: { truck: { x: 0.6, z: -0.6, angle: -0.45 } },
+  storm: { truck: { x: 0.6, z: -0.6, angle: -0.45 } },
+  shelter: { truck: { x: 0.6, z: -0.6, angle: -0.45 } },
 };
 
 /** Budget de pixels : au-delà, l'image est calculée plus petite puis agrandie. */

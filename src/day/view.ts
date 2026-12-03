@@ -44,6 +44,7 @@ export function viewOf(day: Day): View {
 export function actOf(day: Day): ActName | undefined {
   const { place } = viewOf(day);
   if (place === "walk" || place === "back") return undefined;
+  if (place === "trek" || place === "storm" || place === "shelter") return undefined;
   if (place !== "camp") return place;
   if (day.step === "evening" || day.step === "decision") return "evening";
   if (day.step === "panels" || day.step === "reflex") return day.radio ?? "radio";
