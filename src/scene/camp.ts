@@ -27,7 +27,7 @@ type Point = [x: number, y: number, z: number];
 
 /** Tente dôme de 5 m de large et 2,35 m de haut. */
 function addTent(world: World): void {
-  const tent = world.place(-8.2, -5.2, 0.5);
+  const tent = world.place(-8.2, -5.2, 0.5, "tent");
   const sides = 8;
   const rows = 6;
   const point = (side: number, t: number): Point => {
@@ -101,7 +101,7 @@ function addFlag(world: World): void {
 
 /** Antenne satellite plate, qui relie le camp au QG. */
 function addAntenna(world: World): void {
-  const antenna = world.place(3, -6.8, -0.2);
+  const antenna = world.place(3, -6.8, -0.2, "antenna");
   world.add(antenna, box(0.62, 0.05, 0.42, 0.01), palette.cream, [0, 0.75, 0], [0.55, 0, 0]);
   world.bar(antenna, [0, 0, 0], [0, 0.75, 0], 0.03, palette.ink);
   for (const a of [0, 2.1, 4.2]) {
@@ -126,7 +126,7 @@ function dust(variant: number): PlaneGeometry {
 /** Panneaux solaires. Renvoie le sable qui les couvre, pour pouvoir l'enlever. */
 function addSolarPanels(world: World): Group[] {
   const sand: Group[] = [];
-  const field = world.place(4.5, -4.6, -0.12);
+  const field = world.place(4.5, -4.6, -0.12, "panels");
   for (let i = 0; i < solar.panels; i++) {
     const panel = new Group();
     panel.position.set((i % 2) * 1.85, 0, -Math.floor(i / 2) * 2);
@@ -184,7 +184,7 @@ function addTarp(world: World): void {
 function addWaterTanks(world: World): Group {
   const leak = new Group();
   for (let i = 0; i < water.tanks; i++) {
-    const tank = world.place(-3.3 + i * 1.4, -7.7, 0.08);
+    const tank = world.place(-3.3 + i * 1.4, -7.7, 0.08, "tank");
     const level = Math.max(0, Math.min(1, water.left / water.litresPerTank - i));
     world.add(tank, box(1.2, 0.14, 1, 0.01), palette.brown, [0, 0.07, 0]);
     world.add(tank, box(1.12, 1, 0.92, 0.05), palette.cream, [0, 0.65, 0]);
@@ -227,7 +227,7 @@ function addFoodCrates(world: World): void {
 
 /** Balise météo : boîtier, petit panneau solaire et anémomètre. */
 export function addBeacon(world: World): Group {
-  const beacon = world.place(BEACON.x, BEACON.z, -0.3);
+  const beacon = world.place(BEACON.x, BEACON.z, -0.3, "station");
   for (const a of [0.5, 2.6, 4.7]) {
     const foot: Point = [Math.cos(a) * 0.75, 0, Math.sin(a) * 0.75];
     world.bar(beacon, [0, 1.2, 0], foot, 0.032, palette.ink);

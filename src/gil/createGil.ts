@@ -104,9 +104,9 @@ export function createGil(parent: HTMLElement): Gil {
     }, BUBBLE_MS);
   };
 
-  const talk = (words: string, next?: string) => {
+  const talk = (words: string, hasMore = false) => {
     text.textContent = words;
-    more.hidden = next === undefined;
+    more.hidden = !hasMore;
     bubble.hidden = false;
     bird.classList.add("talking");
     clearTimeout(talkTimer);
@@ -122,7 +122,8 @@ export function createGil(parent: HTMLElement): Gil {
     void cry.offsetWidth; // relance l'animation
     cry.classList.add("on");
     bird.classList.add("talking");
-    cryTimer = window.setTimeout(() => talk(next.text, next.more), stillness.matches ? 0 : CRY_MS);
+    const hasMore = next.more !== undefined || next.open !== undefined;
+    cryTimer = window.setTimeout(() => talk(next.text, hasMore), stillness.matches ? 0 : CRY_MS);
   };
 
   const land = () => {
@@ -172,6 +173,11 @@ export function createGil(parent: HTMLElement): Gil {
     speak(act.chat[topic++ % act.chat.length] ?? act.chat[0]);
   });
   more.addEventListener("click", () => {
+    if (line?.open) {
+      closeBubble();
+      line.open();
+      return;
+    }
     if (line?.more) talk(line.more);
     ahead = [];
     hush.focus();

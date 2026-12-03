@@ -62,6 +62,7 @@ function inkMaterial({ color, kind, vertexColors }: Inked): MeshLambertMaterial 
       );
   };
   material.customProgramCacheKey = () => "ink";
+  material.userData.flatColor = uniforms.flatColor.value; // pour surligner un objet
   return material;
 }
 

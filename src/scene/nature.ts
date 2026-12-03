@@ -103,7 +103,7 @@ const trees = [
 export const STUMP = { x: 0.75, z: 12.2 };
 
 function addStump(world: World): void {
-  const stump = world.place(STUMP.x, STUMP.z);
+  const stump = world.place(STUMP.x, STUMP.z, 0, "stump");
   const branch = (points: [number, number, number][], from: number, to: number) => {
     const curve = new CatmullRomCurve3(points.map((p) => new Vector3(...p)));
     world.add(
