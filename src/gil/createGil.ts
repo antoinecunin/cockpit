@@ -72,6 +72,7 @@ export function createGil(parent: HTMLElement): Gil {
   let topic = 0;
   let asleep = false;
   let muted = false;
+  let over = false; // tête tournée vers l'arrière
   let line: Line | undefined;
   let cryTimer = 0;
   let talkTimer = 0;
@@ -230,17 +231,18 @@ export function createGil(parent: HTMLElement): Gil {
         `translate(${-DRAWING.feetX}px, ${-DRAWING.feetY}px)`;
 
       if (!isFlying() && !asleep) {
-        // ce qui se passe dans son dos ne le concerne pas
-        const look =
-          pointer.x < x - 40
-            ? 0
-            : Math.atan2(pointer.y - (top + 35 * scale), Math.abs(pointer.x - x) + 60);
-        if (head) head.style.transform = `rotate(${MathUtils.clamp(look * 38, -20, 24)}deg)`;
+        // le corps ne bouge pas : pour voir derrière, il regarde par-dessus son épaule
+        const margin = over ? -30 : 60;
+        over = pointer.x < x - margin;
+        const look = Math.atan2(pointer.y - (top + 35 * scale), Math.abs(pointer.x - x) + 60);
+        const tilt = MathUtils.clamp(look * 38, -20, over ? 12 : 24);
+        if (head) head.style.transform = `scaleX(${over ? -1 : 1}) rotate(${tilt}deg)`;
         pupil?.setAttribute("cy", String(33 + MathUtils.clamp(look * 4, -3, 3)));
       }
 
-      const cryX = x + facing * 70 * scale - (facing < 0 ? cry.offsetWidth : 0);
-      cry.style.transform = `translate(${cryX}px, ${top - 34}px) rotate(${facing * -7}deg)`;
+      const side = over && !isFlying() ? -facing : facing;
+      const cryX = x + side * 70 * scale - (side < 0 ? cry.offsetWidth : 0);
+      cry.style.transform = `translate(${cryX}px, ${top - 34}px) rotate(${side * -7}deg)`;
 
       if (!bubble.hidden) {
         const beak = x + facing * DRAWING.headX * scale;
