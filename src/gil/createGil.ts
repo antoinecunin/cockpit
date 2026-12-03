@@ -121,23 +121,29 @@ export function createGil(parent: HTMLElement): Gil {
     cryTimer = window.setTimeout(() => talk(next.text, next.more), stillness.matches ? 0 : CRY_MS);
   };
 
+  const land = () => {
+    bird.classList.remove("flying");
+    waiting = stop?.stay ?? 0;
+    sleep(muted || stop?.asleep === true);
+    if (!asleep && stop?.line) speak(stop.line);
+  };
+
   const flyTo = (next: Stop) => {
     closeBubble();
-    sleep(false);
     stop = next;
+    if (position.distanceTo(next.at) < 0.05) {
+      // déjà là : il ne fait pas semblant de décoller
+      flight = 1;
+      land();
+      return;
+    }
+    sleep(false);
     origin.copy(position);
     flightSeconds = stillness.matches
       ? 0.001
       : Math.min(2.4, 0.9 + origin.distanceTo(next.at) * 0.07);
     flight = 0;
     bird.classList.add("flying");
-  };
-
-  const land = () => {
-    bird.classList.remove("flying");
-    waiting = stop?.stay ?? 0;
-    if (muted || stop?.asleep) sleep(true);
-    else if (stop?.line) speak(stop.line);
   };
 
   const onPointer = (e: PointerEvent) => {

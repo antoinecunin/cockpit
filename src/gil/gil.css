@@ -15,6 +15,11 @@
   height: 100%;
   overflow: visible;
 }
+/* En vol, il passe sous la souris sans la gêner */
+.gil.flying,
+.gil svg {
+  pointer-events: none;
+}
 .gil.night {
   filter: brightness(0.72) saturate(0.8);
 }

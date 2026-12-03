@@ -45,6 +45,7 @@ const heat: Line = {
   more: "On a testé des corbeaux comme moi jusqu'à 52 °C. Ils n'ont pas demandé à y retourner.",
 };
 
+const crates = above(-4.85, 1.27, -5.4);
 const stump = above(STUMP.x - 0.5, 1, STUMP.z);
 
 export const acts = {
@@ -52,13 +53,17 @@ export const acts = {
     from: above(-6, 5, -12),
     stops: [
       {
+        at: stump,
+        line: { text: "Trente-sept jours qu'il parle à son téléphone. Et c'est moi le bavard." },
+      },
+    ],
+    chat: [trees, beetle, viper],
+  },
+  radio: {
+    stops: [
+      {
         at: above(4.6, 1.02, -4.7),
         line: { text: "Tout ce soleil, et personne n'y branche la radio." },
-        stay: 4.5,
-      },
-      {
-        at: stump,
-        line: { text: "Quatre jours de marche, deux jours de radio. Moi, je dis ça…" },
       },
     ],
     chat: [trees, beetle, viper],
@@ -79,10 +84,16 @@ export const acts = {
     chat: [viper, beetle],
     hot: true,
   },
+  leak: {
+    from: above(-9, 6, -10),
+    stops: [{ at: crates, line: { text: "Moi, une flaque, j'aurais laissé." } }],
+    chat: [beetle, heat],
+    hot: true,
+  },
   shade: {
     // l'explorateur est épuisé : Gil montre l'ombre et se tait
     from: above(-9, 6, -10),
-    stops: [{ at: above(-4.85, 1.27, -5.4) }],
+    stops: [{ at: crates }],
     chat: [{ text: "Il reste de la place à l'ombre." }],
     hot: true,
   },
