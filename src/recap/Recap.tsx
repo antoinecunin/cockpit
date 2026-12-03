@@ -75,7 +75,7 @@ export function Recap({ day, onNext }: Props) {
       )}
       {over ? (
         <>
-          <p className="what-if">{whatIf(day)} La météo aussi peut changer.</p>
+          <p className="what-if">{whatIf(day)} La prochaine fois, le vent aussi peut changer.</p>
           <button type="button" className="replay" onClick={onNext}>
             Essayer d'autres choix
           </button>

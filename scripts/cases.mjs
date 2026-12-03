@@ -67,6 +67,14 @@ const shots = {
     from: [0.75, 1.85, 18.4],
     to: [0.7, 3.9, -6],
   },
+  voyage: { view: { ...camp, place: "trek", hour: 9.5 } },
+  "voyage-soir": { view: { ...camp, place: "trek", hour: 17 } },
+  horizon: { view: { ...camp, place: "trek", hour: 11.5, wind: 0.4 } },
+  abri: { view: { ...camp, place: "shelter", hour: 12.25, wind: 1 } },
+  tempete: { view: { ...camp, place: "storm", hour: 12.25, wind: 1 } },
+  "camp-repos": { view: { ...camp, hour: 9 } },
+  "camp-tempete": { view: { ...camp, place: "night", hour: 12.25, wind: 1 } },
+  "camp-soir": { view: { ...camp, hour: 17 } },
 };
 
 const wanted = process.argv.slice(2);

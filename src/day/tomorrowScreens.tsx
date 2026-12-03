@@ -1,3 +1,4 @@
+import { BODY_ALERT } from "../mission/body";
 import { airTemperature } from "../mission/climate";
 import { raid } from "../mission/stock";
 import { Recap } from "../recap/Recap";
@@ -33,7 +34,8 @@ const linkOf = (day: Day) =>
 
 function stopCost(day: Day): string {
   const ready = tarpReady(day);
-  return `Abri prêt à ${at(ready)}. Votre corps : ${degrees(trekBody(day, ready), 1)}.`;
+  const body = trekBody(day, ready);
+  return `Abri prêt à ${at(ready)}. Votre corps : ${degrees(body, 1)}${body >= BODY_ALERT ? ", trop chaud" : ""}.`;
 }
 
 /** Les écrans du jour 38. */
@@ -124,8 +126,8 @@ export const tomorrowScreens = {
   measures: ({ day, onNext }) => (
     <>
       <Status hour={hourOf(day)} />
-      <h2>Il manque le vent.</h2>
-      <p>Hier, vous êtes rentré avant la fin des mesures. Ce matin, il fait bon.</p>
+      <h2>Finir les mesures ?</h2>
+      <p>Hier, vous êtes rentré avant de connaître le vent. Ce matin, il fait bon.</p>
       <dl className="figures">
         <Figure value={degrees(airTemperature(hourOf(day)))} label="dans l'air" />
         <Figure value="35 min" label="de marche" />
@@ -165,7 +167,7 @@ export const tomorrowScreens = {
     <>
       <Status hour={hourOf(day)} />
       <h2>N'y mettez pas la main.</h2>
-      <p>Le petit robot la voit. Elle dort entre deux caisses de nourriture.</p>
+      <p>La vipère dort entre deux caisses de nourriture. Le petit robot la voit.</p>
       <div className="choices">
         <Choice
           title="Attendre qu'elle parte"
@@ -219,8 +221,8 @@ export const tomorrowScreens = {
     isAway(day) && !isSheltered(day) ? (
       <Order
         icon="cover"
-        title="Couvrez la bouche"
-        text="Dos au 4x4. Yeux fermés."
+        title="Tête baissée"
+        text="Dos au 4x4. Un foulard sur la bouche."
         action="C'est fait"
         onDone={() => onNext()}
       />

@@ -29,7 +29,7 @@ test("le jour 38 se joue directement, jusqu'au bout", async ({ page }) => {
   await heading(page, "Tempête ? Pas sûr.");
   await expectAccessible(page);
   await press(page, /Rester assis/);
-  await heading(page, "Couvrez la bouche");
+  await heading(page, "Tête baissée");
   await expectAccessible(page);
   await press(page, "C'est fait");
   await heading(page, "« On est là. »");

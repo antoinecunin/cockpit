@@ -18,7 +18,6 @@ import {
 import { epilogue, eve } from "../day/epilogue";
 import {
   campWater,
-  EVENING,
   isCampSandy,
   signsHour,
   stopHour,
@@ -213,8 +212,10 @@ function night({ snake }: Day): Case {
       };
 }
 
-function titleOf({ stayed, pump }: Day): string {
-  if (stayed === undefined || pump === undefined) return "Une journée dans le Namib";
+function titleOf({ stayed, pump }: Day, over: boolean): string {
+  if (stayed === undefined || pump === undefined) {
+    return over ? "Deux jours dans le Namib" : "Une journée dans le Namib";
+  }
   if (stayed) return pump === "now" ? "En plein soleil" : "Une demi-heure de plus";
   return pump === "now" ? "Une heure au soleil" : "À l'ombre, si possible";
 }
@@ -222,7 +223,7 @@ function titleOf({ stayed, pump }: Day): string {
 function gilOn({ pump }: Day): string {
   if (pump === "now") return "Réparée. Adieu, ma flaque.";
   if (pump === "later") return "Une flaque pour moi tout seul. Merci.";
-  return "Vous avez sauté des pages. Moi, j'ai tout vu.";
+  return "Vous avez sauté des pages. Pas moi.";
 }
 
 /** Ce qu'il a décidé le lendemain, avant le vent. */
@@ -319,7 +320,7 @@ export function boardOf(day: Day): Board {
   }
   const measured = day.morningReflex ?? day.eveningReflex ?? day.normalScreen;
   return {
-    title: titleOf(day),
+    title: titleOf(day, over),
     subtitle: `${over ? `Jours ${DAY} et ${DAY + 1}` : `Jour ${DAY}`} sur ${DURATION}, seul dans le désert du Namib`,
     cases: [
       morning(day),
@@ -332,7 +333,7 @@ export function boardOf(day: Day): Board {
     ].filter((c) => c !== undefined),
     gil: gilOn(day),
     next: over
-      ? { title: `Jour ${DAY + 1}, ${hourText(EVENING)}. ${end.title}`, text: end.lesson }
+      ? { title: end.title, text: `${end.text} ${end.lesson}` }
       : { title: `Et demain${nb}?`, text: eve(day) },
     figures,
     note:

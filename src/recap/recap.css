@@ -11,8 +11,14 @@
   background: #fff;
 }
 .lesson {
-  margin-top: 0.6rem;
+  margin-top: 0.5rem;
   font-weight: 700;
+}
+/* le soir du jour 38 a plus à dire : on ne montre que le haut de la planche */
+.lesson + .board-open img {
+  aspect-ratio: 2.6;
+  object-fit: cover;
+  object-position: top;
 }
 .board-open img {
   width: 100%;
