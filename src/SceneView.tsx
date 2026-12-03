@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { Day } from "./day/day";
 import type { Decor } from "./decor/createDecor";
 import { Notebook } from "./decor/Notebook";
 import type { SceneObject } from "./decor/objects";
@@ -9,6 +10,8 @@ interface Props {
   view: View;
   /** Ce que joue Gil. */
   act: ActName | undefined;
+  /** Les choix du visiteur, que Gil commente. */
+  day: Day;
 }
 
 interface Live {
@@ -41,13 +44,11 @@ async function start(
     });
     const spots = createDecor(layer, scene, { visit: gil.visit, open });
     decor = spots;
-    let playing: ActName | "none" = "none";
     return {
-      show({ view, act }) {
+      show({ view, act, day }) {
         scene.show(view);
         spots.show(view);
-        if (act !== playing) gil.play(act && acts[act]);
-        playing = act ?? "none";
+        gil.play(act && acts[act], day);
       },
       focus: spots.focus,
       dispose() {
@@ -63,16 +64,16 @@ async function start(
 }
 
 /** Le décor en 3D et Gil. Sans eux (appareil trop ancien), l'outil reste utilisable. */
-export function SceneView({ view, act }: Props) {
+export function SceneView({ view, act, day }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const live = useRef<Live>(undefined);
-  const latest = useRef<Props>({ view, act });
+  const latest = useRef<Props>({ view, act, day });
   const [opened, setOpened] = useState<SceneObject>();
 
   useEffect(() => {
-    latest.current = { view, act };
+    latest.current = { view, act, day };
     live.current?.show(latest.current);
-  }, [view, act]);
+  }, [view, act, day]);
 
   useEffect(() => {
     const parent = holder.current;
