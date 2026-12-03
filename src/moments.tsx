@@ -58,7 +58,7 @@ export const moments: [Moment, ...Moment[]] = [
     hour: 6.35,
     label: "6 h 20",
     title: "Jour 37, 6 h 20",
-    story: "Le soleil vient de se lever. Demain, je pars 4 jours.",
+    story: "Le soleil vient de se lever. Gil est déjà debout.",
     screen: (
       <>
         <Status hour="6 h 20" />

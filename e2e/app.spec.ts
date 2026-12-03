@@ -37,6 +37,21 @@ test("aucun moment n'a de problème d'accessibilité, même sans animations", as
   }
 });
 
+test("Gil parle, en dit plus, et se tait quand on le lui demande", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const gil = page.getByRole("button", { name: "Gil, le corbeau" });
+  await expect(gil).toBeVisible({ timeout: 20_000 });
+  await hour(page, "19 h 20").click();
+  await expect(page.getByText("Ces arbres sont morts il y a des siècles.")).toBeVisible();
+  await page.getByRole("button", { name: "Dis-m'en plus" }).click();
+  await expect(page.getByText("Une rivière passait ici.")).toBeVisible();
+  await page.getByRole("button", { name: "Chut" }).click();
+  await hour(page, "10 h 30").click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("10 h 30");
+  await expect(page.getByText("Bec ouvert")).toBeHidden();
+});
+
 test("une URL inconnue renvoie l'application", async ({ page }) => {
   await page.goto("/une/page/quelconque");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

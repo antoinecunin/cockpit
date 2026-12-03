@@ -1,0 +1,188 @@
+.gil {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200px;
+  height: 160px;
+  padding: 0;
+  background: none;
+  border: 0;
+  transform-origin: 0 0;
+}
+.gil svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gil.night {
+  filter: brightness(0.72) saturate(0.8);
+}
+.gil .fly,
+.gil .tuck,
+.gil .lid,
+.gil.flying .perch,
+.gil.asleep .head {
+  display: none;
+}
+.gil.flying .fly,
+.gil.asleep .tuck,
+.gil.blink .lid {
+  display: block;
+}
+.gil .head {
+  transform-origin: 126px 54px;
+  transition: transform 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.gil .jaw {
+  transform-origin: 158px 46px;
+}
+.gil .body {
+  transform-origin: 104px 116px;
+  animation: gil-breathe 3.2s ease-in-out infinite;
+}
+.gil .wing {
+  transform-origin: 106px 62px;
+  transition: transform 0.5s;
+}
+/* Par forte chaleur : bec ouvert, souffle court, ailes écartées */
+.gil.hot .body {
+  animation-duration: 0.6s;
+}
+.gil.hot .jaw {
+  animation: gil-pant 0.6s ease-in-out infinite;
+}
+.gil.hot .wing {
+  transform: rotate(-13deg) translate(0, 5px);
+}
+.gil.talking .jaw {
+  animation: gil-talk 0.26s linear infinite;
+}
+.gil .near,
+.gil .far {
+  transform-origin: 104px 86px;
+  animation: gil-flap 0.34s ease-in-out infinite alternate;
+}
+.gil.hop .perch {
+  animation: gil-hop 0.34s ease-out;
+}
+
+.gil-cry {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  -webkit-text-stroke: 7px var(--paper);
+  paint-order: stroke fill;
+  pointer-events: none;
+  opacity: 0;
+}
+.gil-cry.on {
+  animation: gil-cry 0.95s ease-out;
+}
+
+.gil-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: min(22rem, 74vw);
+  padding: 0.6rem 0.85rem 0.7rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.18;
+  background: #fff;
+  border: 3px solid;
+  border-radius: 1rem;
+}
+.gil-bubble[hidden] {
+  display: none;
+}
+.gil-bubble::after {
+  content: "";
+  position: absolute;
+  left: var(--tail, 50%);
+  bottom: -13px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  transform: translateX(-50%) rotate(45deg) skew(12deg, 12deg);
+}
+.gil-bubble div {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+.gil-bubble button {
+  min-height: 2.4rem;
+  padding: 0 0.65rem;
+  font-size: 1.1rem;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 0.5rem;
+}
+
+@keyframes gil-breathe {
+  50% {
+    transform: scale(1.012, 1.025);
+  }
+}
+@keyframes gil-pant {
+  0%,
+  100% {
+    transform: rotate(13deg);
+  }
+  50% {
+    transform: rotate(19deg);
+  }
+}
+@keyframes gil-talk {
+  50% {
+    transform: rotate(20deg);
+  }
+}
+@keyframes gil-flap {
+  to {
+    transform: scaleY(-0.75);
+  }
+}
+@keyframes gil-hop {
+  40% {
+    transform: translateY(-16px);
+  }
+}
+@keyframes gil-cry {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  15%,
+  75% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.06;
+  }
+}
+@media (max-width: 50rem) {
+  .gil-bubble {
+    font-size: 1.15rem;
+  }
+  .gil-cry {
+    font-size: 1.9rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gil *,
+  .gil-cry.on {
+    animation: none;
+    transition: none;
+  }
+}

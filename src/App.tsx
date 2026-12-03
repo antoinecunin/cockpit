@@ -8,7 +8,7 @@ export function App() {
 
   return (
     <main>
-      <SceneView hour={moment.hour} />
+      <SceneView hour={moment.hour} moment={index} />
       <header className="caption" aria-live="polite">
         <h1>{moment.title}</h1>
         <p>{moment.story}</p>
