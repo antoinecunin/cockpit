@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { advance, type Choices, type Day, newDay, type Step, steps } from "./day/day";
+import { type Dispatch, type SetStateAction, useEffect } from "react";
+import { advance, type Choices, type Day, type Step, steps } from "./day/day";
 import { Screen } from "./day/Screen";
 import { story } from "./day/story";
 import { actOf, travel, viewOf } from "./day/view";
@@ -13,8 +13,13 @@ const chapters: { label: string; from: Step }[] = [
   { label: "Nuit", from: "snake" },
 ];
 
-export function App() {
-  const [day, setDay] = useState<Day>(newDay);
+interface Props {
+  day: Day;
+  setDay: Dispatch<SetStateAction<Day>>;
+}
+
+/** La journée à jouer. */
+export function App({ day, setDay }: Props) {
   const { title, text } = story(day);
   const position = steps.indexOf(day.step);
   const chapter = chapters.findLast((c) => steps.indexOf(c.from) <= position);
@@ -29,7 +34,7 @@ export function App() {
       seconds * 1000,
     );
     return () => clearTimeout(timer);
-  }, [day.step]);
+  }, [day.step, setDay]);
 
   return (
     <main>

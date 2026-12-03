@@ -396,3 +396,17 @@ main {
     transition: none;
   }
 }
+
+/* Les pages à côté de la journée */
+.page {
+  min-height: 100dvh;
+  padding: 1.5rem max(1rem, calc(50vw - 32rem)) 3rem;
+  font-size: 1.35rem;
+  background: var(--paper);
+}
+.page > a:first-child {
+  display: inline-block;
+  padding: 0.6rem 0;
+  font-weight: 600;
+  color: inherit;
+}
