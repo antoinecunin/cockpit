@@ -2,14 +2,19 @@ import {
   DirectionalLight,
   type Group,
   LinearSRGBColorSpace,
+  Mesh,
+  type MeshLambertMaterial,
+  type Object3D,
   PCFShadowMap,
   PerspectiveCamera,
   Quaternion,
+  type Scene,
   Timer,
   Vector3,
   WebGLRenderer,
 } from "three";
 import { addBeacon, addCamp, BEACON } from "./camp";
+import { Color } from "./color";
 import { addExplorer, type Gesture } from "./explorer";
 import { groundHeight } from "./ground";
 import { createInkRenderer, inkUniforms } from "./ink";
@@ -81,8 +86,13 @@ function followSlope(object: Group): void {
   object.quaternion.premultiply(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), normal));
 }
 
+const HIGHLIGHT = new Color("#ffd63d");
+
 export interface SceneHandle {
   camera: PerspectiveCamera;
+  scene: Scene;
+  /** Surligne ces objets, et eux seuls. */
+  highlight(objects: Object3D[]): void;
   show(view: View): void;
   dispose(): void;
 }
@@ -183,6 +193,7 @@ export async function createScene(
   let sway = 0;
   let frame = 0;
   let pending = 0;
+  let highlighted: { color: Color; before: Color }[] = [];
 
   const enter = (next: Place) => {
     place = next;
@@ -295,6 +306,24 @@ export async function createScene(
 
   return {
     camera,
+    scene: world.scene,
+    highlight(objects) {
+      for (const { color, before } of highlighted) color.copy(before);
+      highlighted = [];
+      for (const object of objects) {
+        object.traverse((part) => {
+          if (!(part instanceof Mesh)) return;
+          const { emissive, userData } = part.material as MeshLambertMaterial;
+          // plus jaune, et en pleine lumière même à l'ombre
+          for (const color of [emissive, userData.flatColor as Color]) {
+            highlighted.push({ color, before: color.clone() });
+          }
+          emissive.setScalar(1);
+          userData.flatColor.lerp(HIGHLIGHT, 0.5);
+        });
+      }
+      redraw = true;
+    },
     show(next) {
       view = next;
       redraw = true;

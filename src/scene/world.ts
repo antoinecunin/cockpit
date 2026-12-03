@@ -80,9 +80,10 @@ export class World {
     mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), b.sub(a).normalize());
   }
 
-  /** Nouvel objet posé sur le sol. */
-  place(x: number, z: number, angle = 0): Group {
+  /** Nouvel objet posé sur le sol. Son nom permet de le retrouver pour cliquer dessus. */
+  place(x: number, z: number, angle = 0, name = ""): Group {
     const group = new Group();
+    group.name = name;
     group.position.set(x, groundHeight(x, z), z);
     group.rotation.y = angle;
     this.scene.add(group);
