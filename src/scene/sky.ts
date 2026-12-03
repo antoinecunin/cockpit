@@ -1,10 +1,7 @@
 import { type DirectionalLight, MathUtils } from "three";
+import { SUNRISE, SUNSET } from "../mission/sun";
 import { Color } from "./color";
 import type { InkUniforms } from "./ink";
-
-/** Lever et coucher du soleil à Deadvlei le 15 décembre, en heures. */
-export const SUNRISE = 6.07;
-export const SUNSET = 19.72;
 
 const tints = [
   "skyTop",
