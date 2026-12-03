@@ -83,3 +83,23 @@ test("on va d'une page à l'autre sans perdre sa journée", async ({ page }) => 
     ).toBeVisible();
   }
 });
+
+test("le décor ne déforme pas les pages ouvertes depuis la journée", async ({ page }) => {
+  const layout = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll(".page *")].map((e) => Math.round(e.getBoundingClientRect().x)),
+    );
+  for (const [name, hash] of [
+    ["Son équipe", "#equipe"],
+    ["Vrai ou inventé ?", "#sources"],
+  ] as const) {
+    await page.goto(`/?${name}${hash}`);
+    await expect(page.locator(".page h1")).toBeVisible();
+    const direct = await layout();
+    await page.goto(`/?journee-${hash.slice(1)}`);
+    await page.locator(".scene[data-ready]").waitFor({ state: "attached" });
+    await page.getByRole("link", { name }).press("Enter");
+    await expect(page.locator(".page h1")).toBeVisible();
+    expect(await layout()).toEqual(direct);
+  }
+});

@@ -1,7 +1,7 @@
-.decor > div[hidden] {
+.scene .decor > div[hidden] {
   display: none;
 }
-.decor button {
+.scene .decor button {
   position: absolute;
   left: 0;
   top: 0;
@@ -13,13 +13,13 @@
 }
 
 /* Le repère : un point à l'encre, qui devient une étiquette */
-.mark {
+.scene .mark {
   position: absolute;
   left: 0;
   top: 0;
   pointer-events: none;
 }
-.mark::before {
+.scene .mark::before {
   content: "";
   position: absolute;
   left: -0.45rem;
@@ -31,7 +31,7 @@
   border-radius: 50%;
   box-shadow: 0 0 0 2px var(--paper);
 }
-.mark span {
+.scene .mark span {
   position: absolute;
   bottom: 0.9rem;
   padding: 0.2rem 0.6rem 0.25rem;
@@ -45,29 +45,29 @@
   translate: -50% 0;
   rotate: -2deg;
 }
-.mark[data-side="left"] span {
+.scene .mark[data-side="left"] span {
   left: -0.8rem;
   translate: 0 0;
 }
-.mark[data-side="right"] span {
+.scene .mark[data-side="right"] span {
   right: -0.8rem;
   translate: 0 0;
 }
-.decor button:focus-visible + .mark::before {
+.scene .decor button:focus-visible + .mark::before {
   box-shadow:
     0 0 0 3px var(--paper),
     0 0 0 7px var(--ink);
 }
 /* au clavier, la bulle de Gil ne doit pas cacher le nom, sauf si elle parle de cet objet */
-.decor > :not(.asked) button:focus-visible + .mark {
+.scene .decor > :not(.asked) button:focus-visible + .mark {
   z-index: 1;
 }
-.decor > :not(.asked) button:focus-visible + .mark span {
+.scene .decor > :not(.asked) button:focus-visible + .mark span {
   opacity: 1;
   outline: 3px solid var(--paper);
 }
 @media (hover: hover) {
-  .decor > :not(.asked) button:hover + .mark span {
+  .scene .decor > :not(.asked) button:hover + .mark span {
     opacity: 1;
   }
 }
@@ -162,7 +162,7 @@
 }
 
 @media (max-width: 50rem) {
-  .mark::before {
+  .scene .mark::before {
     scale: 0.85;
   }
   .notebook > div {
