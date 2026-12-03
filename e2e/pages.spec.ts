@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 async function expectAccessible(page: Page) {
   // le lien de retour, hors de tout repère, appartient à Root.tsx
-  const results = await new AxeBuilder({ page }).exclude(".page > a").analyze();
+  const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

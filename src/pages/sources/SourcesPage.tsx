@@ -99,9 +99,9 @@ export default function SourcesPage() {
       <section className="person" aria-labelledby="levin">
         <h2 id="levin">Et Stéphane Lévin ?</h2>
         <p>
-          Lui existe. Cet explorateur a passé 121 jours seul dans l'Arctique canadien, en 2002. Il a
-          porté le sujet dont ce site s'inspire, et y annonçait une mission dans le Namib. Notre
-          histoire n'est pas la sienne : nous n'avons repris ni sa vie, ni ses mots.
+          Lui existe. Cet explorateur a passé 121 jours seul dans l'Arctique canadien. Il a porté le
+          sujet dont ce site s'inspire, et y annonçait une mission dans le Namib. Notre histoire
+          n'est pas la sienne : nous n'avons repris ni sa vie, ni ses mots.
         </p>
         <Reference source={explorer} />
         <Reference source={subject} />

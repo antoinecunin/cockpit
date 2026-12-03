@@ -372,7 +372,7 @@ const screens: Record<Step, Render> = {
     <Order
       icon="drink"
       title="Buvez"
-      text="Petites gorgées. Vos secours sont prévenus."
+      text="Petites gorgées. Message de secours envoyé par satellite."
       action="C'est bu"
       onDone={() => onNext()}
     />
