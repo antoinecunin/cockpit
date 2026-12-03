@@ -404,7 +404,7 @@ main {
   font-size: 1.35rem;
   background: var(--paper);
 }
-.page > a:first-child {
+.page > nav a {
   display: inline-block;
   padding: 0.6rem 0;
   font-weight: 600;

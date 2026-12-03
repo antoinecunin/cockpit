@@ -27,7 +27,9 @@ export function Root() {
   return (
     <Suspense>
       <div className="page">
-        <a href="#journee">Retour à la journée</a>
+        <nav aria-label="Retour">
+          <a href="#journee">Retour à la journée</a>
+        </nav>
         <Page day={day} />
       </div>
     </Suspense>

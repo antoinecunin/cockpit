@@ -48,8 +48,7 @@ test("sans réseau, le message attend puis part", async ({ page }) => {
 });
 
 /** Sans le lien de retour, commun à toutes les pages : il est posé par `Root.tsx`. */
-const problems = async (page: Page) =>
-  (await new AxeBuilder({ page }).exclude(".page > a").analyze()).violations;
+const problems = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations;
 
 test("aucun problème d'accessibilité, au calme comme en alerte", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

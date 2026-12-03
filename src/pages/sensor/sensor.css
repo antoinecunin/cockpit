@@ -514,7 +514,7 @@ main.grelot {
     padding: 0 0.8rem 2rem;
     font-size: 1.15rem;
   }
-  .page:has(.grelot) > a:first-child {
+  .page:has(.grelot) > nav a {
     padding: 0.7rem 0 0.4rem;
   }
   main.grelot {
