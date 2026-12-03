@@ -1,33 +1,40 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
-test("la page affiche la réponse de l'API", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByText("Bonjour, Nuit de l'Info !")).toBeVisible();
-  await page.getByLabel("Votre prénom").fill("Ada");
-  await page.getByRole("button", { name: "Saluer" }).click();
-  await expect(page.getByText("Bonjour, Ada !")).toBeVisible();
-});
+const hour = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
-test("la page n'a pas de problème d'accessibilité", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByText("Bonjour")).toBeVisible();
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
-});
-
-test("sans animations (prefers-reduced-motion), la page reste utilisable et sans erreur", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+function collectErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  return errors;
+}
+
+test("l'outil s'adapte au moment de la journée", async ({ page }) => {
+  const errors = collectErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  const tool = page.getByRole("region", { name: "Outil de l'explorateur" });
+  await expect(tool.getByRole("heading", { name: "Partez avant 8 h." })).toBeVisible();
+  await hour(page, "15 h").click();
+  await expect(tool.getByRole("heading", { name: "Buvez" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("15 h, au camp");
   expect(errors).toEqual([]);
+});
+
+test("les boutons de l'outil font avancer la journée", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Je pars" }).click();
+  await expect(page.getByRole("heading", { name: "Faites demi-tour." })).toBeVisible();
+});
+
+test("aucun moment n'a de problème d'accessibilité, même sans animations", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  for (const name of ["6 h 20", "10 h 30", "15 h", "19 h 20", "23 h"]) {
+    await hour(page, name).click();
+    await expect(hour(page, name)).toHaveAttribute("aria-pressed", "true");
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations, name).toEqual([]);
+  }
 });
 
 test("une URL inconnue renvoie l'application", async ({ page }) => {

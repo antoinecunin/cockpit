@@ -1,49 +1,269 @@
 :root {
-  color-scheme: light dark;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.5;
+  --ink: #1b1a2e;
+  --paper: #f7eed9;
+  --go: #1a736c;
+  --hot: #c93d20;
+  --sun: #ffd63d;
+  color-scheme: light;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+  background: #f1b878;
 }
-body {
-  margin: 0;
-}
-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 3rem 1.25rem;
-}
-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
-/* champs et boutons : styles explicites, pour un rendu identique sur Chrome, Firefox et Safari */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  margin: 0;
 }
-input,
 button {
   font: inherit;
   color: inherit;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  border-radius: 0.5rem;
-}
-input {
-  flex: 1 1 10rem;
-  min-width: 0;
-  background: Canvas;
-}
-button {
-  background: color-mix(in srgb, currentColor 8%, Canvas);
   cursor: pointer;
 }
-button:hover {
-  background: color-mix(in srgb, currentColor 14%, Canvas);
-}
 :focus-visible {
-  outline: 2px solid Highlight;
-  outline-offset: 2px;
+  outline: 4px solid var(--go);
+  outline-offset: 3px;
+}
+main {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+}
+.scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.scene[data-ready] canvas {
+  opacity: 1;
+}
+
+.caption {
+  position: absolute;
+  left: 3vw;
+  top: 4vh;
+  max-width: min(31rem, 52vw);
+  background: var(--paper);
+  border: 3px solid;
+  padding: 0.55rem 0.95rem 0.7rem;
+  font-size: 1.35rem;
+}
+.caption h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.hours {
+  position: absolute;
+  left: 3vw;
+  bottom: 3.5vh;
+  display: flex;
+  gap: 0.5rem;
+}
+.hours button {
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+}
+.hours button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Le téléphone de l'explorateur */
+.phone {
+  position: absolute;
+  right: 5vw;
+  top: 50%;
+  height: min(86vh, 45rem);
+  aspect-ratio: 9 / 18.6;
+  transform: translateY(-50%) rotate(1.5deg);
+  padding: 0.55rem;
+  background: var(--ink);
+  border: 5px solid var(--ink);
+  border-radius: 2.1rem;
+  box-shadow: 10px 12px 0 #1b1a2e55;
+}
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.1rem;
+  overflow: auto;
+  font-size: 1.25rem;
+  background: var(--paper);
+  border-radius: 1.5rem;
+}
+.screen h2 {
+  margin: 1rem 0 0.5rem;
+  font-size: 3.1rem;
+  font-weight: 700;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+.screen button {
+  flex: none;
+  min-height: 4rem;
+  margin-top: auto;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--go);
+  border: 4px solid var(--ink);
+  border-radius: 0.8rem;
+}
+.status {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 1rem 0 0.7rem;
+  border: 3px solid;
+}
+.figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 0.35rem 0.6rem 0.45rem;
+  border: 1.5px solid;
+}
+.figures dt {
+  font-size: 1.02rem;
+}
+.figures dd {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.figures .alert {
+  color: #fff;
+  background: var(--hot);
+  border-color: var(--ink);
+}
+
+.screen.hot h2 {
+  color: var(--hot);
+}
+/* Fatigue : une seule consigne, un seul bouton, énorme */
+.screen.tired {
+  font-size: 1.6rem;
+  text-align: center;
+  background: var(--sun);
+}
+.screen.tired svg {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 46%;
+  margin: 0 auto;
+}
+.screen.tired h2 {
+  margin: auto 0 0.2rem;
+  font-size: 6rem;
+}
+.screen.tired button {
+  min-height: 42%;
+  margin-top: 1.2rem;
+  font-size: 3.3rem;
+  color: var(--sun);
+  background: var(--ink);
+  border-radius: 1.2rem;
+}
+/* Nuit : du rouge sombre, pour ne pas perdre la vision de nuit */
+.screen.night {
+  color: #ff6a4d;
+  background: #120808;
+}
+.screen.night button {
+  color: #ff8a6e;
+  background: #2a0f0c;
+  border-color: #ff6a4d;
+}
+
+/* Écran étroit : le décor en haut, l'outil en bas */
+@media (max-width: 50rem) {
+  .scene {
+    bottom: 50vh;
+  }
+  .caption {
+    top: 0.7rem;
+    left: 0.7rem;
+    max-width: calc(100vw - 1.4rem);
+    padding: 0.35rem 0.7rem 0.45rem;
+    font-size: 1.1rem;
+  }
+  .caption h1 {
+    font-size: 1.45rem;
+  }
+  .hours {
+    left: 0.7rem;
+    right: 0.7rem;
+    bottom: calc(50vh + 0.6rem);
+    gap: 0.35rem;
+  }
+  .hours button {
+    flex: 1;
+    padding: 0 0.2rem;
+    font-size: 1.05rem;
+  }
+  .phone {
+    inset: 50vh 0 0;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    padding: 0;
+    transform: none;
+    border-width: 4px 0 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .screen {
+    padding: 0.7rem 1rem 1rem;
+    font-size: 1.15rem;
+    border-radius: 0;
+  }
+  .screen h2 {
+    margin: 0.4rem 0 0.2rem;
+    font-size: 2.3rem;
+  }
+  .figures {
+    margin: 0.6rem 0;
+  }
+  .figures dd {
+    font-size: 1.45rem;
+  }
+  .screen button {
+    min-height: 3.4rem;
+  }
+  .screen.tired svg {
+    width: 22%;
+  }
+  .screen.tired h2 {
+    font-size: 4rem;
+  }
+  .screen.tired button {
+    min-height: 38%;
+    margin-top: 0.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene canvas {
+    transition: none;
+  }
 }

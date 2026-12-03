@@ -7,9 +7,4 @@ describe("API", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
   });
-
-  it("salue la personne demandée", async () => {
-    const res = await app.request("/api/hello?name=Ada");
-    expect(await res.json()).toEqual({ message: "Bonjour, Ada !" });
-  });
 });
