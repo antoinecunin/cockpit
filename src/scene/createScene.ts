@@ -26,6 +26,9 @@ export interface View {
   place: Place;
   hour: number;
   seconds?: number;
+  /** Le vent a couvert les panneaux de sable. */
+  dusty?: boolean;
+  guard: "patrol" | "sweep" | "snake";
 }
 
 interface Setup {
@@ -94,7 +97,7 @@ export async function createScene(
 ): Promise<SceneHandle> {
   const world = new World();
   addNature(world);
-  addCamp(world);
+  const { dust } = addCamp(world);
   const beacon = addBeacon(world);
   const truck = addTruck(world);
   const guard = addGuard(world);
@@ -250,7 +253,19 @@ export async function createScene(
       uniforms.boil.value = (Math.floor(timer.getElapsed() / 0.52) * 1.7) % 50;
     }
     const round = still ? 0 : timer.getElapsed() / 9;
-    standOn(guard, -5.6 + Math.sin(round) * 1.5, 2.6 + Math.cos(round) * 0.7, round + Math.PI);
+    for (const layer of dust) layer.visible = view.dusty === true;
+    guard.brush.visible = view.guard === "sweep";
+    guard.spotted.visible = view.guard === "snake";
+    if (view.guard === "sweep") {
+      // il longe les panneaux, brosse levée
+      standOn(guard.body, 5.4 + Math.sin(round * 4) * 1.4, -3.65, 0);
+      guard.brush.rotation.y = Math.PI;
+    } else if (view.guard === "snake") {
+      standOn(guard.body, -5.5, 5, 0.05);
+    } else {
+      const x = -5.6 + Math.sin(round) * 1.5;
+      standOn(guard.body, x, 2.6 + Math.cos(round) * 0.7, round + Math.PI);
+    }
 
     sway += (pointer - sway) * (still ? 0 : 0.04);
     aim();

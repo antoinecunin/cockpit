@@ -18,11 +18,24 @@ const places: Partial<Record<Step, View["place"]>> = {
   recap: "night",
 };
 
+/** Le sable reste sur les panneaux jusqu'à ce que quelqu'un l'enlève. */
+function isDusty({ step, cleaner }: Day): boolean {
+  if (step === "dawn" || step === "radio" || step === "panels") return true;
+  return cleaner === "guard" && (step === "reflex" || step === "walk");
+}
+
+function guardOf({ step, cleaner }: Day): View["guard"] {
+  if (step === "snake") return "snake";
+  return cleaner === "guard" && (step === "reflex" || step === "walk") ? "sweep" : "patrol";
+}
+
 export function viewOf(day: Day): View {
   const seconds = travel[day.step];
   return {
     place: places[day.step] ?? "camp",
     hour: hourOf(day),
+    dusty: isDusty(day),
+    guard: guardOf(day),
     ...(seconds === undefined ? {} : { seconds }),
   };
 }

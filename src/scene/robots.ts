@@ -1,4 +1,13 @@
-import { BoxGeometry, CylinderGeometry, Group } from "three";
+import {
+  BoxGeometry,
+  CatmullRomCurve3,
+  CylinderGeometry,
+  Group,
+  Shape,
+  ShapeGeometry,
+  TubeGeometry,
+  Vector3,
+} from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { raid } from "../mission/stock";
 import { box, cylinder, Kind, palette, sphere, type World } from "./world";
@@ -86,8 +95,30 @@ export function addTruck(world: World): Group {
   return truck;
 }
 
+/** Vipère cornue du désert : 45 cm, à ne pas déranger. */
+function snake(world: World): Group {
+  const group = new Group();
+  const spine = new CatmullRomCurve3(
+    Array.from({ length: 9 }, (_, i) => {
+      const t = i / 8;
+      return new Vector3(t * 0.42 - 0.21, 0.025, 0.07 * Math.sin(t * 8));
+    }),
+  );
+  world.add(group, new TubeGeometry(spine, 40, 0.022, 8), palette.brown);
+  world.add(group, sphere(0.035), palette.brown, spine.getPointAt(1).toArray()).scale.y = 0.6;
+  return group;
+}
+
+export interface Guard {
+  body: Group;
+  /** Sa brosse, levée quand il nettoie les panneaux. */
+  brush: Group;
+  /** Le serpent et le faisceau qui l'éclaire, devant lui. */
+  spotted: Group;
+}
+
 /** CH2019 : petit robot de garde de 55 cm, qui tourne autour du camp. */
-export function addGuard(world: World): Group {
+export function addGuard(world: World): Guard {
   const guard = world.place(0, 0);
   world.add(guard, box(0.55, 0.17, 0.34), palette.cream, [0, 0.23, 0]);
   world.add(guard, box(0.56, 0.05, 0.35, 0.01), palette.orange, [0, 0.17, 0]);
@@ -101,5 +132,25 @@ export function addGuard(world: World): Group {
   const eye = cylinder(0.092, 0.092, 0.05, 16);
   world.add(guard, eye, palette.screen, [0.1, 0.39, 0], [0, 0, 0], Kind.glowing);
   world.bar(guard, [-0.2, 0.3, 0.1], [-0.22, 0.68, 0.1], 0.014, palette.ink);
-  return guard;
+
+  const brush = new Group();
+  guard.add(brush);
+  world.bar(brush, [0, 0.3, 0], [0, 0.82, 0.5], 0.022, palette.ink);
+  const roller = cylinder(0.07, 0.07, 0.42, 14);
+  world.add(brush, roller, palette.orange, [0, 0.84, 0.52], [0, 0, QUARTER]);
+
+  const spotted = new Group();
+  guard.add(spotted);
+  const beam = new Shape();
+  beam.moveTo(0.3, 0);
+  beam.lineTo(1.75, -0.55);
+  beam.absarc(1.9, 0, 0.57, -1.83, 1.83, false);
+  beam.lineTo(0.3, 0);
+  const light = new ShapeGeometry(beam, 24);
+  world.add(spotted, light, "#ffe6a0", [0, 0.03, 0], [-QUARTER, 0, 0], Kind.glowing);
+  const viper = snake(world);
+  viper.position.set(1.95, 0.03, 0);
+  viper.rotation.y = 0.5;
+  spotted.add(viper);
+  return { body: guard, brush, spotted };
 }

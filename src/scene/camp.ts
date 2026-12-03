@@ -111,7 +111,21 @@ function addAntenna(world: World): void {
 }
 
 /** Panneaux de 1,72 × 1,13 m. */
-function addSolarPanels(world: World): void {
+/** Sable poussé par le vent, accumulé vers le bas d'un panneau. */
+function dust(variant: number): PlaneGeometry {
+  const layer = new PlaneGeometry(1.7, 0.8, 14, 1);
+  const p = layer.getAttribute("position");
+  for (let i = 0; i < p.count; i++) {
+    if (p.getY(i) > 0) p.setY(i, 0.22 + 0.16 * Math.sin(p.getX(i) * 3.1 + variant * 2));
+  }
+  layer.rotateX(-Math.PI / 2);
+  layer.translate(0, 0.045, 0.15);
+  return layer;
+}
+
+/** Panneaux solaires. Renvoie le sable qui les couvre, pour pouvoir l'enlever. */
+function addSolarPanels(world: World): Group[] {
+  const sand: Group[] = [];
   const field = world.place(4.5, -4.6, -0.12);
   for (let i = 0; i < solar.panels; i++) {
     const panel = new Group();
@@ -127,7 +141,14 @@ function addSolarPanels(world: World): void {
       world.bar(panel, [x, 0, -0.42], [x, 0.95, -0.42], 0.03, palette.ink);
       world.bar(panel, [x, 0, 0.4], [x, 0.48, 0.4], 0.03, palette.ink);
     }
+    const layer = new Group();
+    layer.position.y = 0.72;
+    layer.rotation.x = 0.5;
+    panel.add(layer);
+    world.add(layer, dust(i), palette.sand);
+    sand.push(layer);
   }
+  return sand;
 }
 
 /** Toile d'ombrage : l'eau et les vivres restent à l'ombre. */
@@ -217,12 +238,13 @@ export function addBeacon(world: World): Group {
   return beacon;
 }
 
-export function addCamp(world: World): void {
+export function addCamp(world: World): { dust: Group[] } {
   addTent(world);
   addFlag(world);
   addAntenna(world);
-  addSolarPanels(world);
+  const dust = addSolarPanels(world);
   addTarp(world);
   addWaterTanks(world);
   addFoodCrates(world);
+  return { dust };
 }
