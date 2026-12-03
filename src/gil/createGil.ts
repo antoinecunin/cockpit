@@ -25,6 +25,7 @@ const CLICKS = { withinMs: 2500, ruffle: 4, sulk: 6 };
 /** Entre la bulle et sa tête, et autour d'un repère du décor, en pixels. */
 const GAP = 12;
 const MARK = 14;
+const SETTLE_SECONDS = 1.4;
 const SULK_MS = 12_000;
 /** Le menton haut. */
 const SULKING_TILT = -14;
@@ -605,6 +606,16 @@ export function createGil(parent: HTMLElement): Gil {
       bird.classList.toggle("night", next.night === true);
       if (next.from) position.copy(next.from);
       home = { at: next.at, line: remark };
+      if (next.from === next.at) {
+        // déjà posé : il laisse regarder le décor avant de parler
+        stop = home;
+        origin.copy(next.at);
+        flightSeconds = stillness.matches ? 0.001 : SETTLE_SECONDS;
+        flight = 0;
+        bird.classList.remove("flying");
+        settle();
+        return;
+      }
       flyTo(home);
     },
 
