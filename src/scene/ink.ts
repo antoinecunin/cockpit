@@ -6,13 +6,13 @@ import {
   type Material,
   Matrix4,
   Mesh,
-  MeshBasicMaterial,
   MeshLambertMaterial,
   NearestFilter,
   type PerspectiveCamera,
   PlaneGeometry,
   Scene,
   ShaderMaterial,
+  type Texture,
   Vector2,
   Vector3,
   type WebGLRenderer,
@@ -22,7 +22,7 @@ import { LAMP } from "./camp";
 import { Color } from "./color";
 import antialiasFragment from "./shaders/antialias.frag.glsl?raw";
 import inkFragment from "./shaders/ink.frag.glsl?raw";
-import type { World } from "./world";
+import type { Inked, World } from "./world";
 
 const fullScreenVertex = `
 varying vec2 u;
@@ -31,31 +31,40 @@ void main() {
   gl_Position = vec4(position.xy, 0., 1.);
 }`;
 
-const normalVertex = `
-#include <common>
-#include <skinning_pars_vertex>
-varying vec3 n;
-varying float d;
-void main() {
-  #include <beginnormal_vertex>
-  #include <skinbase_vertex>
-  #include <skinnormal_vertex>
-  #include <begin_vertex>
-  #include <skinning_vertex>
-  n = mat3(modelMatrix) * objectNormal;
-  vec4 v = modelViewMatrix * vec4(transformed, 1.);
-  d = -v.z;
-  gl_Position = projectionMatrix * v;
-}`;
-
-const normalFragment = `
-varying vec3 n;
-varying float d;
-uniform float kind;
-void main() {
-  vec3 q = normalize(n);
-  gl_FragColor = vec4((gl_FrontFacing ? q : -q) * kind, d);
-}`;
+/**
+ * Une matière éclairée normalement, qui écrit en plus dans deux autres images :
+ * la couleur à plat, puis la normale (multipliée par le type d'objet) et la distance.
+ */
+function inkMaterial({ color, kind, vertexColors }: Inked): MeshLambertMaterial {
+  const material = new MeshLambertMaterial({ side: DoubleSide, vertexColors });
+  const uniforms = { flatColor: { value: new Color(color) }, kind: { value: kind } };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = `varying vec3 worldNormal;\n${shader.vertexShader}`.replace(
+      "#include <skinnormal_vertex>",
+      "#include <skinnormal_vertex>\nworldNormal = mat3(modelMatrix) * objectNormal;",
+    );
+    shader.fragmentShader = `
+      layout(location = 1) out vec4 flatOut;
+      layout(location = 2) out vec4 normalOut;
+      uniform vec3 flatColor;
+      uniform float kind;
+      varying vec3 worldNormal;
+      ${shader.fragmentShader}`
+      .replace("#include <color_fragment>", "") // la lumière se calcule sur du blanc
+      .replace(
+        "#include <dithering_fragment>",
+        `flatOut = vec4(flatColor, 1.);
+        #ifdef USE_COLOR
+          flatOut.rgb *= vColor.rgb;
+        #endif
+        vec3 facing = normalize(worldNormal) * (gl_FrontFacing ? 1. : -1.);
+        normalOut = vec4(facing * kind, vViewPosition.z);`,
+      );
+  };
+  material.customProgramCacheKey = () => "ink";
+  return material;
+}
 
 /** Réglages du dessin, animés selon l'heure. */
 export function inkUniforms() {
@@ -84,7 +93,7 @@ export interface InkRenderer {
 }
 
 /**
- * Trois rendus de la scène (lumière, couleur à plat, normales et distance),
+ * Un rendu de la scène dans trois images (lumière, couleur à plat, normales et distance),
  * puis un dessin plein écran qui trace l'encre, puis un lissage.
  */
 export function createInkRenderer(
@@ -92,27 +101,14 @@ export function createInkRenderer(
   world: World,
   uniforms: InkUniforms,
 ): InkRenderer {
-  const flatColor = new WebGLRenderTarget(1, 1);
-  const light = new WebGLRenderTarget(1, 1);
+  const scenery = new WebGLRenderTarget(1, 1, { count: 3 });
+  const [light, flatColor, normalDepth] = scenery.textures as [Texture, Texture, Texture];
+  normalDepth.type = renderer.extensions.has("EXT_color_buffer_float") ? FloatType : HalfFloatType;
+  normalDepth.minFilter = NearestFilter;
+  normalDepth.magFilter = NearestFilter;
   const drawing = new WebGLRenderTarget(1, 1);
-  const normalDepth = new WebGLRenderTarget(1, 1, {
-    type: renderer.extensions.has("EXT_color_buffer_float") ? FloatType : HalfFloatType,
-    minFilter: NearestFilter,
-    magFilter: NearestFilter,
-  });
-  const targets = [flatColor, light, drawing, normalDepth];
-
-  const lit = new MeshLambertMaterial({ color: 0xffffff, side: DoubleSide });
-  const materials = world.inked.map(({ mesh, color, kind, vertexColors }) => ({
-    mesh,
-    flat: new MeshBasicMaterial({ color, vertexColors, side: DoubleSide }),
-    normal: new ShaderMaterial({
-      side: DoubleSide,
-      uniforms: { kind: { value: kind } },
-      vertexShader: normalVertex,
-      fragmentShader: normalFragment,
-    }),
-  }));
+  const targets = [scenery, drawing];
+  for (const inked of world.inked) inked.mesh.material = inkMaterial(inked);
 
   const fullScreen = (material: ShaderMaterial) => {
     const scene = new Scene();
@@ -130,9 +126,9 @@ export function createInkRenderer(
         ...uniforms,
         ...view,
         lamp: { value: LAMP },
-        flatColor: { value: flatColor.texture },
-        light: { value: light.texture },
-        normalDepth: { value: normalDepth.texture },
+        flatColor: { value: flatColor },
+        light: { value: light },
+        normalDepth: { value: normalDepth },
       },
       depthTest: false,
       depthWrite: false,
@@ -151,18 +147,6 @@ export function createInkRenderer(
   );
   const flatCamera = new Camera();
 
-  const pass = (
-    target: WebGLRenderTarget,
-    camera: PerspectiveCamera,
-    pick: (m: (typeof materials)[number]) => Material,
-  ) => {
-    for (const m of materials) m.mesh.material = pick(m);
-    renderer.setRenderTarget(target);
-    renderer.setClearColor(0, 0);
-    renderer.clear();
-    renderer.render(world.scene, camera);
-  };
-
   return {
     resize(width, height, pixelRatio) {
       renderer.setPixelRatio(pixelRatio);
@@ -177,9 +161,10 @@ export function createInkRenderer(
       view.inverseProjection.value.copy(camera.projectionMatrixInverse);
       view.cameraWorld.value.copy(camera.matrixWorld);
       view.cameraPosition3.value.copy(camera.position);
-      pass(light, camera, () => lit);
-      pass(flatColor, camera, (m) => m.flat);
-      pass(normalDepth, camera, (m) => m.normal);
+      renderer.setRenderTarget(scenery);
+      renderer.setClearColor(0, 0);
+      renderer.clear();
+      renderer.render(world.scene, camera);
       renderer.setRenderTarget(drawing);
       renderer.render(ink, flatCamera);
       renderer.setRenderTarget(null);
@@ -187,12 +172,10 @@ export function createInkRenderer(
     },
     dispose() {
       for (const target of targets) target.dispose();
-      for (const m of materials) {
-        m.mesh.geometry.dispose();
-        m.flat.dispose();
-        m.normal.dispose();
+      for (const { mesh } of world.inked) {
+        mesh.geometry.dispose();
+        (mesh.material as Material).dispose();
       }
-      lit.dispose();
     },
   };
 }
