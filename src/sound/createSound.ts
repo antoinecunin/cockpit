@@ -29,7 +29,7 @@ export function moodOf(step: string, view: View, paused: boolean): Mood {
     return { wind: 0.03, muffle: OPEN, heart: false };
   }
   const inTent = view.place === "night";
-  const wind = 0.22 + 0.78 * (view.wind ?? 0);
+  const wind = 0.45 + 0.55 * (view.wind ?? 0);
   return {
     wind: paused ? wind * 0.25 : wind,
     muffle: inTent || view.place === "shelter" ? 700 : OPEN,
@@ -116,12 +116,12 @@ export function createSound(): Sound {
       }
     },
     caw() {
-      note("sawtooth", [560, 400], 0.5, 0.26, 0, throat);
-      note("sawtooth", [530, 350], 0.45, 0.34, 0.32, throat);
+      note("sawtooth", [560, 400], 0.95, 0.26, 0, throat);
+      note("sawtooth", [530, 350], 0.85, 0.34, 0.32, throat);
     },
     alert() {
-      note("triangle", [880, 880], 0.22, 0.16);
-      note("triangle", [1175, 1175], 0.22, 0.28, 0.17);
+      note("triangle", [880, 880], 0.35, 0.16);
+      note("triangle", [1175, 1175], 0.35, 0.28, 0.17);
     },
     stop() {
       clearInterval(heart);
