@@ -135,7 +135,7 @@ export function situation(day: Day): Situation {
   if (isTomorrow(day)) return tomorrowSituation(day);
   const hour = hourOf(day);
   const silence = duration(hour - CUT);
-  const lastVoice = `Dernier appel : ${at(MORNING_CALL)}. Dernier signe : ${at(CUT)}, au camp.`;
+  const lastVoice = `Dernier appel : ${at(MORNING_CALL)}. Dernier signe : ${at(returnHour(day) + WALK_HOURS)}, au camp.`;
 
   if (hour < CUT) {
     const network = `Le réseau passe. Dernier appel : ${at(MORNING_CALL)}. Il sera coupé de ${at(CUT)} à ${at(BACK)}, comme chaque jour de forte chaleur.`;

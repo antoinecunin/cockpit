@@ -101,7 +101,9 @@ export default function TeamPage({ day: played }: PageProps) {
       {radio && day.raid !== "postpone" && (
         <section aria-labelledby="voyage">
           <h2 id="voyage">
-            {day.raid === "leave" ? "Demain, il part" : "S'il part demain"} pour {raid.days} jours
+            {tomorrow
+              ? `Pendant ses ${raid.days} jours de marche`
+              : `${day.raid === "leave" ? "Demain, il part" : "S'il part demain"} pour ${raid.days} jours`}
           </h2>
           <div className={`radio ${radio}`} aria-hidden="true">
             {Array.from({ length: 24 }, (_, hour) => (
