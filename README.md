@@ -59,15 +59,15 @@ pnpm build && pnpm start  # version finale, http://localhost:8787
 pnpm verify               # format, types, tests, build et tests navigateur
 ```
 
-| Dossier        | Contenu                                                   |
-| -------------- | --------------------------------------------------------- |
-| `src/day/`     | Les étapes de la journée, les choix, l'écran du téléphone |
-| `src/mission/` | Climat, corps, réserves, soleil                           |
-| `src/scene/`   | Le décor 3D et son rendu à l'encre (three.js)             |
-| `src/gil/`     | Gil, le corbeau pie                                       |
-| `src/decor/`   | Les objets du camp sur lesquels on clique                 |
-| `src/recap/`   | La planche de BD                                          |
-| `src/pages/`   | Les pages à côté de la journée                            |
+| Dossier        | Contenu                                                            |
+| -------------- | ------------------------------------------------------------------ |
+| `src/day/`     | Les étapes de la journée, les choix, l'écran du téléphone          |
+| `src/mission/` | Climat, corps, réserves, soleil                                    |
+| `src/scene/`   | Le décor 3D et son rendu à l'encre (three.js)                      |
+| `src/gil/`     | Gil, le corbeau pie                                                |
+| `src/decor/`   | Les objets du camp sur lesquels on clique                          |
+| `src/recap/`   | La planche de BD                                                   |
+| `src/pages/`   | Les pages à côté de la journée                                     |
 | `server/`      | Le petit serveur qui envoie le site, et sa version terminal (Hono) |
 
 ## Défis relevés

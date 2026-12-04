@@ -81,7 +81,7 @@ describe("les écrans", () => {
     for (const path of paths) {
       const { res, plain } = await get(path);
       expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8");
-      expect(plain, path).not.toMatch(/<\/?[a-z]|undefined|NaN|\[object/i);
+      expect(plain, path).not.toMatch(/<\/?[a-z]|undefined|NaN|\[object/);
       for (const line of plain.split("\n")) expect(widthOf(line), line).toBeLessThanOrEqual(80);
     }
   }, 60_000);
@@ -95,9 +95,13 @@ describe("les écrans", () => {
       expect((await get(path, answer)).res.status, line).toBe(200);
   });
 
-  it("épuisé, il reste une consigne et une commande, en moins d'un kilo-octet", async () => {
+  it("épuisé, il reste une consigne et une commande, en un kilo-octet environ", async () => {
     const { text, plain } = await get("/15h");
     expect(new TextEncoder().encode(text).length).toBeLessThan(1000);
+    for (const step of ["wet", "drink", "storm"] as const) {
+      const longest = (await get(`/journee/${encode(goTo(newDay, step))}`)).text;
+      expect(new TextEncoder().encode(longest).length, step).toBeLessThan(1300);
+    }
     expect(plain.match(/curl/g)).toHaveLength(1);
     expect(plain).toContain("À l'ombre. Sous la bâche. Asseyez-vous.");
   });

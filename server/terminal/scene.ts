@@ -87,6 +87,12 @@ const duneTop = (x: number) => {
 };
 const onSmall = (x: number) => 9 + Math.abs(x - 22) * 0.24 < 4 + Math.abs(x - 55) * 0.27;
 
+/** Hasard toujours pareil, entre 0 et 1 : les étoiles, le sable qui vole. */
+function speckle(x: number, y: number): number {
+  const h = Math.imul(Math.imul(x + 91, 0x85ebca6b) ^ Math.imul(y + 17, 0xc2b2ae35), 0x27d4eb2f);
+  return ((h ^ (h >>> 15)) >>> 0) / 2 ** 32;
+}
+
 const HEIGHT = 20;
 const GROUND = 16;
 /** Ciel en plus, pour écrire le nom de l'application. */
@@ -105,7 +111,7 @@ export function paint(day: Day, name?: string): string[] {
       canvas.set(x, y, light.sky[Math.min(5, Math.floor((y + top) / (2.4 + top / 6)))]);
       const sun = Math.hypot(x - sunX, y - sunY);
       if (!night && wind < 1 && sun < 2.6) canvas.set(x, y, sun < 1.8 ? 230 : 221);
-      if (night && (x * 37 + y * 101) % 83 === 0) canvas.set(x, y, 250);
+      if (night && speckle(x, y) < 0.02) canvas.set(x, y, 250);
       if (y > 12 - 2.2 * Math.sin(x / 9 + 1) - Math.sin(x / 4)) canvas.set(x, y, light.far);
       if (y >= duneTop(x)) {
         const peak = onSmall(x) ? 22 : 55;
@@ -158,8 +164,7 @@ export function paint(day: Day, name?: string): string[] {
   }
   if (wind === 1) {
     for (let y = 0; y < HEIGHT; y++)
-      for (let x = 0; x < WIDTH; x++)
-        if ((x * 3 + y * 29 + ((x >> 3) ^ y) * 5) % 31 < 7) canvas.set(x, y, 137);
+      for (let x = 0; x < WIDTH; x++) if (speckle(x >> 2, y) < 0.22) canvas.set(x, y, 137);
   }
   if (swept) for (let x = 0; x < WIDTH; x += 5) canvas.set(x + (x % 3), HEIGHT - 1, 137);
   if (name) write(canvas, 5, -9, name, 231, 2);
