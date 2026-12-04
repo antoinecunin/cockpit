@@ -199,7 +199,7 @@ export async function createScene(
   let sampled = 0;
   const watchSpeed = (seconds: number) => {
     samples++;
-    sampled += seconds;
+    sampled += Math.min(seconds, 0.25); // un blocage isolé n'est pas de la lenteur
     if (sampled < 1.5) return;
     const average = sampled / samples;
     samples = 0;

@@ -3,6 +3,7 @@ import { activities, alertHour, type Day, newDay } from "../src/day/day";
 import { BODY_ALERT, BODY_REST, bodyTemperature } from "../src/mission/body";
 import {
   bodyStep,
+  doing,
   reading,
   run,
   type Sensor,
@@ -79,4 +80,13 @@ describe("capteur", () => {
     expect(next.hour).toBeCloseTo(0.4, 5);
     expect(next.history.every((p) => p.hour <= next.hour)).toBe(true);
   });
+});
+
+it("le capteur raconte la fuite comme elle a été jouée", () => {
+  const at = (hour: number, pump: "now" | "later") =>
+    doing({ hour }, activities({ step: "dawn", pump })).label;
+  expect(at(13.2, "now")).toBe("Il répare une fuite au soleil");
+  expect(at(13.2, "later")).toBe("Il se repose à l'ombre");
+  expect(at(14.8, "now")).toBe("Il se repose à l'ombre");
+  expect(at(14.8, "later")).toBe("Il vide le seau sous la fuite");
 });

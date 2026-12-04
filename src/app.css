@@ -98,7 +98,7 @@ main {
   gap: 0.4rem;
   margin-top: 0.4rem;
 }
-.pages a {
+.pages :is(a, button) {
   display: flex;
   align-items: center;
   min-height: 2.2rem;
@@ -109,9 +109,10 @@ main {
   color: var(--paper);
   text-decoration: none;
   background: var(--ink);
+  border: 0;
   pointer-events: auto;
 }
-.pages a:hover {
+.pages :is(a, button):hover {
   color: var(--ink);
   background: var(--sun);
 }
@@ -288,7 +289,7 @@ main {
     offset-distance: 100%;
   }
 }
-.day[inert] .route circle {
+:is(.day[inert], main.open) .route circle {
   animation-play-state: paused;
 }
 
@@ -387,26 +388,9 @@ main {
   }
 }
 
-/* Bilan */
-.lines {
-  margin-top: 0.9rem;
-  border-top: 3px solid;
-}
-.lines div {
-  padding: 0.45rem 0 0.5rem;
-  border-bottom: 2px solid;
-}
-.lines dt {
-  font-size: 1.05rem;
-}
-.lines dd {
-  font-size: 1.55rem;
-  font-weight: 700;
-  line-height: 1;
-}
-.small {
-  margin: 0.7rem 0;
-  font-size: 1.05rem;
+/* Une page qui n'a pas pu être téléchargée : le lien de retour reste au-dessus */
+main.missing {
+  position: static;
 }
 
 .screen.hot h2 {
@@ -553,7 +537,7 @@ main {
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   }
   .hours button,
-  .pages a {
+  .pages :is(a, button) {
     min-height: 3.3rem;
     justify-content: center;
     font-size: 1.35rem;

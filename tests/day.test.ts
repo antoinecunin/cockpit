@@ -121,6 +121,12 @@ describe("jour 38", () => {
     }
   });
 
+  it("revenir au jour 37 efface ce qui a été décidé le lendemain", () => {
+    const played = { ...newDay, radio: "panel", measured: true, tidied: true } as const;
+    expect(goTo(played, "walk")).toEqual({ step: "walk", radio: "panel" });
+    expect(goTo({ ...played, raid: "postpone" }, "reading").measured).toBe(true);
+  });
+
   it("se joue sans avoir joué le jour 37", () => {
     expect(goTo(newDay, "sunrise").step).toBe("sunrise");
     expect(goTo({ ...newDay, raid: "postpone" }, "sunrise").step).toBe("measures");

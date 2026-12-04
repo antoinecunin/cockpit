@@ -137,7 +137,11 @@ function happens(step: Step, day: Day): boolean {
 /** Va à une étape, ou à la première qui a lieu après elle. */
 export function goTo(day: Day, step: Step): Day {
   const found = steps.slice(steps.indexOf(step)).find((s) => happens(s, day));
-  return { ...day, step: found ?? "end" };
+  const there = { ...day, step: found ?? "end" };
+  if (isTomorrow(there)) return there;
+  // revenu au jour 37 : le lendemain n'a pas encore eu lieu
+  const { push, tarp, call, measured, breakfast, tidied, ...today } = there;
+  return today;
 }
 
 /** Passe à l'étape suivante en retenant ce qui vient d'être décidé. Après la fin, la météo change. */

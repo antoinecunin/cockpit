@@ -12,6 +12,7 @@ import {
   type Choices,
   clock,
   type Day,
+  decided,
   departure,
   hourOf,
   leakLitres,
@@ -327,7 +328,11 @@ const screens: Record<Step, Render> = {
             label={day.stayed ? "vent fort demain" : "vent de demain"}
             alert={!day.stayed}
           />
-          <Figure value={day.radio === "panel" ? "4 jours" : "2 h/jour"} label="de radio" extra />
+          <Figure
+            value={decided(day).radio === "panel" ? "4 jours" : "2 h/jour"}
+            label="de radio"
+            extra
+          />
         </dl>
         <div className="choices">
           <Choice

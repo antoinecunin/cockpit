@@ -52,14 +52,15 @@ const BEDTIME = 22;
 const asleep: Activity = { from: 0, to: 24, watts: 95, shade: true };
 
 /** Les périodes de `activities`, dans l'ordre, en toutes lettres. */
-const labels = [
+const labels: (string | ((activity: Activity) => string))[] = [
   "Il se prépare",
   "Il marche vers la station météo",
   "Il travaille à la station météo",
   "Il rentre au camp",
   "Il se repose à l'ombre",
-  "Il répare une fuite au soleil",
-  "Il se repose à l'ombre",
+  // selon qu'il répare la fuite tout de suite ou ce soir
+  ({ shade }) => (shade ? "Il se repose à l'ombre" : "Il répare une fuite au soleil"),
+  ({ shade }) => (shade ? "Il se repose à l'ombre" : "Il vide le seau sous la fuite"),
   "Il se mouille et boit",
   "Il se repose au camp",
 ];
@@ -98,9 +99,11 @@ export function doing(
       asleep: true,
     };
   const index = today.findIndex((a) => hour >= a.from && hour < a.to);
+  const activity = today[index] ?? asleep;
+  const label = labels[index] ?? "";
   return {
-    activity: today[index] ?? asleep,
-    label: labels[index] ?? "",
+    activity,
+    label: typeof label === "string" ? label : label(activity),
     walking: index === 1 || index === 3,
     asleep: false,
   };
