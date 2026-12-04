@@ -47,7 +47,7 @@ export function App({ day, setDay }: Props) {
         <nav className="pages" aria-label="En savoir plus">
           <a href="#capteur">Son capteur</a>
           <a href="#equipe">Son équipe</a>
-          <a href="#sources">Vrai ou inventé ?</a>
+          <a href="#sources">Tiré du réel</a>
         </nav>
       </div>
       <section className="phone" aria-label="Outil de l'explorateur">

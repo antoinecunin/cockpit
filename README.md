@@ -25,7 +25,7 @@ Deux pages complètent la journée :
 
 | Adresse    | Ce qu'on y trouve                                                                       |
 | ---------- | --------------------------------------------------------------------------------------- |
-| `#sources` | Ce qui est vrai, avec les sources, et ce qui est inventé ou simulé                      |
+| `#sources` | Ce dont l'histoire s'inspire, avec les sources, et ce qui est simulé                    |
 | `#equipe`  | La même journée vue par l'équipe à distance : ce qu'elle sait et ce qu'elle ne sait pas |
 
 ## Nos choix

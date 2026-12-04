@@ -7,7 +7,6 @@
 }
 /* `main` est plein écran dans la journée ; ici la page défile */
 main.sources {
-  --pencil: #1f4f94;
   position: static;
   overflow: visible;
   font-size: max(1.2rem, 1rem + 2px);
@@ -26,21 +25,15 @@ main.sources {
   }
 }
 
-/* Vrai : encre pleine. Inventé : crayon et pointillés. En partie : moitié-moitié. */
+/* Vrai : encre pleine. Inspiré du réel : contour. */
 .sources-true {
   color: #fff;
   background: var(--ink);
   border: 3px solid var(--ink);
 }
-.sources-partly {
-  color: var(--ink);
-  background: linear-gradient(var(--ink), var(--ink)) left / 0.5rem 100% no-repeat #fff;
-  border: 3px solid var(--ink);
-}
-.sources-invented {
-  color: var(--pencil);
+.sources-inspired {
   background: #fff;
-  border: 3px dashed var(--pencil);
+  border: 3px solid var(--ink);
 }
 
 .sources-hero {
@@ -66,8 +59,9 @@ main.sources {
   position: absolute;
   padding: 0.1rem 0.55rem 0.2rem;
   font-size: 1.15rem;
-  font-weight: 700;
   white-space: nowrap;
+  background: var(--paper);
+  border: 3px solid var(--ink);
   translate: -50% -50%;
 }
 .sources-picture svg {
@@ -77,15 +71,9 @@ main.sources {
   height: 100%;
 }
 .sources-picture path {
-  background: none;
-  border: 0;
   stroke: var(--ink);
   stroke-width: 3px;
   vector-effect: non-scaling-stroke;
-}
-.sources-picture path.sources-invented {
-  stroke: var(--pencil);
-  stroke-dasharray: 7 5;
 }
 .sources-title {
   position: absolute;
@@ -157,7 +145,7 @@ main.sources {
 }
 .sources-row {
   display: grid;
-  grid-template-columns: var(--story) 6rem 1fr;
+  grid-template-columns: var(--story) 8rem 1fr;
   gap: 1.5rem;
   align-items: baseline;
   padding: 0.5rem 0 0.6rem;
@@ -173,9 +161,6 @@ main.sources {
   padding: 0 0.3rem 0.1rem;
   font-size: 1.1rem;
   text-align: center;
-}
-.sources-partly.sources-verdict {
-  padding-left: 0.8rem;
 }
 .sources-row p {
   max-width: 42rem;
@@ -197,11 +182,25 @@ main.sources {
   border-radius: 1rem;
 }
 
-.sources-end {
+.sources-simulated {
+  display: grid;
+  grid-template-columns: var(--panel) 1fr;
+  gap: 2.5rem;
   margin-top: 2.5rem;
-  padding-top: 1.2rem;
+  padding: 1rem 0;
+  border-block: 5px solid var(--ink);
+}
+.sources-simulated h2 {
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+.sources-simulated li + li {
+  margin-top: 0.4rem;
+}
+
+.sources-end {
+  margin-top: 1.2rem;
   font-size: max(1rem, 14px);
-  border-top: 5px solid var(--ink);
 }
 .sources-end h2 {
   margin-bottom: 0.4rem;
@@ -234,12 +233,13 @@ main.sources .sources-end ol {
   .sources-columns {
     display: none;
   }
-  .sources-group {
+  .sources-group,
+  .sources-simulated {
     grid-template-columns: 13rem 1fr;
     gap: 1.8rem;
   }
   .sources-row {
-    grid-template-columns: 1fr 6rem;
+    grid-template-columns: 1fr 8rem;
     gap: 0.3rem 1rem;
   }
   .sources-row p {
@@ -248,7 +248,8 @@ main.sources .sources-end ol {
 }
 /* Téléphone : chaque case devient un bandeau */
 @container (max-width: 42rem) {
-  .sources-group {
+  .sources-group,
+  .sources-simulated {
     grid-template-columns: 1fr;
     gap: 0.4rem;
   }
@@ -275,10 +276,11 @@ main.sources .sources-end ol {
 }
 @media (max-width: 50rem) {
   .sources-picture > div {
-    left: 58%;
+    left: 53%;
     width: 50rem;
   }
-  .sources-picture .sources-wide {
+  .sources-picture .sources-wide,
+  .sources-picture li span {
     display: none;
   }
   .sources-title h1 {

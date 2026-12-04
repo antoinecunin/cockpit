@@ -14,14 +14,15 @@ const tool = (page: Page) => page.getByRole("region", { name: "Outil de l'explor
 const press = (page: Page, name: string | RegExp) =>
   tool(page).getByRole("button", { name }).click();
 
-test("la page Sources sépare le vrai de l'inventé", async ({ page }) => {
+test("la page Sources cite ses sources et dit ce qui est simulé", async ({ page }) => {
   await page.goto("/#sources");
   const row = (story: string | RegExp) =>
     page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: story }) });
   await expect(row("12 litres d'eau par jour").getByText("Vrai", { exact: true })).toBeVisible();
-  await expect(row("Un homme seul").getByText("Inventé", { exact: true })).toBeVisible();
-  // ce qui est vrai, même en partie, cite au moins une page
-  const real = page.locator(".sources-row").filter({ hasNot: page.locator(".sources-invented") });
+  await expect(row("Un homme seul").getByText("Inspiré du réel")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Ce qui est simulé" })).toBeVisible();
+  // chaque ligne cite au moins une page
+  const real = page.locator(".sources-row");
   expect(await real.count()).toBeGreaterThan(8);
   for (const fact of await real.all()) {
     await expect(fact.getByRole("link").first()).toHaveAttribute("href", /^https:/);
@@ -73,7 +74,7 @@ test("on va d'une page à l'autre sans perdre sa journée", async ({ page }) => 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await press(page, "Commencer la journée");
-  for (const name of ["Son capteur", "Son équipe", "Vrai ou inventé ?"]) {
+  for (const name of ["Son capteur", "Son équipe", "Tiré du réel"]) {
     await page.getByRole("link", { name }).press("Enter");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.getByRole("link", { name: "Retour à la journée" }).click();
@@ -90,7 +91,7 @@ test("le décor ne déforme pas les pages ouvertes depuis la journée", async ({
     );
   for (const [name, hash] of [
     ["Son équipe", "#equipe"],
-    ["Vrai ou inventé ?", "#sources"],
+    ["Tiré du réel", "#sources"],
   ] as const) {
     await page.goto(`/?${name}${hash}`);
     await expect(page.locator(".page h1")).toBeVisible();

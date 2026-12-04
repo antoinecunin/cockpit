@@ -29,8 +29,8 @@ for (const object of objects) {
 }
 
 interface Label {
+  name: string;
   text: string;
-  verdict: Verdict;
   /** Position, en pourcentage de l'image. */
   at: [x: number, y: number];
   /** Ce que montre le trait. */
@@ -40,25 +40,28 @@ interface Label {
 }
 
 const labels: Label[] = [
-  { text: "Dune\u00a0: vraie", verdict: "Vrai", at: [58.5, 22] },
-  { text: "Arbres morts\u00a0: vrais", verdict: "Vrai", at: [81, 64], to: [71.8, 62], wide: true },
-  { text: "Corbeau\u00a0: vrai", verdict: "Vrai", at: [62, 92], to: [48.6, 84] },
-  { text: "Tente\u00a0: inventée", verdict: "Inventé", at: [17.5, 46], to: [20, 57], wide: true },
-  { text: "Explorateur\u00a0: inventé", verdict: "Inventé", at: [34, 49], to: [36.4, 73] },
-  { text: "4x4\u00a0: inventé", verdict: "Inventé", at: [54.5, 51], to: [51.5, 67] },
+  { name: "Les dunes", text: "environ 100\u00a0m de haut dans le Namib", at: [64, 10] },
   {
-    text: "Petit robot\u00a0: inventé",
-    verdict: "Inventé",
-    at: [27.5, 92.5],
-    to: [18.6, 88],
+    name: "Les arbres morts",
+    text: "ceux de Deadvlei, en Namibie",
+    at: [85.5, 62],
+    to: [71.8, 62],
+    wide: true,
+  },
+  { name: "Le corbeau pie", text: "il vit bien dans le Namib", at: [62, 92], to: [48.6, 84] },
+  { name: "Le 4x4", text: "il roule seul, comme un robot sur Mars", at: [55, 50], to: [51.5, 67] },
+  {
+    name: "Les panneaux",
+    text: "sur Mars, le vent nettoie ceux de la NASA",
+    at: [86, 82],
+    to: [73, 76],
     wide: true,
   },
 ];
 
 const verdictClass: Record<Verdict, string> = {
   Vrai: "sources-true",
-  "En partie": "sources-partly",
-  Inventé: "sources-invented",
+  "Inspiré du réel": "sources-inspired",
 };
 
 function Row({ fact }: { fact: Fact }) {
@@ -94,33 +97,34 @@ export default function SourcesPage() {
     <main className="sources">
       <header className="sources-hero">
         <div className="sources-title">
-          <h1>Vrai ou inventé&nbsp;?</h1>
+          <h1>Tiré du réel</h1>
           <p>
-            En couleurs, ce qui existe.
+            Un personnage de fiction,
             <br />
-            Au crayon bleu, ce que nous avons inventé.
+            dans un désert qui existe.
           </p>
         </div>
         <div className="sources-picture">
           <div>
             <img src={campImage} width="1920" height="640" alt="" />
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              {labels.map(({ text, verdict, at, to, wide }) => (
+              {labels.map(({ name, at, to, wide }) => (
                 <path
-                  key={text}
-                  className={`${verdictClass[verdict]} ${wide ? "sources-wide" : ""}`}
+                  key={name}
+                  className={wide ? "sources-wide" : undefined}
                   d={to && `M${at}L${to}`}
                 />
               ))}
             </svg>
             <ul aria-label="Dans l'image">
-              {labels.map(({ text, verdict, at: [x, y], wide }) => (
+              {labels.map(({ name, text, at: [x, y], wide }) => (
                 <li
-                  key={text}
-                  className={`${verdictClass[verdict]} ${wide ? "sources-wide" : ""}`}
+                  key={name}
+                  className={wide ? "sources-wide" : undefined}
                   style={{ left: `${x}%`, top: `${y}%` }}
                 >
-                  {text}
+                  <strong>{name}</strong>
+                  <span>&nbsp;: {text}</span>
                 </li>
               ))}
             </ul>
@@ -146,6 +150,21 @@ export default function SourcesPage() {
             </ul>
           </section>
         ))}
+
+        <section className="sources-simulated" aria-labelledby="simule">
+          <h2 id="simule">Ce qui est simulé</h2>
+          <ul>
+            <li>Les mesures du capteur, la météo et les réserves sont calculées par le site.</li>
+            <li>
+              Les messages de l'équipe et l'appel au secours sont écrits d'avance&nbsp;: personne
+              n'est prévenu pour de vrai.
+            </li>
+            <li>
+              Le conseil de repos suit nos propres seuils&nbsp;: 38,35&nbsp;°C dans le corps, ou des
+              réflexes ralentis de 20&nbsp;%. Aucun médecin ne les a validés.
+            </li>
+          </ul>
+        </section>
 
         <footer className="sources-end">
           <section aria-labelledby="liste-sources">

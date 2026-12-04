@@ -1,9 +1,9 @@
 import { clock, leaveBefore } from "../../day/day";
-import type { Source } from "../../decor/objects";
+import { objects, type Source } from "../../decor/objects";
 import { BODY_ALERT } from "../../mission/body";
 import { water } from "../../mission/stock";
 
-export type Verdict = "Vrai" | "En partie" | "Inventé";
+export type Verdict = "Vrai" | "Inspiré du réel";
 
 export interface Fact {
   /** Ce qu'on voit dans l'histoire. */
@@ -72,7 +72,7 @@ export const desert: Fact[] = [
   },
   {
     story: "Gil, le corbeau qui parle",
-    verdict: "En partie",
+    verdict: "Inspiré du réel",
     truth:
       "Le corbeau pie vit bien dans le Namib. Des chercheurs en ont observé dans un air à 52\u00a0°C\u00a0: il halète pour se refroidir. Les corbeaux sont malins. Pas à ce point.",
     sources: [
@@ -90,7 +90,7 @@ export const desert: Fact[] = [
   },
   {
     story: "47\u00a0°C tout l'après-midi",
-    verdict: "En partie",
+    verdict: "Inspiré du réel",
     truth:
       "Le sujet parle de «\u00a0bouffées d'air à 47°\u00a0». Nous en avons fait tout un après-midi. À Gobabeb, une station du Namib, le record est de 42,3\u00a0°C.",
     sources: [
@@ -107,16 +107,16 @@ export const desert: Fact[] = [
 export const body: Fact[] = [
   {
     story: `Le capteur vibre à ${BODY_ALERT}\u00a0°C`,
-    verdict: "En partie",
+    verdict: "Inspiré du réel",
     truth:
       "L'OMS déconseille de dépasser 38\u00a0°C dans le corps quand on travaille dur, jour après jour. Mais ici, sa température est calculée, pas mesurée. Ce n'est pas un avis médical.",
     sources: [niosh],
   },
   {
     story: `Partir avant ${clock(leaveBefore)}`,
-    verdict: "En partie",
+    verdict: "Inspiré du réel",
     truth:
-      "Le calcul existe\u00a0: l'indice WBGT compte aussi le soleil et l'humidité. Plus l'effort est dur, plus la limite est basse. La météo du jour, elle, est inventée.",
+      "Le calcul existe\u00a0: l'indice WBGT compte aussi le soleil et l'humidité. Plus l'effort est dur, plus la limite est basse. La météo du jour, elle, est simulée.",
     sources: [
       niosh,
       {
@@ -177,7 +177,7 @@ export const body: Fact[] = [
   },
   {
     story: "Le test de réflexes",
-    verdict: "En partie",
+    verdict: "Inspiré du réel",
     truth:
       "Quand on manque de sommeil, on réagit plus lentement. Le vrai test dure 3\u00a0minutes ou plus. Le nôtre compte trois essais\u00a0: il donne une idée, pas une preuve.",
     sources: [
@@ -188,29 +188,18 @@ export const body: Fact[] = [
       },
     ],
   },
-  {
-    story: "«\u00a0Reposez-vous demain\u00a0»",
-    verdict: "Inventé",
-    truth:
-      "Le conseil tombe si le corps a dépassé 38,35\u00a0°C ou si les réflexes ont ralenti de 20\u00a0%. Ces deux seuils sont les nôtres. Aucun médecin ne les a validés.",
-    sources: [],
-  },
 ];
+
+/** Les sources d'un objet du décor, pour ne pas les écrire deux fois. */
+const sourcesOf = (name: string) => objects.find((object) => object.name === name)?.sources ?? [];
 
 export const adventure: Fact[] = [
   {
     story: "Un homme seul, 121\u00a0jours",
-    verdict: "Inventé",
+    verdict: "Inspiré du réel",
     truth:
-      "L'explorateur n'existe pas. Les 121\u00a0jours et les deux robots viennent du sujet. Ses choix et ce qui lui arrive viennent de nous.",
+      "Un personnage de fiction, né du sujet et des expéditions en solitaire. Les 121\u00a0jours et les deux robots viennent du sujet.",
     sources: [subject],
-  },
-  {
-    story: "Les réserves, les pannes, l'équipe",
-    verdict: "Inventé",
-    truth:
-      "Nous avons choisi les chiffres pour que le compte soit juste. Les appels, la coupure et le message de secours sont écrits d'avance\u00a0: personne n'est prévenu pour de vrai.",
-    sources: [],
   },
   {
     story: "Et Stéphane Lévin\u00a0?",
@@ -218,5 +207,26 @@ export const adventure: Fact[] = [
     truth:
       "Il a passé 121\u00a0jours seul dans l'Arctique canadien, et porté le sujet dont ce site s'inspire. Notre histoire n'est pas la sienne\u00a0: nous n'avons repris ni sa vie, ni ses mots.",
     sources: [explorer, subject],
+  },
+  {
+    story: "Un 4x4 qui roule seul",
+    verdict: "Inspiré du réel",
+    truth:
+      "Sur Mars, le robot Perseverance dessine une carte en 3D de ce qu'il a devant lui et contourne les obstacles sans aide.",
+    sources: sourcesOf("Le 4x4"),
+  },
+  {
+    story: "Du sable sur les panneaux solaires",
+    verdict: "Inspiré du réel",
+    truth:
+      "Les robots de la NASA ont eu le même souci sur Mars. Des tourbillons de vent ont nettoyé leurs panneaux, et ils ont tenu plus longtemps.",
+    sources: sourcesOf("Les panneaux solaires"),
+  },
+  {
+    story: "Une station météo dans les dunes",
+    verdict: "Inspiré du réel",
+    truth:
+      "Dans le Namib, un vrai réseau de 11\u00a0stations mesure le vent, la température et le brouillard.",
+    sources: sourcesOf("La station météo"),
   },
 ];
