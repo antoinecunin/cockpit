@@ -16,7 +16,7 @@ Vous prenez les décisions, puis vous vivez le jour 38, qui dépend d'elles.
 ## L'essayer en 2 minutes
 
 1. Ouvrez le site et cliquez sur « Commencer la journée ». Le téléphone est à droite, ou en bas sur mobile.
-2. Pressé ? Les boutons « Matin, Sortie, Après‑midi, Soir, Nuit » sautent d'un moment à l'autre.
+2. Pressé ? Les boutons « Matin, Sortie, Après‑midi, Soir, Nuit, Jour 38 » sautent d'un moment à l'autre.
 3. Ne ratez pas l'**après‑midi** : à 15 h, vous lisez l'écran avec les yeux de quelqu'un d'épuisé, puis l'écran se vide.
    Le bilan compare vos deux temps.
 4. Cliquez sur Gil, le corbeau. Il a un avis.

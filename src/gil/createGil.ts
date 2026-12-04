@@ -66,6 +66,26 @@ function replay(element: HTMLElement, name: string): void {
   element.classList.add(name);
 }
 
+/** Les tailles ne sont remesurées que si elles ont changé, pas à chaque image. */
+function createSizes(...elements: HTMLElement[]) {
+  const known = new Map<Element, { width: number; height: number }>();
+  const observer = new ResizeObserver((changes) => {
+    for (const { target } of changes) known.delete(target);
+  });
+  for (const element of elements) observer.observe(element, { box: "border-box" });
+  return {
+    of(element: HTMLElement) {
+      let size = known.get(element);
+      if (!size) {
+        size = { width: element.offsetWidth, height: element.offsetHeight };
+        known.set(element, size);
+      }
+      return size;
+    },
+    dispose: () => observer.disconnect(),
+  };
+}
+
 export function createGil(parent: HTMLElement): Gil {
   const bird = document.createElement("button");
   bird.type = "button";
@@ -130,6 +150,7 @@ export function createGil(parent: HTMLElement): Gil {
   call.hidden = true;
 
   parent.append(bird, menu.element, cry, call, bubble);
+  const sizes = createSizes(parent, menu.element, cry, bubble);
 
   const head = bird.querySelector<SVGGElement>(".head");
   const pupil = bird.querySelector<SVGCircleElement>(".pupil");
@@ -637,8 +658,7 @@ export function createGil(parent: HTMLElement): Gil {
         if (!isFlying()) land();
       }
 
-      const width = parent.clientWidth;
-      const height = parent.clientHeight;
+      const { width, height } = sizes.of(parent);
       const screenX = (p: Vector3) => ((projected.copy(p).project(camera).x + 1) / 2) * width;
       const x = screenX(position);
       const y = ((1 - projected.y) / 2) * height;
@@ -672,7 +692,7 @@ export function createGil(parent: HTMLElement): Gil {
       }
 
       const side = over && !isFlying() ? -facing : facing;
-      const cryX = x + side * 70 * scale - (side < 0 ? cry.offsetWidth : 0);
+      const cryX = x + side * 70 * scale - (side < 0 ? sizes.of(cry).width : 0);
       cry.style.transform = `translate(${cryX}px, ${top - 34}px) rotate(${side * -7}deg)`;
 
       const open = isMenuOpen() ? menu.element : bubble;
@@ -682,13 +702,14 @@ export function createGil(parent: HTMLElement): Gil {
           spot = chooseSpot(open, beak, top);
           drawTail(open, -spot.dx, spot.lift);
         }
-        const openTop = Math.max(8, top - open.offsetHeight - GAP - spot.lift);
+        const openTop = Math.max(8, top - sizes.of(open).height - GAP - spot.lift);
         open.style.transform = `translate(${Math.max(10, beak + spot.dx)}px, ${openTop}px)`;
       }
     },
 
     dispose() {
       listening.abort();
+      sizes.dispose();
       clearInterval(live);
       clearInterval(blink);
       for (const timer of [cryTimer, letterTimer, talkTimer, bubbleTimer, ruffleTimer, sulkTimer])

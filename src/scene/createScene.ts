@@ -401,6 +401,7 @@ export async function createScene(
       document.removeEventListener("visibilitychange", onVisibility);
       removeEventListener("pointermove", onPointer);
       ink.dispose();
+      sun.dispose();
       renderer.dispose();
     },
   };

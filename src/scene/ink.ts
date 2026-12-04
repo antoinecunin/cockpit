@@ -132,7 +132,7 @@ export function createInkRenderer(
   normalDepth.type = HalfFloatType; // assez précis pour des traits, deux fois moins lourd
   normalDepth.minFilter = NearestFilter;
   normalDepth.magFilter = NearestFilter;
-  const drawing = new WebGLRenderTarget(1, 1);
+  const drawing = new WebGLRenderTarget(1, 1, { depthBuffer: false });
   const targets = [scenery, drawing];
   for (const inked of world.inked) inked.mesh.material = inkMaterial(inked);
 
@@ -209,6 +209,11 @@ export function createInkRenderer(
       for (const { mesh } of world.inked) {
         mesh.geometry.dispose();
         (mesh.material as Material).dispose();
+      }
+      for (const { children } of [calm, windy, antialias]) {
+        const [sheet] = children as [Mesh];
+        sheet.geometry.dispose();
+        (sheet.material as Material).dispose();
       }
     },
   };
