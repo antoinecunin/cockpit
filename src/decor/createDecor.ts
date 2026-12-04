@@ -94,7 +94,7 @@ export function createDecor(
     const under = caption && caption.left < x + BUBBLE.half && caption.right > x - BUBBLE.half;
     const ceiling = under ? caption.bottom : 0;
     if (y - ceiling >= BUBBLE.height) return perch;
-    const floor = (hours?.top ?? free.height) - 6; // plus bas, on ne pourrait plus le toucher
+    const floor = (hours?.height ? hours.top : free.height) - 6; // plus bas, on ne pourrait plus le toucher
     const at = perch.clone();
     for (let step = 0; step < 1; step += 0.01) {
       const p = perch.clone().lerp(camera.position, step);
@@ -113,7 +113,7 @@ export function createDecor(
     button.type = "button";
     button.setAttribute("aria-label", object.name);
     const mark = document.createElement("span");
-    mark.className = "mark";
+    mark.className = object.landmark ? "mark landmark" : "mark";
     mark.setAttribute("aria-hidden", "true");
     const label = document.createElement("span");
     label.textContent = object.name;

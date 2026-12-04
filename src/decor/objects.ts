@@ -15,6 +15,8 @@ type Point = [x: number, y: number, z: number];
 export interface SceneObject {
   id: string;
   name: string;
+  /** Sur téléphone, seuls ces objets montrent leur repère, en arrivant. */
+  landmark?: boolean;
   /** Les lieux où on le voit bien. */
   places: Place[];
   /** Son nom dans la scène 3D, ou une zone du sol : des points [x, z]. */
@@ -103,6 +105,7 @@ export const objects: SceneObject[] = [
   },
   {
     id: "tent",
+    landmark: true,
     name: "La tente",
     places: ["camp", "leak"],
     shape: "tent",
@@ -145,6 +148,7 @@ export const objects: SceneObject[] = [
   },
   {
     id: "truck",
+    landmark: true,
     name: "Le 4x4",
     places: ["camp", "leak", "beacon"],
     shape: "truck",
@@ -209,6 +213,7 @@ export const objects: SceneObject[] = [
   },
   {
     id: "station",
+    landmark: true,
     name: "La station météo",
     places: ["beacon"],
     shape: "station",

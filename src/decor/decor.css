@@ -161,9 +161,21 @@
   display: block;
 }
 
+@keyframes hint {
+  to {
+    visibility: hidden;
+  }
+}
 @media (max-width: 50rem) {
   .scene .mark::before {
     scale: 0.85;
+  }
+  /* un repère ou deux en arrivant, puis plus rien : les objets se touchent quand même */
+  .scene .decor button:not(:focus-visible) + .mark::before {
+    animation: hint 6s step-end both;
+  }
+  .scene .decor button:not(:focus-visible) + .mark:not(.landmark)::before {
+    display: none;
   }
   .notebook > div {
     grid-template-columns: 1fr;
