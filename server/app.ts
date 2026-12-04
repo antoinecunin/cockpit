@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { terminal } from "./terminal";
 
-/** API du site. Toutes les routes sont sous /api. */
-export const app = new Hono().basePath("/api").get("/health", (c) => c.json({ ok: true }));
+/** L'API du site, sous /api, et la version terminal, à la même adresse que le site. */
+export const app = new Hono().use(terminal).get("/api/health", (c) => c.json({ ok: true }));
