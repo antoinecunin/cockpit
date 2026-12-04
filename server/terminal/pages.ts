@@ -328,7 +328,7 @@ export function home(site: Site): string[] {
       "Plus il va mal, moins l'écran en affiche.",
       "",
       ...wrap(
-        "Au fond du désert, la liaison est trop faible pour une page web. Ici, la même aide tient en quelques kilo-octets. Quand il est épuisé, un seul suffit.",
+        "Au fond du désert, la liaison est trop faible pour une page web. Ici, la même aide tient en quelques kilo-octets. Quand il est épuisé, une seule consigne suffit.",
       ).map(muted),
       "",
       heading("Les commandes"),

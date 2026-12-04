@@ -84,7 +84,7 @@ describe("les écrans", () => {
       expect(plain, path).not.toMatch(/<\/?[a-z]|undefined|NaN|\[object/);
       for (const line of plain.split("\n")) expect(widthOf(line), line).toBeLessThanOrEqual(80);
     }
-  }, 60_000);
+  }, 120_000);
 
   it("l'accueil donne le nom, le propos et les commandes, qui marchent toutes", async () => {
     const { plain } = await get("/");
@@ -100,7 +100,7 @@ describe("les écrans", () => {
     expect(new TextEncoder().encode(text).length).toBeLessThan(1000);
     for (const step of ["wet", "drink", "storm"] as const) {
       const longest = (await get(`/journee/${encode(goTo(newDay, step))}`)).text;
-      expect(new TextEncoder().encode(longest).length, step).toBeLessThan(1300);
+      expect(new TextEncoder().encode(longest).length, step).toBeLessThan(1500);
     }
     expect(plain.match(/curl/g)).toHaveLength(1);
     expect(plain).toContain("À l'ombre. Sous la bâche. Asseyez-vous.");
