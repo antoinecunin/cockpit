@@ -31,6 +31,8 @@ const SULK_MS = 12_000;
 const SULKING_TILT = -14;
 /** En mode Clippy, il revient à la charge. */
 const NAG_MS = 6000;
+/** Sans rien toucher devant l'écran flou. */
+const LOST_MS = 10_000;
 
 export interface Gil {
   /** Suit la journée. Sans scène à jouer, il n'est pas là, mais on peut l'appeler. */
@@ -184,6 +186,7 @@ export function createGil(parent: HTMLElement): Gil {
 
   let lastMove = performance.now();
   let bored = 0; // ce qu'il a déjà fait pour s'occuper depuis que rien ne bouge
+  let missed = false; // une erreur vue en plein vol : il réagit une fois posé
   let offered = false; // une proposition d'aide par étape
   let swaps = 0;
   let lastChoice: Element | undefined;
@@ -377,12 +380,15 @@ export function createGil(parent: HTMLElement): Gil {
     bird.classList.remove("flying");
     settle();
     if (stop?.line) speak(stop.line);
+    else if (missed) makeGesture(gestures.shade);
+    missed = false;
   };
 
   const flyTo = (next: Stop) => {
     closeBubble();
     closeMenu();
     gesture = undefined;
+    missed = false;
     stop = next;
     if (position.distanceTo(next.at) < 0.05) {
       // déjà là : il ne fait pas semblant de décoller
@@ -454,21 +460,21 @@ export function createGil(parent: HTMLElement): Gil {
   /** Ce qu'il fait quand plus rien ne bouge, et au bout de combien de secondes. */
   const pastimes: [seconds: number, start: () => void][] = [
     [
-      14,
+      8,
       () => {
         if (!offered && document.querySelector(".phone .choice")) hesitate();
         else makeGesture(gestures.wonder);
       },
     ],
     [
-      20,
+      14,
       () => {
         const story = day && may("story") && pick(storiesFor(day));
         if (story) speak(story);
       },
     ],
-    [26, () => makeGesture(gestures.tap)],
-    [34, () => makeGesture(gestures.tap)],
+    [20, () => makeGesture(gestures.tap)],
+    [30, () => makeGesture(gestures.tap)],
     [
       50,
       () => {
@@ -490,7 +496,12 @@ export function createGil(parent: HTMLElement): Gil {
       isReading() ||
       // un test de réflexes se passe dans le calme
       document.querySelector(".pad.waiting, .pad.go");
-    if (!step || busy || isExhausted(step)) {
+    if (step === "blurred" && !busy && !speaking && !prefs.silent) {
+      // perdu devant l'écran flou : il montre l'ombre, sans un mot de plus
+      if (now - lastMove < LOST_MS) return;
+      lastMove = now;
+      makeGesture(gestures.shade);
+    } else if (!step || busy || isExhausted(step)) {
       lastMove = now;
     } else if (clippy) {
       // sauf si on est en train de viser un de ses boutons
@@ -571,7 +582,9 @@ export function createGil(parent: HTMLElement): Gil {
   signals.addEventListener(
     "mistake",
     () => {
-      if (stop && !isFlying() && !prefs.silent) makeGesture(gestures.shade);
+      if (!stop || prefs.silent) return;
+      if (isFlying()) missed = true;
+      else makeGesture(gestures.shade);
     },
     listen,
   );
