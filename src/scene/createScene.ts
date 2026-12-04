@@ -163,7 +163,11 @@ export async function createScene(
     camera.fov = camera.aspect < 1.2 ? 44 : 34;
     camera.updateProjectionMatrix();
   };
-  const observer = new ResizeObserver(resize);
+  let paused = false;
+  const observer = new ResizeObserver(() => {
+    resize();
+    if (paused) loop(); // changer de taille efface l'image
+  });
   observer.observe(canvas);
   resize();
 
@@ -347,7 +351,8 @@ export async function createScene(
       view = next;
       redraw = true;
     },
-    pause(paused) {
+    pause(next) {
+      paused = next;
       onVisibility(); // ce temps ne compte ni pour les animations, ni pour mesurer la vitesse
       redraw = true;
       renderer.setAnimationLoop(paused ? null : loop);

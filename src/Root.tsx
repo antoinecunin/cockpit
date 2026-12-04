@@ -115,7 +115,7 @@ export function Root() {
           // certains lecteurs d'écran ignorent encore inert
           aria-hidden={asked !== undefined}
         >
-          <App day={day} setDay={setDay} paused={asked !== undefined} />
+          <App day={day} setDay={setDay} paused={shown !== undefined} />
         </div>
       )}
       {shown && (
