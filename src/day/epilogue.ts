@@ -40,7 +40,9 @@ export function epilogue(day: Day): Epilogue {
         title: "J'aurais pu partir.",
         text: day.tidied
           ? "Pas un souffle de la journée. Mon sac est prêt, il m'attend devant la tente."
-          : "Pas un souffle de la journée. J'ai dormi, mangé, et redormi.",
+          : day.measured
+            ? "Pas un souffle de la journée. Je suis même retourné le mesurer."
+            : "Pas un souffle de la journée. J'ai dormi, mangé, et redormi.",
         lesson: `${cost} En échange, mes jambes sont comme neuves.`,
       };
     }
@@ -92,6 +94,6 @@ export function epilogue(day: Day): Epilogue {
     lesson:
       decided(day).radio === "panel"
         ? `Hier, j'ai pris un panneau solaire pour la radio. Un${nb}kilo de plus. Je ne le sens plus.`
-        : "Hier, je suis rentré sans finir mes mesures. J'ai eu moins chaud, et plus peur.",
+        : "Hier, je suis rentré sans finir mes mesures. Hier, c'était la bonne idée.",
   };
 }

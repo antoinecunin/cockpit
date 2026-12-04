@@ -246,11 +246,13 @@ export function tomorrowSituation(day: Day): Situation {
     ],
     unknown: ["Où il est exactement", "S'il est à l'abri"].slice(
       0,
-      knowsWind(day) && !inStorm ? 1 : 2,
+      day.step === "sunrise" || (knowsWind(day) && !inStorm) ? 1 : 2,
     ),
     todo: inStorm
       ? `Préparer l'hélicoptère. Il ne peut pas voler dans le sable. Attendre ${at(RADIO_CALL)}.`
-      : "Attendre. Ce silence est prévu.",
+      : wind !== undefined && hasCome(day, "calm") && !knowsWind(day)
+        ? `La tempête est passée. Tenir l'hélicoptère prêt, et attendre ${at(RADIO_CALL)}.`
+        : "Attendre. Ce silence est prévu.",
     alert: inStorm && !knowsWind(day),
   };
 }
