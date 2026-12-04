@@ -178,7 +178,7 @@ export function createInkRenderer(
   );
   const flatCamera = new Camera();
   // prêt d'avance : sinon l'image se fige quand le vent se lève
-  void renderer.compileAsync(windy, flatCamera);
+  renderer.compile(windy, flatCamera);
 
   return {
     resize(width, height, pixelRatio) {

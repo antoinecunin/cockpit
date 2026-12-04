@@ -225,13 +225,12 @@ export function addTrip(world: World, stand: Stand): Trip {
   parked.updateMatrixWorld(true);
   const { shelter, slope } = addShelter(world, parked);
 
+  // le sac bouche le vide entre les roues ; sous l'abri, la bâche s'en charge
   const bag = raidBackpack(world);
+  const at = parked.localToWorld(new Vector3(0.12, 0, -0.8));
+  stand(bag, at.x, at.z, PARKED.angle);
+  bag.position.y += 0.5;
   world.scene.add(bag);
-  const dropBag = (along: number, out: number) => {
-    const at = parked.localToWorld(new Vector3(along, 0, -out));
-    stand(bag, at.x, at.z, PARKED.angle);
-    bag.position.y += 0.5;
-  };
 
   const points = slope.geometry.getAttribute("position");
   const still = points.clone();
@@ -239,10 +238,7 @@ export function addTrip(world: World, stand: Stand): Trip {
     show(place) {
       for (const { mesh } of tracks) mesh.visible = place === "trek";
       shelter.visible = place === "shelter";
-      bag.visible = place === "storm" || place === "shelter";
-      // il bouche le vide entre les roues, ou attend au sec sous la bâche
-      if (place === "shelter") dropBag(-0.15, 1.62);
-      else dropBag(0.12, 0.8);
+      bag.visible = place === "storm";
     },
     blow(wind, gust) {
       for (const { mesh, perMark } of tracks) {

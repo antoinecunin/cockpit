@@ -150,10 +150,12 @@ void main() {
         vec2 g = vec2(P.x*.1-gust*1.1, P.z*1.2+P.y*.5+1.1*soft(P.xz*.16));
         float run = soft(g)*.62+soft(g*vec2(2.7, 2.1)+7.)*.38;
         float edge = mix(.86, .5, wind), aa = fwidth(run)+.004;
-        float veil = smoothstep(edge-aa, edge+aa, run)*smoothstep(160., 60., D);
+        // rien ne court sous la bâche, autour de la lampe
+        float open = smoothstep(3.6, 4.1, length(P-lamp)/lampReach);
+        float veil = smoothstep(edge-aa, edge+aa, run)*smoothstep(160., 60., D)*open;
         al = mix(al, mix(al, vec3(1., .86, .62), .55), veil);
         inkl *= 1.-veil*.8;
-        inkl = max(inkl, (1.-smoothstep(aa, aa*2.5, abs(run-edge)))*smoothstep(60., 15., D)*.45);
+        inkl = max(inkl, (1.-smoothstep(aa, aa*2.5, abs(run-edge)))*smoothstep(60., 15., D)*.45*open);
       }
     }
     float lq = lum+.02*(ns(fc*.05)-.5), t1 = clamp(.5+(lq-.29)/max(fwidth(lq)*1.2, .003), 0., 1.), t2 = smoothstep(.02, .05, lum);
