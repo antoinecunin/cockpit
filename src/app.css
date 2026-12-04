@@ -687,6 +687,9 @@ main {
   .screen .choice {
     padding: 0.45rem 0.8rem 0.55rem;
   }
+  .screen.tired button {
+    min-height: 18dvh;
+  }
   .haze .figures :nth-child(n + 3) {
     display: none;
   }

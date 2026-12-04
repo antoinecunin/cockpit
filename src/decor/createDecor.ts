@@ -90,11 +90,13 @@ export function createDecor(
       return { x: ((x + 1) / 2) * free.width, y: ((1 - y) / 2) * free.height };
     };
     const { x, y } = onScreen(perch);
-    const [caption, , hours] = free.covers;
+    const [caption, phone, hours] = free.covers;
     const under = caption && caption.left < x + BUBBLE.half && caption.right > x - BUBBLE.half;
     const ceiling = under ? caption.bottom : 0;
     if (y - ceiling >= BUBBLE.height) return perch;
-    const floor = (hours?.height ? hours.top : free.height) - 6; // plus bas, on ne pourrait plus le toucher
+    // plus bas, on ne pourrait plus le toucher ; sur téléphone, l'outil est sous le décor
+    const bottom = hours?.height ? hours : phone;
+    const floor = (bottom?.top ?? free.height) - 6;
     const at = perch.clone();
     for (let step = 0; step < 1; step += 0.01) {
       const p = perch.clone().lerp(camera.position, step);
