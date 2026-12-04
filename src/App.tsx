@@ -109,7 +109,11 @@ export function App({ day, setDay, paused }: Props) {
           ref={jump}
           onClick={() => setJumping(!jumping)}
         >
-          Raccourcis
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 7v5l3.5 2" />
+          </svg>
+          <span>Raccourcis</span>
         </button>
         {chapters.map((c) => (
           <button
