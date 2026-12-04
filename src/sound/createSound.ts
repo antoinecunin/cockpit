@@ -23,13 +23,13 @@ const OPEN = 16_000;
 
 export function moodOf(step: string, view: View, paused: boolean): Mood {
   // épuisé : le monde s'éloigne
-  if (step === "blurred") return { wind: 0.2, muffle: 260, heart: true };
+  if (step === "blurred") return { wind: 0.12, muffle: 260, heart: true };
   // une seule consigne : le calme revient
   if (step === "shade" || step === "wet" || step === "drink") {
     return { wind: 0.03, muffle: OPEN, heart: false };
   }
   const inTent = view.place === "night";
-  const wind = 0.45 + 0.55 * (view.wind ?? 0);
+  const wind = 0.2 + 0.4 * (view.wind ?? 0);
   return {
     wind: paused ? wind * 0.25 : wind,
     muffle: inTent || view.place === "shelter" ? 700 : OPEN,
@@ -49,8 +49,8 @@ export function createSound(): Sound {
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
   const air = new AudioBufferSourceNode(ctx, { buffer: noise, loop: true });
-  const tone = new BiquadFilterNode(ctx, { type: "bandpass", frequency: 380, Q: 0.8 });
-  const gust = new GainNode(ctx, { gain: 0.7 });
+  const tone = new BiquadFilterNode(ctx, { type: "bandpass", frequency: 260, Q: 0.7 });
+  const gust = new GainNode(ctx, { gain: 0.5 });
   const wind = new GainNode(ctx, { gain: 0 });
   const muffle = new BiquadFilterNode(ctx, { type: "lowpass", frequency: OPEN });
   air.connect(tone).connect(gust).connect(wind).connect(muffle).connect(master);
@@ -59,10 +59,10 @@ export function createSound(): Sound {
     wave.connect(new GainNode(ctx, { gain: depth })).connect(target);
     wave.start();
   };
-  sway(0.11, 0.2, gust.gain);
-  sway(0.27, 0.1, gust.gain);
-  sway(0.07, 140, tone.frequency);
-  sway(0.19, 60, tone.frequency);
+  sway(0.11, 0.32, gust.gain);
+  sway(0.27, 0.16, gust.gain);
+  sway(0.07, 90, tone.frequency);
+  sway(0.19, 40, tone.frequency);
   air.start();
 
   /** Une note qui glisse de `from` à `to` et s'éteint. */
@@ -97,8 +97,8 @@ export function createSound(): Sound {
 
   let heart = 0;
   const beat = () => {
-    note("triangle", [125, 62], 0.6, 0.17);
-    note("triangle", [110, 55], 0.4, 0.19, 0.24);
+    note("triangle", [125, 62], 0.28, 0.17);
+    note("triangle", [110, 55], 0.18, 0.19, 0.24);
   };
 
   const onVisibility = () => void (document.hidden ? ctx.suspend() : ctx.resume());
@@ -116,12 +116,11 @@ export function createSound(): Sound {
       }
     },
     caw() {
-      note("sawtooth", [560, 400], 0.95, 0.26, 0, throat);
-      note("sawtooth", [530, 350], 0.85, 0.34, 0.32, throat);
+      note("sawtooth", [520, 370], 0.4, 0.3, 0, throat);
     },
     alert() {
-      note("triangle", [880, 880], 0.35, 0.16);
-      note("triangle", [1175, 1175], 0.35, 0.28, 0.17);
+      note("triangle", [880, 880], 0.12, 0.16);
+      note("triangle", [1175, 1175], 0.12, 0.28, 0.17);
     },
     stop() {
       clearInterval(heart);
