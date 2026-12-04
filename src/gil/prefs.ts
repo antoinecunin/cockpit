@@ -2,9 +2,17 @@ import type { Step } from "../day/day";
 
 /** Du plus discret au plus bavard. */
 export const levels = [
-  { name: "Discret", detail: "Il parle seulement si vous hésitez." },
-  { name: "Normal", detail: "Un mot par étape." },
-  { name: "Bavard", detail: "Un mot par étape, et des histoires." },
+  {
+    name: "Discret",
+    detail: "Il parle seulement si vous hésitez.",
+    onPhone: "Il parle seulement si vous hésitez.",
+  },
+  { name: "Normal", detail: "Un mot par étape.", onPhone: "Un mot quand il arrive." },
+  {
+    name: "Bavard",
+    detail: "Un mot par étape, et des histoires.",
+    onPhone: "Un mot par étape, et des histoires.",
+  },
 ] as const;
 
 export interface Prefs {

@@ -9,6 +9,9 @@ import { isExhausted, type Kind, loadPrefs, maySpeak, type Prefs, savePrefs } fr
 import type { Act, Line, Stop } from "./script";
 import { signals } from "./signals";
 
+/** Écran étroit, comme dans `app.css` : la place manque, il parle moins. */
+const narrow = matchMedia("(max-width: 50rem)");
+
 /** Un corbeau pie mesure 46 à 50 cm : Gil garde sa vraie taille dans le décor. */
 const LENGTH_M = 0.5;
 /** Longueur du dessin, et position de ses pattes, en unités du SVG. */
@@ -17,7 +20,7 @@ const DRAWING = { length: 185, feetX: 104, feetY: 148, headX: 36, height: 150 };
 const MIN_SCALE = 0.26;
 const CRY_MS = 800;
 /** Une remarque se referme seule, après le temps de la lire. Une réponse reste. */
-const readingMs = (words: string) => 6000 + words.length * 45;
+const readingMs = (words: string) => (narrow.matches ? 3500 : 6000) + words.length * 45;
 /** Passages d'une réponse à l'autre avant qu'il y voie une hésitation. */
 const SWAPS = 4;
 /** Clics rapprochés : il s'ébouriffe, puis il va bouder. */
@@ -47,7 +50,9 @@ export interface Gil {
 function freeWidth(layer: HTMLElement): number {
   const phone = document.querySelector(".phone")?.getBoundingClientRect();
   const area = layer.getBoundingClientRect();
-  return phone && phone.top < area.bottom - 1 ? phone.left - area.left : area.width;
+  return phone && phone.left > area.left && phone.top < area.bottom - 1
+    ? phone.left - area.left
+    : area.width;
 }
 
 /** La pointe de la bulle : elle s'allonge quand la bulle monte. */
@@ -115,7 +120,7 @@ export function createGil(parent: HTMLElement): Gil {
       return;
     }
     if (line?.more) talk(line.more, { stays: true });
-    hush.focus();
+    (hush.offsetParent ? hush : close).focus();
   });
   const no = button("Non", () => {
     nextNag = performance.now() + NAG_MS;
@@ -127,6 +132,7 @@ export function createGil(parent: HTMLElement): Gil {
     setPrefs({ silent: true });
     closeBubble();
   });
+  hush.className = "hush";
   buttons.append(help, more, no, quit, hush);
   const close = button("×", () => closeBubble());
   close.className = "close";
@@ -204,7 +210,7 @@ export function createGil(parent: HTMLElement): Gil {
 
   const isFlying = () => flight < 1;
   /** Une page est ouverte devant le décor. */
-  const isReading = () => document.querySelector("dialog[open], .day[inert]") !== null;
+  const isReading = () => document.querySelector("dialog[open], .day[inert], main.open") !== null;
   const isMenuOpen = () => !menu.element.hidden;
   const may = (kind: Kind) => day !== undefined && maySpeak(kind, day.step, prefs);
 
@@ -221,7 +227,7 @@ export function createGil(parent: HTMLElement): Gil {
   const setPrefs = (change: Partial<Prefs>) => {
     prefs = { ...prefs, ...change };
     savePrefs(prefs);
-    menu.show(prefs, clippy);
+    menu.show(prefs, clippy, narrow.matches);
     settle();
   };
 
@@ -244,7 +250,7 @@ export function createGil(parent: HTMLElement): Gil {
 
   const openMenu = () => {
     closeBubble();
-    menu.show(prefs, clippy);
+    menu.show(prefs, clippy, narrow.matches);
     menu.element.hidden = false;
     spot = undefined;
     settle();
@@ -264,11 +270,13 @@ export function createGil(parent: HTMLElement): Gil {
     const area = parent.getBoundingClientRect();
     const { offsetWidth: width, offsetHeight: height } = open;
     const right = Math.max(10, freeWidth(parent) - width - 10);
-    const marks = [...parent.querySelectorAll(".decor .mark")]
+    const marks = [...parent.querySelectorAll(narrow.matches ? ".decor .landmark" : ".decor .mark")]
       .filter((mark) => mark instanceof HTMLElement && mark.offsetParent)
       .map((mark) => mark.getBoundingClientRect());
     const caption = document.querySelector(".caption")?.getBoundingClientRect();
-    const links = document.querySelector(".pages")?.getBoundingClientRect();
+    const links = document
+      .querySelector(narrow.matches ? ".menu-button" : ".pages")
+      ?.getBoundingClientRect();
     const highest = Math.max(0, top - height - GAP - 8);
     let best = { dx: -width / 2, lift: 0 };
     let lowest = Number.POSITIVE_INFINITY;
@@ -609,6 +617,7 @@ export function createGil(parent: HTMLElement): Gil {
   return {
     play(next, today) {
       const sameScene = next === act;
+      const samePlace = sameScene || (next !== undefined && !next.from && next.at === act?.at);
       if (sameScene && today.step === day?.step) {
         day = today;
         return;
@@ -630,7 +639,9 @@ export function createGil(parent: HTMLElement): Gil {
         home = undefined;
         return;
       }
-      const remark = may("remark") ? pick(remarksFor(today)) : undefined;
+      // sur téléphone, un mot en arrivant quelque part suffit, sauf si on le veut bavard
+      const brief = narrow.matches && samePlace && !may("story");
+      const remark = may("remark") && !brief ? pick(remarksFor(today)) : undefined;
       if (sameScene && stop && !sulking) {
         // même endroit, étape suivante : il commente sans bouger
         if (isFlying()) stop = { ...stop, line: remark };

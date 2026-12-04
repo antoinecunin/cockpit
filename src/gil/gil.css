@@ -311,37 +311,57 @@
   }
 }
 @media (max-width: 50rem) {
+  /* petit à l'écran, mais facile à toucher */
+  .gil::before {
+    content: "";
+    position: absolute;
+    inset: -24px;
+  }
   .gil-bubble {
     font-size: 1.15rem;
   }
-  /* basse : le récit et les liens sont juste au-dessus */
-  .gil-bubble:not(.gil-menu, [hidden]) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.3rem 0.5rem;
-    max-width: min(22rem, 88vw);
-    padding: 0.35rem 0.6rem 0.4rem;
+  .gil-bubble button {
+    min-height: 2.75rem;
   }
-  .gil-bubble:not(.gil-menu) p {
-    flex: 1 1 11rem;
+  /* sa phrase et de quoi la fermer ; « Silence » est dans son menu */
+  .gil-bubble:not(.gil-menu, [hidden]) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    max-width: min(22rem, 88vw);
+    padding: 0.2rem 0 0.2rem 0.8rem;
+  }
+  .gil-bubble .hush {
+    display: none;
   }
   .gil-bubble:not(.gil-menu) div {
-    margin-top: 0;
+    grid-row: 2;
+    margin: 0;
+  }
+  .gil-bubble:not(.gil-menu) div button {
+    margin-bottom: 0.4rem;
+  }
+  .gil-bubble .close {
+    position: static;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    font-size: 1.9rem;
+    background: none;
+    border: 0;
+  }
+  .gil-menu input {
+    height: 2.75rem;
   }
   .gil-cry {
     font-size: 1.9rem;
   }
-  .gil-bubble .close {
-    right: -0.5rem;
-  }
   .gil-call {
     left: 0.7rem;
-    bottom: 4rem;
+    bottom: 0.7rem;
   }
   .gil-bubble.away {
     left: 0.7rem;
-    bottom: 7.6rem;
+    bottom: 4.2rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

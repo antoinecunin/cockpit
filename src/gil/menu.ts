@@ -49,12 +49,13 @@ export function createMenu({ onHelp, onChat, onPrefs, onClippy }: Actions) {
 
   return {
     element,
-    show(prefs: Prefs, insisting: boolean) {
+    show(prefs: Prefs, insisting: boolean, narrow: boolean) {
       const level = levels[prefs.level] ?? levels[1];
       silent = prefs.silent;
+      const words = narrow ? level.onPhone : level.detail;
       slider.value = String(prefs.level);
-      slider.setAttribute("aria-valuetext", `${level.name}. ${level.detail}`);
-      detail.textContent = silent ? "Il se tait, sauf si vous l'appelez." : level.detail;
+      slider.setAttribute("aria-valuetext", `${level.name}. ${words}`);
+      detail.textContent = silent ? "Il se tait, sauf si vous l'appelez." : words;
       silence.setAttribute("aria-pressed", String(silent));
       clippy.setAttribute("aria-pressed", String(insisting));
     },
