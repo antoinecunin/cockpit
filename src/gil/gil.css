@@ -314,6 +314,21 @@
   .gil-bubble {
     font-size: 1.15rem;
   }
+  /* basse : le récit et les liens sont juste au-dessus */
+  .gil-bubble:not(.gil-menu, [hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.5rem;
+    max-width: min(22rem, 88vw);
+    padding: 0.35rem 0.6rem 0.4rem;
+  }
+  .gil-bubble:not(.gil-menu) p {
+    flex: 1 1 11rem;
+  }
+  .gil-bubble:not(.gil-menu) div {
+    margin-top: 0;
+  }
   .gil-cry {
     font-size: 1.9rem;
   }

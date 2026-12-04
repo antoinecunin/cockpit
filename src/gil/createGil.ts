@@ -265,6 +265,7 @@ export function createGil(parent: HTMLElement): Gil {
       .filter((mark) => mark instanceof HTMLElement && mark.offsetParent)
       .map((mark) => mark.getBoundingClientRect());
     const caption = document.querySelector(".caption")?.getBoundingClientRect();
+    const links = document.querySelector(".pages")?.getBoundingClientRect();
     const highest = Math.max(0, top - height - GAP - 8);
     let best = { dx: -width / 2, lift: 0 };
     let lowest = Number.POSITIVE_INFINITY;
@@ -280,7 +281,8 @@ export function createGil(parent: HTMLElement): Gil {
         const hidden = marks.filter((mark) => covers(mark, MARK)).length;
         const cost =
           hidden * 300 +
-          (caption && covers(caption, 0) ? 600 : 0) +
+          (caption && covers(caption, 0) ? 3000 : 0) +
+          (links && covers(links, 0) ? 1500 : 0) +
           lift +
           Math.abs(share - 0.5) * 60;
         if (cost >= lowest) continue;
@@ -703,7 +705,8 @@ export function createGil(parent: HTMLElement): Gil {
           drawTail(open, -spot.dx, spot.lift);
         }
         const openTop = Math.max(8, top - sizes.of(open).height - GAP - spot.lift);
-        open.style.transform = `translate(${Math.max(10, beak + spot.dx)}px, ${openTop}px)`;
+        const openLeft = Math.min(beak + spot.dx, width - sizes.of(open).width - 10);
+        open.style.transform = `translate(${Math.max(10, openLeft)}px, ${openTop}px)`;
       }
     },
 
