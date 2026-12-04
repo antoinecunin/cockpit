@@ -253,6 +253,8 @@ function controls(day: Day, site: Site, view: View): string[] {
     "",
     heading("La même partie, dans un navigateur"),
     sky(`${site.url}/?partie=${code}`),
+    // un trajet avance tout seul sur le web ; chez l'équipe, la décision reste écrite
+    ...(notStarted(day) ? [] : [sky(`${site.url}/?partie=${code}#equipe`)]),
     "",
     ...commands(site, [
       [`/gil/${code}`, "le corbeau"],

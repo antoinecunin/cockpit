@@ -15,6 +15,12 @@ test("une partie commencée dans un terminal continue dans le navigateur", async
   const link = /\/\?partie=\w+/.exec(await res.text())?.[0] ?? "";
   expect(link).toBe("/?partie=7s");
 
+  // la décision se lit aussi chez l'équipe
+  await page.goto(`${link}#equipe`);
+  await expect(
+    page.getByText("Il reste encore une demi-heure, pour finir ses mesures."),
+  ).toBeVisible();
+  await page.goto("/");
   await page.goto(link);
   const phone = page.getByRole("region", { name: tool });
   await expect(phone.getByText("Les mesures sont finies.")).toBeVisible();
