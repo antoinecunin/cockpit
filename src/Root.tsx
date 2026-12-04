@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { App } from "./App";
-import { type Day, newDay } from "./day/day";
+import { type Day, firstDay } from "./day/day";
 
 export interface PageProps {
   /** La journée en cours : elle attend pendant qu'on lit une page. */
@@ -83,7 +83,7 @@ function Sheet({ name, day, state, onSettled }: SheetProps) {
 }
 
 export function Root() {
-  const [day, setDay] = useState<Day>(newDay);
+  const [day, setDay] = useState<Day>(firstDay);
   const hash = useSyncExternalStore(watchHash, () => location.hash.slice(1));
   const asked = isPage(hash) ? hash : undefined;
   /** La page à l'écran : elle y reste le temps de repartir. */

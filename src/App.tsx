@@ -1,5 +1,5 @@
 import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
-import { advance, type Choices, type Day, type Step, steps } from "./day/day";
+import { advance, type Choices, type Day, goTo, type Step, steps } from "./day/day";
 import { Screen } from "./day/Screen";
 import { story } from "./day/story";
 import { actOf, travel, viewOf } from "./day/view";
@@ -11,6 +11,7 @@ const chapters: { label: string; from: Step }[] = [
   { label: "Après-midi", from: "pump" },
   { label: "Soir", from: "evening" },
   { label: "Nuit", from: "snake" },
+  { label: "Jour 38", from: "sunrise" },
 ];
 
 interface Props {
@@ -70,7 +71,7 @@ export function App({ day, setDay, paused }: Props) {
             key={c.from}
             type="button"
             aria-pressed={c === chapter}
-            onClick={() => setDay({ ...day, step: c.from })}
+            onClick={() => setDay(goTo(day, c.from))}
           >
             {c.label}
           </button>

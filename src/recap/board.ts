@@ -1,15 +1,31 @@
 import {
   advice,
+  at,
   bodyPeak,
   clock,
   type Day,
+  decided,
   departure,
+  isAway,
+  isSheltered,
+  isTomorrow,
+  knowsWind,
   leakLitres,
   returnHour,
-  tomorrow,
   WALK_HOURS,
+  weather,
 } from "../day/day";
-import { DAY, DURATION, water } from "../mission/stock";
+import { epilogue, eve } from "../day/epilogue";
+import {
+  campWater,
+  isCampSandy,
+  signsHour,
+  stopHour,
+  stormEnd,
+  tarpReady,
+  trekBody,
+} from "../day/tomorrow";
+import { DAY, DURATION } from "../mission/stock";
 
 const nb = " ";
 const decimal = (n: number, digits: number) =>
@@ -32,7 +48,15 @@ export type CaseImage =
   | "epuise"
   | "vipere-surveiller"
   | "vipere-chasser"
-  | "nuit";
+  | "nuit"
+  | "voyage"
+  | "voyage-soir"
+  | "horizon"
+  | "abri"
+  | "tempete"
+  | "camp-repos"
+  | "camp-tempete"
+  | "camp-soir";
 
 /** Une case de la planche. */
 export interface Case {
@@ -101,6 +125,11 @@ function panels(day: Day): Case | undefined {
       };
 }
 
+function windFound(day: Day): string {
+  const { wind } = weather(day);
+  return wind === undefined ? "Demain, pas de vent." : `Demain, le vent se lève à ${at(wind)}.`;
+}
+
 function station(day: Day): Case {
   if (day.stayed === undefined) {
     return {
@@ -116,7 +145,7 @@ function station(day: Day): Case {
         image: "station-finir",
         hour,
         title: "Je finis les mesures.",
-        text: "Une demi-heure de plus au soleil. Demain, le vent se lève à midi.",
+        text: `Une demi-heure de plus au soleil. ${windFound(day)}`,
         wide: true,
       }
     : {
@@ -183,8 +212,10 @@ function night({ snake }: Day): Case {
       };
 }
 
-function titleOf({ stayed, pump }: Day): string {
-  if (stayed === undefined || pump === undefined) return "Une journée dans le Namib";
+function titleOf({ stayed, pump }: Day, over: boolean): string {
+  if (stayed === undefined || pump === undefined) {
+    return over ? "Deux jours dans le Namib" : "Une journée dans le Namib";
+  }
   if (stayed) return pump === "now" ? "En plein soleil" : "Une demi-heure de plus";
   return pump === "now" ? "Une heure au soleil" : "À l'ombre, si possible";
 }
@@ -192,16 +223,94 @@ function titleOf({ stayed, pump }: Day): string {
 function gilOn({ pump }: Day): string {
   if (pump === "now") return "Réparée. Adieu, ma flaque.";
   if (pump === "later") return "Une flaque pour moi tout seul. Merci.";
-  return "Vous avez sauté des pages. Moi, j'ai tout vu.";
+  return "Vous avez sauté des pages. Pas moi.";
 }
 
-const decided = { leave: " Je pars.", postpone: " J'attends un jour." };
+/** Ce qu'il a décidé le lendemain, avant le vent. */
+function nextMorning(day: Day): Case {
+  if (!isAway(day)) {
+    const hour = hourText(decided(day).stayed ? 9 : 6);
+    if (day.measured) {
+      return {
+        image: "station-finir",
+        hour,
+        title: "Je finis mes mesures, au frais.",
+        text: windFound(day).replace("Demain", "Aujourd'hui"),
+      };
+    }
+    return {
+      image: "camp-repos",
+      hour,
+      title: day.tidied ? "Je range tout." : "Je me recouche.",
+      text: day.tidied
+        ? "Une demi-heure, et tout est prêt."
+        : "C'est un jour de repos, oui ou non ?",
+    };
+  }
+  if (knowsWind(day)) {
+    return {
+      image: "voyage",
+      hour: hourText(stopHour(day) + (day.push ? 1 : 0)),
+      title: day.push ? "J'ai marché une heure de plus." : "Je m'arrête tôt.",
+      text: `Mon corps est à ${degrees(trekBody(day, tarpReady(day)))}. L'abri est monté.`,
+    };
+  }
+  return {
+    image: "horizon",
+    hour: hourText(signsHour(day)),
+    title: "Un nuage de sable, au loin.",
+    text: day.tarp ? "Je monte l'abri sans être sûr." : "Je m'assois contre le 4x4. On verra bien.",
+  };
+}
+
+/** Ce que le vent en a fait. */
+function nextAfternoon(day: Day): Case {
+  const { wind } = weather(day);
+  if (wind === undefined) {
+    return {
+      image: isAway(day) ? "voyage-soir" : "camp-soir",
+      hour: hourText(stormEnd(day)),
+      title: "Pas de tempête.",
+      text: isAway(day) ? "Je repars à la fraîche." : "Juste un jour très long, et très calme.",
+    };
+  }
+  const hour = hourText(wind);
+  const sound = { text: "Fffshhh", x: 0.06, y: 0.5 };
+  if (!isAway(day)) {
+    return {
+      image: "camp-tempete",
+      hour,
+      title: "La tempête passe sur le camp.",
+      text: isCampSandy(day)
+        ? "La tente tient. Les panneaux ont disparu sous le sable."
+        : "La tente tient. Les panneaux étaient couverts.",
+      sound,
+    };
+  }
+  return isSheltered(day)
+    ? {
+        image: "abri",
+        hour,
+        title: "La tempête, vue de mon abri.",
+        text: "L'écran n'affiche plus que deux mots. Je reste là.",
+        sound,
+      }
+    : {
+        image: "tempete",
+        hour,
+        title: "La tempête.",
+        text: "Dos au 4x4, les yeux fermés.",
+        sound,
+      };
+}
 
 /** La planche de la journée. Un moment sauté n'a pas de case, ou une case neutre. */
 export function boardOf(day: Day): Board {
+  const over = isTomorrow(day);
+  const end = epilogue(day);
   const figures: Figure[] = [
     { value: degrees(bodyPeak(day)), label: "mon corps, au plus chaud" },
-    { value: litres(water.left - leakLitres[day.pump ?? "later"]), label: "d'eau encore au camp" },
+    { value: litres(campWater(day)), label: "d'eau encore au camp" },
   ];
   if (day.morningReflex !== undefined) {
     figures.push({ value: `${day.morningReflex}${nb}ms`, label: "pour réagir, le matin" });
@@ -211,16 +320,21 @@ export function boardOf(day: Day): Board {
   }
   const measured = day.morningReflex ?? day.eveningReflex ?? day.normalScreen;
   return {
-    title: titleOf(day),
-    subtitle: `Jour ${DAY} sur ${DURATION}, seul dans le désert du Namib`,
-    cases: [morning(day), panels(day), station(day), leak(day), exhausted(day), night(day)].filter(
-      (c) => c !== undefined,
-    ),
+    title: titleOf(day, over),
+    subtitle: `${over ? `Jours ${DAY} et ${DAY + 1}` : `Jour ${DAY}`} sur ${DURATION}, seul dans le désert du Namib`,
+    cases: [
+      morning(day),
+      panels(day),
+      station(day),
+      leak(day),
+      exhausted(day),
+      night(day),
+      ...(over ? [nextMorning(day), nextAfternoon(day)] : []),
+    ].filter((c) => c !== undefined),
     gil: gilOn(day),
-    next: {
-      title: `Jour ${DAY + 1}.${day.raid ? decided[day.raid] : ""}`,
-      text: tomorrow(day),
-    },
+    next: over
+      ? { title: end.title, text: `${end.text} ${end.lesson}` }
+      : { title: `Et demain${nb}?`, text: eve(day) },
     figures,
     note:
       measured !== undefined
@@ -232,9 +346,9 @@ export function boardOf(day: Day): Board {
 /** Toute la planche en mots, pour qui ne voit pas l'image. */
 export function inWords({ title, subtitle, cases, gil, next, figures, note }: Board): string {
   return [
-    `Planche de BD : « ${title} ». ${subtitle}.`,
+    `Planche de BD : « ${title} ». ${subtitle}.`,
     ...cases.map((c, i) => `Case ${i + 1}, ${c.hour}. ${c.title} ${c.text}`),
-    `Gil, le corbeau : « ${gil} »`,
+    `Gil, le corbeau : « ${gil} »`,
     `${next.title} ${next.text}`,
     ...figures.map((f) => `${f.value} ${f.label}.`),
     note,
@@ -272,6 +386,28 @@ const others: { if: string; change: (day: Day) => Partial<Day> | undefined }[] =
   },
 ];
 
+/** Ce que le jour 38 aurait eu de différent. */
+function otherTomorrow(day: Day, other: Day): string | undefined {
+  const calm = weather(day).wind === undefined;
+  if (isAway(other) !== isAway(day)) {
+    if (isAway(other)) {
+      return calm
+        ? "vous auriez marché toute la journée, sans vent"
+        : "la tempête vous aurait trouvé en plein voyage";
+    }
+    return calm
+      ? "vous auriez attendu un vent qui n'est pas venu"
+      : "vous auriez passé la tempête dans la tente";
+  }
+  if (!isAway(day) || knowsWind(other) === knowsWind(day)) return undefined;
+  if (calm) {
+    return knowsWind(other)
+      ? "vous auriez su que rien ne viendrait"
+      : "vous auriez guetté une tempête qui n'est pas venue";
+  }
+  return knowsWind(other) ? "vous auriez su quand monter l'abri" : "la tempête vous aurait surpris";
+}
+
 /** Ce que l'autre choix aurait changé, recalculé par la journée elle-même. */
 function changes(day: Day, other: Day): string[] {
   const list: string[] = [];
@@ -283,7 +419,8 @@ function changes(day: Day, other: Day): string[] {
     const told = advice(other) === "leave" ? "laissé partir" : "dit d'attendre";
     list.push(`le téléphone vous aurait ${told}`);
   }
-  if (tomorrow(other) !== tomorrow(day)) list.push("le lendemain serait tout autre");
+  const next = otherTomorrow(day, other);
+  if (next) list.push(next);
   return list;
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { type Day, tomorrow } from "../day/day";
+import { type Day, isTomorrow } from "../day/day";
+import { epilogue, eve } from "../day/epilogue";
 import { boardOf, inWords, whatIf } from "./board";
 import { drawBoard } from "./draw";
 import "./recap.css";
@@ -22,7 +23,7 @@ function useBoardImage(day: Day): string | null | undefined {
       const turn = ++latest;
       const blob = await drawBoard(boardOf(day), { narrow: narrow.matches, url: siteUrl() }).catch(
         (error: unknown) => {
-          console.warn("Planche indisponible :", error);
+          console.warn("Planche indisponible :", error);
           return undefined;
         },
       );
@@ -47,39 +48,50 @@ interface Props {
   onNext: () => void;
 }
 
-/** Fin de la journée : le lendemain, la planche à garder, et l'envie de recommencer. */
+/** Fin d'un jour : la planche à garder, puis le lendemain à vivre, ou l'envie de recommencer. */
 export function Recap({ day, onNext }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const image = useBoardImage(day);
   const words = inWords(boardOf(day));
+  const over = isTomorrow(day);
+  const { title, text, lesson } = epilogue(day);
   return (
     <>
-      <h2>Le lendemain</h2>
-      <p>{tomorrow(day)}</p>
+      <h2>{over ? title : "Et demain ?"}</h2>
+      <p>{over ? text : eve(day)}</p>
+      {over && <p className="lesson">{lesson}</p>}
       {image === null ? (
         <p className="board-words">{words}</p>
       ) : (
         <button
           type="button"
-          className="board-open"
+          className={over ? "board-open" : "board-open second"}
           disabled={!image}
           onClick={() => dialog.current?.showModal()}
         >
           {image && <img src={image} alt="" />}
-          Voir ma journée en BD
+          {over ? "Voir mes deux jours en BD" : "Voir ma journée en BD"}
         </button>
       )}
-      <p className="what-if">{whatIf(day)}</p>
-      <button type="button" className="replay" onClick={onNext}>
-        Essayer d'autres choix
-      </button>
+      {over ? (
+        <>
+          <p className="what-if">{whatIf(day)} La prochaine fois, le vent aussi peut changer.</p>
+          <button type="button" className="replay" onClick={onNext}>
+            Essayer d'autres choix
+          </button>
+        </>
+      ) : (
+        <button type="button" onClick={onNext}>
+          Vivre le lendemain
+        </button>
+      )}
       {image &&
         createPortal(
           // biome-ignore lint/a11y/useKeyWithClickEvents: au clavier, Échap et « Fermer » font la même chose
           <dialog
             ref={dialog}
             className="board"
-            aria-label="Ma journée en BD"
+            aria-label={over ? "Mes deux jours en BD" : "Ma journée en BD"}
             onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
           >
             <img src={image} alt={words} />

@@ -49,6 +49,10 @@ export const acts = {
   shade: { from: above(-9, 6, -10), at: crates, hot: true },
   evening: { from: above(-8, 6, -10), at: stump, sulkAt: tent },
   night: { at: stump, sulkAt: tent, night: true },
+  // en voyage : un rocher au bord du chemin, puis le sable à l'abri du 4x4 (voir `scene/trip.ts`)
+  trek: { from: above(-30, 5, -60), at: above(-35.2, 0.4, -53.4) },
+  storm: { at: above(-36.5, 0, -63.5) },
+  shelter: { at: above(-36.65, 0, -62.7) },
 } satisfies Record<string, Act>;
 
 export type ActName = keyof typeof acts;

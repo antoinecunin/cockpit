@@ -210,37 +210,44 @@ export async function drawBoard(board: Board, options: DrawOptions): Promise<Blo
     ),
   ]);
 
-  const width = narrow ? 620 : 1640;
+  const count = board.cases.length;
+  // deux rangs : avec le lendemain, la planche s'élargit et garde sa hauteur
+  const width = narrow ? 620 : count > 6 ? 2120 : 1640;
   const inner = width - MARGIN * 2;
-  const perRow = narrow ? 1 : board.cases.length > 4 ? 3 : 2;
-  const rows: Case[][] = [];
-  if (board.cases.length === 5 && !narrow) {
-    rows.push(board.cases.slice(0, 2), board.cases.slice(2));
-  } else {
-    for (let i = 0; i < board.cases.length; i += perRow) {
-      rows.push(board.cases.slice(i, i + perRow));
-    }
-  }
+  const rows: Case[][] = narrow
+    ? board.cases.map((c) => [c])
+    : [board.cases.slice(0, Math.floor(count / 2)), board.cases.slice(Math.floor(count / 2))];
   const grid = url === undefined ? undefined : qrCode(url);
   const header = narrow ? 262 : HEADER;
   const footerTop = header + rows.length * (CASE_HEIGHT + GUTTER) + 4;
-  const footer = narrow ? (grid ? 630 : 420) : 190;
-  const height = footerTop + footer + (narrow ? 98 : 56);
+  const qrSize = 190;
+  const columns = board.figures.length > 2 ? 2 : 1;
+  const figuresWidth = narrow ? inner : columns * 300;
+  const nextWidth = narrow ? inner : inner - figuresWidth - GUTTER - (grid ? qrSize + GUTTER : 0);
 
   const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Dessin indisponible");
+  const pen = new Pen(ctx);
+  // la hauteur de la planche dépend de ce qu'il raconte à la fin
+  pen.font(34, 500);
+  const next = pen.balance(board.next.text, nextWidth - 40);
+  const nextHeight = Math.max(190, 80 + next.length * 38);
+  const footer = narrow ? nextHeight + (grid ? 420 : 210) : nextHeight;
+  const height = footerTop + footer + (narrow ? 98 : 56);
+
   const scale = narrow ? 1.8 : 1.6;
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Dessin indisponible");
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = "high";
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, width, height);
-  const pen = new Pen(ctx);
 
   // en-tête
   pen.font(72, 700);
+  const titleWidth = ctx.measureText(board.title).width;
+  if (titleWidth > inner) pen.font((72 * inner) / titleWidth, 700);
   pen.lines([board.title], MARGIN, 76, 0);
   pen.font(28, 500);
   pen.lines([board.subtitle], MARGIN, 114, 0);
@@ -285,16 +292,11 @@ export async function drawBoard(board: Board, options: DrawOptions): Promise<Blo
   pen.lines([board.gil], bubbleX + 16, bubbleY + 34, 0);
 
   // pied : le lendemain, les chiffres, le QR code
-  const qrSize = 190;
-  const columns = board.figures.length > 2 ? 2 : 1;
-  const figuresWidth = narrow ? inner : columns * 300;
-  const nextWidth = narrow ? inner : inner - figuresWidth - GUTTER - (grid ? qrSize + GUTTER : 0);
-  const nextHeight = narrow ? 220 : footer;
   pen.box(MARGIN, footerTop, nextWidth, nextHeight, SUN, 7);
   pen.font(42, 700);
   pen.lines([board.next.title], MARGIN + 20, footerTop + 50, 0);
   pen.font(34, 500);
-  pen.lines(pen.balance(board.next.text, nextWidth - 40), MARGIN + 20, footerTop + 94, 38);
+  pen.lines(next, MARGIN + 20, footerTop + 94, 38);
 
   const figuresX = narrow ? MARGIN : MARGIN + nextWidth + GUTTER;
   const figuresY = narrow ? footerTop + nextHeight + GUTTER : footerTop;

@@ -1,7 +1,10 @@
 import { type Activity, BODY_ALERT, bodyTemperature } from "../mission/body";
 import { lastSafeHour, WALKING_WATTS } from "../mission/climate";
+import { DAY } from "../mission/stock";
+import { tomorrowHour } from "./tomorrow";
+import { seedIn, weatherOf } from "./weather";
 
-/** Les étapes de la journée, dans l'ordre où elles se jouent. */
+/** Les étapes, dans l'ordre où elles se jouent. Le jour 38 n'en montre que quelques-unes. */
 export const steps = [
   "dawn",
   "radio",
@@ -20,6 +23,20 @@ export const steps = [
   "snake",
   "sleep",
   "recap",
+  // jour 38, en voyage
+  "sunrise",
+  "stop",
+  "signs",
+  // jour 38, resté au camp
+  "measures",
+  "reading",
+  "crates",
+  "tidy",
+  // des deux côtés
+  "storm",
+  "voice",
+  "calm",
+  "end",
 ] as const;
 export type Step = (typeof steps)[number];
 
@@ -39,18 +56,94 @@ export interface Choices {
   simpleScreen?: number;
   raid?: "leave" | "postpone";
   snake?: "watch" | "chase";
+  /** Jour 38 : marcher une heure de plus avant de monter l'abri. */
+  push?: boolean;
+  /** Monter l'abri sans savoir si la tempête viendra. */
+  tarp?: boolean;
+  /** Radio économisée : l'allumer pendant la tempête, ou attendre le rendez-vous du soir. */
+  call?: "now" | "evening";
+  /** Retourner à l'aube finir les mesures. */
+  measured?: boolean;
+  /** Vipère sous les caisses : attendre, ou manger les vivres du voyage. */
+  breakfast?: "wait" | "rations";
+  /** Protéger le camp du vent (ou, sans vent, préparer le voyage) plutôt que dormir. */
+  tidied?: boolean;
 }
 
 export interface Day extends Choices {
   step: Step;
+  /** Décide de la météo. Vide pour la première partie. */
+  seed?: number;
 }
 
 export const newDay: Day = { step: "dawn" };
 
-/** Passe à l'étape suivante en retenant ce qui vient d'être décidé. */
+/** La partie qui s'ouvre avec la page. */
+export function firstDay(): Day {
+  const seed = seedIn(location.search);
+  return seed ? { ...newDay, seed } : newDay;
+}
+
+/** Le jour 38 peut se jouer sans le jour 37 : ce qui n'a pas été décidé prend ces valeurs. */
+const byDefault = {
+  radio: "panel",
+  stayed: false,
+  pump: "later",
+  raid: "leave",
+  snake: "watch",
+} satisfies Choices;
+
+export const decided = (day: Day) => ({ ...byDefault, ...day });
+
+export const isTomorrow = ({ step }: Day) => steps.indexOf(step) > steps.indexOf("recap");
+export const dayNumber = (day: Day) => (isTomorrow(day) ? DAY + 1 : DAY);
+
+export const weather = ({ seed }: Day) => weatherOf(seed);
+export const isAway = (day: Day) => decided(day).raid === "leave";
+/** Il sait à l'avance si le vent se lève, et quand. */
+export const knowsWind = (day: Day) =>
+  decided(day).stayed || (!isAway(day) && day.measured === true);
+/** En voyage, l'abri est monté quand la tempête arrive. */
+export const isSheltered = (day: Day) => isAway(day) && (knowsWind(day) || day.tarp === true);
+
+function happens(step: Step, day: Day): boolean {
+  const { stayed, snake } = decided(day);
+  const away = isAway(day);
+  const wind = weather(day).wind !== undefined;
+  switch (step) {
+    case "sunrise":
+      return away;
+    case "stop":
+      return away && stayed;
+    case "signs":
+      return away && !stayed;
+    case "measures":
+      return !away && !stayed;
+    case "reading":
+      return !away && !stayed && day.measured === true;
+    case "crates":
+      return !away && snake === "chase";
+    case "tidy":
+      return !away && stayed;
+    case "storm":
+      return wind;
+    case "voice":
+      return away && !stayed && wind;
+    default:
+      return true;
+  }
+}
+
+/** Va à une étape, ou à la première qui a lieu après elle. */
+export function goTo(day: Day, step: Step): Day {
+  const found = steps.slice(steps.indexOf(step)).find((s) => happens(s, day));
+  return { ...day, step: found ?? "end" };
+}
+
+/** Passe à l'étape suivante en retenant ce qui vient d'être décidé. Après la fin, la météo change. */
 export function advance(day: Day, choices: Choices = {}): Day {
   const next = steps[steps.indexOf(day.step) + 1];
-  return next ? { ...day, ...choices, step: next } : newDay;
+  return next ? goTo({ ...day, ...choices }, next) : { ...newDay, seed: (day.seed ?? 0) + 1 };
 }
 
 /** Durée de la marche jusqu'à la balise : 1,5 km dans le sable. */
@@ -113,21 +206,6 @@ export function bodyPeak(day: Day): number {
   return Math.max(...efforts.map((hour) => bodyTemperature(today, hour)));
 }
 
-/** Ce qui arrive le lendemain, d'après les choix de la journée. */
-export function tomorrow(day: Day): string {
-  if (!day.raid) return "Le jour se lève. Partir ou attendre, rien n'est décidé.";
-  if (day.raid === "postpone") {
-    return day.stayed
-      ? "Un jour à l'ombre. Je partirai reposé, et je sais quand le vent se lève."
-      : "Je retourne à la station météo à l'aube, pour finir les mesures. Le voyage attendra.";
-  }
-  if (day.stayed)
-    return "Départ à l'aube, les jambes lourdes. À midi le vent se lève : mon abri est déjà monté.";
-  return day.radio === "panel"
-    ? "À midi, une tempête de sable me surprend. Cinq heures caché derrière le 4x4, avec une voix à la radio."
-    : "À midi, une tempête de sable me surprend. Cinq heures caché derrière le 4x4, radio éteinte. On me cherche.";
-}
-
 export function hourOf(day: Day): number {
   switch (day.step) {
     case "dawn":
@@ -152,8 +230,12 @@ export function hourOf(day: Day): number {
     case "evening":
     case "decision":
       return 19.35;
-    default:
+    case "snake":
+    case "sleep":
+    case "recap":
       return 23;
+    default:
+      return tomorrowHour(day);
   }
 }
 
@@ -173,3 +255,6 @@ export function clock(hour: number): string {
   const h = Math.floor(minutes / 60);
   return rest === 0 ? `${h} h` : `${h} h ${String(rest).padStart(2, "0")}`;
 }
+
+/** « 6 h 20 » insécable, et « midi » en toutes lettres. */
+export const at = (hour: number) => (hour === 12 ? "midi" : clock(hour).replaceAll(" ", "\u00a0"));

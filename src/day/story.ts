@@ -1,14 +1,29 @@
-import { clock, type Day, hourOf, type Step } from "./day";
+import {
+  clock,
+  type Day,
+  decided,
+  hourOf,
+  isAway,
+  isSheltered,
+  knowsWind,
+  type Step,
+  weather,
+} from "./day";
+import { isTired } from "./tomorrow";
 
 /** Ce que pense l'explorateur, en haut de l'image. */
 export function story(day: Day): { title: string; text: string } {
   const now = clock(hourOf(day));
+  const { stayed, snake } = decided(day);
+  const calm = weather(day).wind === undefined;
+  const camp = `${now}, au camp`;
+  const dunes = `${now}, dans les dunes`;
   const lines: Record<Step, [title: string, text: string]> = {
     dawn: [
       "Jour 37 sur 121",
       "Je vis seul dans le désert du Namib, en Afrique. Ce téléphone veille sur moi. Le corbeau, c'est Gil.",
     ],
-    radio: [`Jour 37, ${now}`, "Demain, je pars marcher 4 jours loin du camp."],
+    radio: [`Jour 37, ${now}`, "Demain, je pars marcher 4 jours loin du camp."],
     panels: [`Jour 37, ${now}`, "Le vent a soufflé toute la nuit."],
     reflex: [now, "Avant chaque sortie, je teste mes réflexes. Même les bons jours."],
     walk: ["En route", "Le sable est encore frais. Le 4x4 me suit tout seul."],
@@ -19,7 +34,7 @@ export function story(day: Day): { title: string; text: string } {
       `${now}, au camp`,
       day.pump === "now"
         ? "Une heure au soleil. Je lis trois fois la même ligne sans comprendre."
-        : "47 °C, même à l'ombre. Je lis trois fois la même ligne sans comprendre.",
+        : "47 °C, même à l'ombre. Je lis trois fois la même ligne sans comprendre.",
     ],
     shade: [`${now}, au camp`, "Alors l'écran se vide. Une seule consigne."],
     wet: [`${now}, au camp`, "Je n'ai plus à réfléchir."],
@@ -28,7 +43,50 @@ export function story(day: Day): { title: string; text: string } {
     decision: [now, "Le téléphone conseille. C'est moi qui décide."],
     snake: [now, "Le petit robot de garde vient de s'arrêter."],
     sleep: [now, "Je peux dormir."],
-    recap: ["Jour 38", "Il en reste 84."],
+    recap: [now, "La journée est finie. Demain, j'en ai encore 84."],
+    sunrise: [
+      `Jour 38, ${now}`,
+      isTired(day)
+        ? "Je pars pour 4 jours. Mes jambes se souviennent d'hier."
+        : "Je pars pour 4 jours. Le 4x4 porte l'eau, je porte le reste.",
+    ],
+    stop: [
+      dunes,
+      calm
+        ? "Pas un souffle. C'est ce que disaient mes mesures."
+        : "Ciel bleu, pas un souffle. J'ai du mal à croire mes mesures.",
+    ],
+    signs: [dunes, "Je me suis levé pour mieux voir. L'horizon est devenu brun."],
+    measures: [`Jour 38, ${now}`, "Je ne pars pas. Aujourd'hui, repos."],
+    reading: [`${now}, à la station météo`, "Je finis en une demi-heure, au frais."],
+    crates: [
+      stayed ? `Jour 38, ${now}` : camp,
+      "La vipère d'hier est sous les caisses. Mon petit déjeuner aussi.",
+    ],
+    tidy: [
+      snake === "chase" ? camp : `Jour 38, ${now}`,
+      snake === "chase"
+        ? "J'ai fini par manger. Le reste de la journée est à moi."
+        : "Je ne pars pas. Aujourd'hui, repos.",
+    ],
+    storm: [
+      now,
+      isAway(day)
+        ? isSheltered(day)
+          ? "Le ciel a disparu. Sous ma bâche, il fait presque calme."
+          : "Le ciel a disparu. J'ai du sable jusque dans les oreilles."
+        : "Je suis dans la tente. Dehors, le camp s'efface.",
+    ],
+    voice: [now, "Deux heures que ça souffle."],
+    calm: [
+      now,
+      calm
+        ? knowsWind(day) || isAway(day)
+          ? "Le soleil baisse. Il ne s'est rien passé."
+          : "Je me suis levé deux fois pour regarder l'horizon. Rien."
+        : "Le vent est tombé d'un coup. Plus un bruit.",
+    ],
+    end: [`Jour 38, ${now}`, "Il en reste 83."],
   };
   const [title, text] = lines[day.step];
   return { title, text };

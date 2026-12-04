@@ -7,6 +7,7 @@ import { Recap } from "../recap/Recap";
 import {
   activities,
   advice,
+  at,
   bodyPeak,
   type Choices,
   clock,
@@ -17,91 +18,15 @@ import {
   leaveBefore,
   returnHour,
   type Step,
+  weather,
 } from "./day";
+import { Choice, degrees, Figure, litres, Order, Status } from "./parts";
 import { Reflex } from "./Reflex";
+import { tomorrowScreens } from "./tomorrowScreens";
 
-interface Props {
+export interface Props {
   day: Day;
   onNext: (choices?: Choices) => void;
-}
-
-const litres = (n: number) => `${n.toLocaleString("fr-FR")} L`;
-const degrees = (n: number, digits = 0) =>
-  `${n.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits })}\u00a0°C`;
-
-function Status({ hour, link = "Réseau OK" }: { hour: number; link?: string }) {
-  return (
-    <p className="status">
-      <span>{clock(hour)}</span>
-      <span>{link}</span>
-    </p>
-  );
-}
-
-function Figure({ value, label, alert }: { value: string; label: string; alert?: boolean }) {
-  return (
-    <div className={alert ? "alert" : undefined}>
-      <dt>{label}</dt>
-      <dd>{value}</dd>
-    </div>
-  );
-}
-
-/** Une décision : deux réponses, avec ce que chacune coûte. */
-function Choice({ title, cost, onClick }: { title: string; cost: string; onClick: () => void }) {
-  return (
-    <button type="button" className="choice" onClick={onClick}>
-      <strong>{title}</strong>
-      <span>{cost}</span>
-    </button>
-  );
-}
-
-const icons = {
-  shade: (
-    <>
-      <path d="M6 40 40 10l34 30z" fill="#e8743b" />
-      <path d="M14 40v32M66 40v32" />
-    </>
-  ),
-  wet: (
-    <>
-      <circle cx="40" cy="46" r="24" fill="#f7eed9" />
-      <path d="M16 40q24-26 48 0l-4 10q-20-12-40 0z" fill="#3f9fd0" />
-      <path d="M14 60v12M66 60v12" stroke="#3f9fd0" />
-    </>
-  ),
-  drink: <path d="M40 5c14 22 24 32 24 46a24 24 0 0 1-48 0C16 37 26 27 40 5z" fill="#3f9fd0" />,
-};
-
-/** Écran de fatigue : une consigne, un bouton. */
-function Order(props: {
-  icon: keyof typeof icons;
-  title: string;
-  text: string;
-  action: string;
-  onDone: () => void;
-}) {
-  return (
-    <>
-      <svg viewBox="0 0 80 80" aria-hidden="true">
-        <g
-          fill="none"
-          stroke="#1b1a2e"
-          strokeWidth="5"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        >
-          {icons[props.icon]}
-        </g>
-      </svg>
-      <h2>{props.title}</h2>
-      <p>{props.text}</p>
-      <button type="button" onClick={props.onDone}>
-        {props.action}
-      </button>
-    </>
-  );
 }
 
 /** Temps écoulé depuis l'affichage de l'écran. */
@@ -169,7 +94,7 @@ function FirstOrder({ onNext }: Pick<Props, "onNext">) {
   );
 }
 
-type Render = (props: Props) => ReactNode;
+export type Render = (props: Props) => ReactNode;
 
 const screens: Record<Step, Render> = {
   dawn: ({ day, onNext }) => (
@@ -356,6 +281,7 @@ const screens: Record<Step, Render> = {
   decision: ({ day, onNext }) => {
     const hour = hourOf(day);
     const wait = advice(day) === "postpone";
+    const { wind } = weather(day);
     return (
       <>
         <Status hour={hour} />
@@ -371,7 +297,7 @@ const screens: Record<Step, Render> = {
           <Figure value={degrees(bodyPeak(day), 1)} label="au plus chaud" alert={wait} />
           <Figure value={degrees(bodyTemperature(activities(day), hour), 1)} label="maintenant" />
           <Figure
-            value={day.stayed ? "À midi" : "Inconnu"}
+            value={day.stayed ? (wind === undefined ? "Aucun" : `À ${at(wind)}`) : "Inconnu"}
             label={day.stayed ? "vent fort demain" : "vent de demain"}
             alert={!day.stayed}
           />
@@ -426,6 +352,7 @@ const screens: Record<Step, Render> = {
     </>
   ),
   recap: ({ day, onNext }) => <Recap day={day} onNext={() => onNext()} />,
+  ...tomorrowScreens,
 };
 
 const tones: Partial<Record<Step, string>> = {
@@ -435,6 +362,7 @@ const tones: Partial<Record<Step, string>> = {
   drink: "tired",
   snake: "night",
   sleep: "night",
+  storm: "tired",
 };
 
 /** L'écran de l'outil à l'étape en cours. */

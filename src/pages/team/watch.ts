@@ -5,12 +5,14 @@ import {
   type Day,
   departure,
   hourOf,
+  isTomorrow,
   leakLitres,
   returnHour,
   WALK_HOURS,
 } from "../../day/day";
 import { BODY_ALERT } from "../../mission/body";
 import { solar } from "../../mission/stock";
+import { tomorrowMoments, tomorrowSituation } from "./watchTomorrow";
 
 /** Le réseau tombe à midi et revient le soir, avec la fraîcheur. */
 export const CUT = 12;
@@ -52,6 +54,7 @@ export interface Moment {
 
 /** La journée des deux côtés, jusqu'à l'heure où en est le visiteur. */
 export function moments(day: Day): Moment[] {
+  if (isTomorrow(day)) return tomorrowMoments(day);
   const { cleaner, stayed, pump, morningReflex, eveningReflex } = day;
   const all: Moment[] = [
     {
@@ -129,6 +132,7 @@ export interface Situation {
 
 /** Ce que l'équipe peut dire de lui, à cette heure-ci. */
 export function situation(day: Day): Situation {
+  if (isTomorrow(day)) return tomorrowSituation(day);
   const hour = hourOf(day);
   const silence = duration(hour - CUT);
   const lastVoice = `Dernier appel : ${at(MORNING_CALL)}. Dernier signe : ${at(CUT)}, au camp.`;

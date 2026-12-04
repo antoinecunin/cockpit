@@ -63,7 +63,7 @@ test("une page s'ouvre devant la journée, qui s'arrête, et on revient au même
 test("pendant qu'on lit une page, le trajet attend", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Sortie", exact: true }).click();
-  await page.getByRole("link", { name: "Vrai ou inventé ?" }).press("Enter");
+  await page.getByRole("link", { name: "Tiré du réel" }).press("Enter");
   await expect(back(page)).toBeVisible();
   await page.waitForTimeout(9000); // la marche dure 8 s
   await back(page).click();
