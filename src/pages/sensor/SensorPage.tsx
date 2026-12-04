@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { activities, clock } from "../../day/day";
+import { Fold } from "../../Fold";
 import type { PageProps } from "../../Root";
 import { DayChart } from "./DayChart";
 import {
@@ -161,27 +162,29 @@ export default function SensorPage({ day }: PageProps) {
       <div className="more">
         <section>
           <h2>Pourquoi lui</h2>
-          <dl>
-            <div>
-              <dt>Ce qu'il mesure</dt>
-              <dd>Les battements du cœur, la température de l'air et les mouvements.</dd>
-            </div>
-            <div>
-              <dt>Où il se porte</dt>
-              <dd>Au milieu de la poitrine, sur une sangle, jour et nuit.</dd>
-            </div>
-            <div>
-              <dt>À quoi il sert</dt>
-              <dd>
-                Un coup de chaleur embrouille la tête. À deux, l'autre s'en aperçoit. Lui est seul
-                pendant 121 jours.
-              </dd>
-            </div>
-            <div>
-              <dt>Pourquoi il vibre</dt>
-              <dd>Ça se sent avec un sac, des gants et du vent. Même sans réseau.</dd>
-            </div>
-          </dl>
+          <Fold label="Où il se porte, ce qu'il mesure">
+            <dl>
+              <div>
+                <dt>Ce qu'il mesure</dt>
+                <dd>Les battements du cœur, la température de l'air et les mouvements.</dd>
+              </div>
+              <div>
+                <dt>Où il se porte</dt>
+                <dd>Au milieu de la poitrine, sur une sangle, jour et nuit.</dd>
+              </div>
+              <div>
+                <dt>À quoi il sert</dt>
+                <dd>
+                  Un coup de chaleur embrouille la tête. À deux, l'autre s'en aperçoit. Lui est seul
+                  pendant 121 jours.
+                </dd>
+              </div>
+              <div>
+                <dt>Pourquoi il vibre</dt>
+                <dd>Ça se sent avec un sac, des gants et du vent. Même sans réseau.</dd>
+              </div>
+            </dl>
+          </Fold>
         </section>
 
         <section>
@@ -208,21 +211,23 @@ export default function SensorPage({ day }: PageProps) {
             Grelot n'existe pas encore. Le corps, le cœur et la météo sont calculés, avec la même
             journée que celle que vous jouez.
           </p>
-          <p>
-            Depuis la peau, on ne mesure pas la température à l'intérieur du corps. On peut
-            l'estimer à partir du cœur&nbsp;:{" "}
-            <a href="https://usariem.health.mil/index.cfm/research/products/cbt_algorithm">
-              une méthode de l'armée américaine
-            </a>{" "}
-            tombe à 0,6&nbsp;°C près la plupart du temps.
-          </p>
-          <p>
-            L'épuisement par la chaleur s'accompagne souvent d'un corps{" "}
-            <a href="https://www.osha.gov/otm/section-3-health-hazards/chapter-4">
-              entre 38 et 39&nbsp;°C
-            </a>
-            . Grelot prévient donc dès 38. C'est une aide, pas un diagnostic.
-          </p>
+          <Fold label="D'où viennent ses calculs">
+            <p>
+              Depuis la peau, on ne mesure pas la température à l'intérieur du corps. On peut
+              l'estimer à partir du cœur&nbsp;:{" "}
+              <a href="https://usariem.health.mil/index.cfm/research/products/cbt_algorithm">
+                une méthode de l'armée américaine
+              </a>{" "}
+              tombe à 0,6&nbsp;°C près la plupart du temps.
+            </p>
+            <p>
+              L'épuisement par la chaleur s'accompagne souvent d'un corps{" "}
+              <a href="https://www.osha.gov/otm/section-3-health-hazards/chapter-4">
+                entre 38 et 39&nbsp;°C
+              </a>
+              . Grelot prévient donc dès 38. C'est une aide, pas un diagnostic.
+            </p>
+          </Fold>
         </section>
       </div>
     </main>

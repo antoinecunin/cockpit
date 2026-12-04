@@ -275,6 +275,14 @@ main.sources .sources-end ol {
   }
 }
 @media (max-width: 50rem) {
+  .sources-number {
+    min-width: 2rem;
+    font-size: 1rem;
+    line-height: 1.8rem;
+  }
+  .sources-end li {
+    padding: 0.5rem 0;
+  }
   .sources-picture > div {
     left: 53%;
     width: 50rem;

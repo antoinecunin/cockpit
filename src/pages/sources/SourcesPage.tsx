@@ -1,4 +1,5 @@
 import { objects, type Source } from "../../decor/objects";
+import { Fold } from "../../Fold";
 import { adventure, body, desert, type Fact, type Verdict } from "./facts";
 import adventureImage from "./images/aventure.webp";
 import campImage from "./images/camp.webp";
@@ -178,28 +179,32 @@ export default function SourcesPage() {
             <h2 id="liste-sources">
               Les sources <small>(en)&nbsp;: page en anglais</small>
             </h2>
-            <ol>
-              {[...cited.values()].map(({ source, objects: names }) => (
-                <li key={source.url}>
-                  {names.length > 0 && `${names.join(", ")}\u00a0: `}
-                  <a href={source.url}>{source.title}</a>, {short(source.publisher)}
-                </li>
-              ))}
-            </ol>
+            <Fold label={`Voir les ${cited.size} pages citées`}>
+              <ol>
+                {[...cited.values()].map(({ source, objects: names }) => (
+                  <li key={source.url}>
+                    {names.length > 0 && `${names.join(", ")}\u00a0: `}
+                    <a href={source.url}>{source.title}</a>, {short(source.publisher)}
+                  </li>
+                ))}
+              </ol>
+            </Fold>
           </section>
           <section aria-labelledby="credits">
             <h2 id="credits">Les crédits</h2>
-            <p>
-              Corps et gestes de l'explorateur&nbsp;:{" "}
-              <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>,
-              allégés et recolorés, <a href="/modeles/LICENCE-explorateur.txt">licence MIT</a>.
-              Police Barlow Condensed&nbsp;:{" "}
-              <a href="https://github.com/jpt/barlow">Jeremy Tribby</a>, licence SIL Open Font 1.1.
-              Moteur 3D&nbsp;: <a href="https://threejs.org">three.js</a>, licence MIT. Le reste du
-              décor, les robots et le dessin à l'encre ont été faits pour ce site. Ce site est libre
-              lui aussi&nbsp;: code sous licence MIT, textes et images sous licence{" "}
-              <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>.
-            </p>
+            <Fold label="Voir les crédits">
+              <p>
+                Corps et gestes de l'explorateur&nbsp;:{" "}
+                <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>,
+                allégés et recolorés, <a href="/modeles/LICENCE-explorateur.txt">licence MIT</a>.
+                Police Barlow Condensed&nbsp;:{" "}
+                <a href="https://github.com/jpt/barlow">Jeremy Tribby</a>, licence SIL Open Font
+                1.1. Moteur 3D&nbsp;: <a href="https://threejs.org">three.js</a>, licence MIT. Le
+                reste du décor, les robots et le dessin à l'encre ont été faits pour ce site. Ce
+                site est libre lui aussi&nbsp;: code sous licence MIT, textes et images sous licence{" "}
+                <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>.
+              </p>
+            </Fold>
           </section>
         </footer>
       </div>

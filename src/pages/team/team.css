@@ -195,6 +195,9 @@ main.team {
     .knowledge {
       grid-template-columns: 1fr;
     }
+    .elsewhere a {
+      padding-bottom: 0.6rem;
+    }
     :is(th, td) {
       padding: 0.45rem 0.5rem 0.55rem;
       font-size: 1.15rem;

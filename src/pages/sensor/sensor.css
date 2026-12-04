@@ -486,7 +486,8 @@ main.grelot {
   font-weight: 700;
 }
 .grelot .more dd,
-.grelot .more section > p {
+.grelot .more section > p,
+.grelot .more .folded > p {
   margin-bottom: 0.7rem;
 }
 .grelot .more ol {

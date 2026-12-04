@@ -1,4 +1,5 @@
 import { dayNumber, decided, hourOf, isAway, isTomorrow } from "../../day/day";
+import { Fold } from "../../Fold";
 import { raid } from "../../mission/stock";
 import type { PageProps } from "../../Root";
 import "./team.css";
@@ -126,15 +127,17 @@ export default function TeamPage({ day: played }: PageProps) {
 
       <section aria-labelledby="ailleurs">
         <h2 id="ailleurs">Même outil, autre désert</h2>
-        <ul className="elsewhere">
-          {elsewhere.map(({ place, text, source, url }) => (
-            <li key={place}>
-              <h3>{place}</h3>
-              <p>{text}</p>
-              <a href={url}>{source}</a>
-            </li>
-          ))}
-        </ul>
+        <Fold label="Sur la glace, en mer, aux champs">
+          <ul className="elsewhere">
+            {elsewhere.map(({ place, text, source, url }) => (
+              <li key={place}>
+                <h3>{place}</h3>
+                <p>{text}</p>
+                <a href={url}>{source}</a>
+              </li>
+            ))}
+          </ul>
+        </Fold>
       </section>
       <p className="note">
         L'équipe, ses messages et les coupures sont simulés. Personne n'est prévenu pour de vrai.
