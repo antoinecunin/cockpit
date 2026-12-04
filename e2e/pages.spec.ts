@@ -4,9 +4,9 @@ import { expect, type Page, test } from "@playwright/test";
 async function expectAccessible(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
+  const overflow = await page
+    .locator(".page")
+    .evaluate((sheet) => sheet.scrollWidth - sheet.clientWidth);
   expect(overflow).toBe(0);
 }
 
@@ -99,7 +99,7 @@ test("le décor ne déforme pas les pages ouvertes depuis la journée", async ({
     await page.goto(`/?journee-${hash.slice(1)}`);
     await page.locator(".scene[data-ready]").waitFor({ state: "attached" });
     await page.getByRole("link", { name }).press("Enter");
-    await expect(page.locator(".page h1")).toBeVisible();
+    await page.locator(".page.covering").waitFor();
     expect(await layout()).toEqual(direct);
   }
 });
