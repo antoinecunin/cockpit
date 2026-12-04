@@ -552,6 +552,10 @@ main.missing {
     position: relative;
     z-index: 2;
   }
+  /* le menu de Gil peut monter jusque-là */
+  main:has(.gil-menu:not([hidden])) .menu-button {
+    visibility: hidden;
+  }
   .pages,
   .hours,
   .sound {
