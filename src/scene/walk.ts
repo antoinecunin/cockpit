@@ -14,13 +14,13 @@ import { Kind, type World } from "./world";
 
 /** Mesuré sur l'animation : un pas toutes les 0,533 s, à 1,38 m/s. */
 const STEP_SECONDS = 0.5333;
-const STEP_LENGTH = 0.736;
+export const STEP_LENGTH = 0.736;
 /** Chaque plan dure un nombre entier de pas : les empreintes tombent sous les pieds. */
 const STEPS_PER_SHOT = 5;
 const SHOT_LENGTH = STEPS_PER_SHOT * STEP_LENGTH;
 const SHOT_SECONDS = STEPS_PER_SHOT * STEP_SECONDS;
-const FOOT_SIDE = 0.06;
-const TREAD_GAP = 0.17;
+export const FOOT_SIDE = 0.06;
+export const TREAD_GAP = 0.17;
 const WHEEL_RADIUS = 0.4;
 const FRONT_WHEEL = 0.92;
 /** Les traces commencent avant le cadre : il marche depuis un moment. */
@@ -60,14 +60,14 @@ function point({ x, z, angle }: Shot, along: number, across: number): Vector3 {
 }
 
 /** Suite de marques au sol, dans l'ordre où elles apparaissent. */
-interface Trail {
+export interface Trail {
   mesh: Mesh;
   /** Sommets d'une marque, et distance entre deux marques. */
   perMark: number;
   gap: number;
 }
 
-function addTrail(world: World, marks: BufferGeometry[], gap: number): Trail {
+export function addTrail(world: World, marks: BufferGeometry[], gap: number): Trail {
   for (const mark of marks) {
     const p = mark.getAttribute("position");
     for (let i = 0; i < p.count; i++) p.setY(i, drawnHeight(p.getX(i), p.getZ(i)) + 0.025);
@@ -80,7 +80,7 @@ function addTrail(world: World, marks: BufferGeometry[], gap: number): Trail {
   return { mesh, perMark, gap };
 }
 
-function mark(geometry: BufferGeometry, at: Vector3, angle: number): BufferGeometry {
+export function mark(geometry: BufferGeometry, at: Vector3, angle: number): BufferGeometry {
   const flat = geometry.toNonIndexed();
   flat.rotateX(-Math.PI / 2);
   flat.rotateY(-angle);
@@ -88,7 +88,7 @@ function mark(geometry: BufferGeometry, at: Vector3, angle: number): BufferGeome
   return flat;
 }
 
-function bootprint(at: Vector3, angle: number): BufferGeometry {
+export function bootprint(at: Vector3, angle: number): BufferGeometry {
   const boot = new CircleGeometry(1, 12);
   boot.scale(0.15, 0.06, 1);
   return mark(boot, at, angle);

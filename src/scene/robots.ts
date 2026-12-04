@@ -34,8 +34,8 @@ function addWheel(world: World, truck: Group, x: number, side: number): void {
   const spring: [number, number, number] = [x * 0.85, 0.95, side * 0.42];
   world.bar(truck, [x * 0.97, 0.45, side * 0.5], spring, 0.045, palette.orange);
   const fender = new CylinderGeometry(0.5, 0.5, 0.3, 24, 1, true, -QUARTER, Math.PI);
-  fender.rotateX(QUARTER);
-  world.add(truck, fender, palette.cream, [x, 0.44, side * 0.7]);
+  fender.rotateX(-QUARTER);
+  world.add(truck, fender, palette.cream, [x, 0.42, side * 0.7]);
 }
 
 /** QrX16 : 4x4 sans conducteur de 2,9 m, avec un plateau et un siège pour ramener l'explorateur. */
