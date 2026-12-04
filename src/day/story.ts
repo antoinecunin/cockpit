@@ -4,6 +4,7 @@ import { isTired } from "./tomorrow";
 /** Ce que pense l'explorateur, en haut de l'image. */
 export function story(day: Day): { title: string; text: string } {
   const now = clock(hourOf(day));
+  const { stayed, snake } = decided(day);
   const calm = weather(day).wind === undefined;
   const camp = `${now}, au camp`;
   const dunes = `${now}, dans les dunes`;
@@ -48,8 +49,16 @@ export function story(day: Day): { title: string; text: string } {
     signs: [dunes, "Je me suis levé pour mieux voir. L'horizon est devenu brun."],
     measures: [`Jour 38, ${now}`, "Je ne pars pas. Aujourd'hui, repos."],
     reading: [`${now}, à la station météo`, "Je finis en une demi-heure, au frais."],
-    crates: [camp, "La vipère d'hier est sous les caisses. Mon petit déjeuner aussi."],
-    tidy: [`Jour 38, ${now}`, "Je ne pars pas. Aujourd'hui, repos."],
+    crates: [
+      stayed ? `Jour 38, ${now}` : camp,
+      "La vipère d'hier est sous les caisses. Mon petit déjeuner aussi.",
+    ],
+    tidy: [
+      snake === "chase" ? camp : `Jour 38, ${now}`,
+      snake === "chase"
+        ? "J'ai fini par manger. Le reste de la journée est à moi."
+        : "Je ne pars pas. Aujourd'hui, repos.",
+    ],
     storm: [
       now,
       isAway(day)
