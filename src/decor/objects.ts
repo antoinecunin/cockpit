@@ -28,7 +28,7 @@ export interface SceneObject {
   /** Ce qu'en dit le carnet de l'explorateur. */
   notes: [string, string, string];
   /** Ce qui existe pour de vrai, d'après les sources. */
-  fact?: string;
+  fact: string;
   sources: Source[];
 }
 
@@ -177,7 +177,14 @@ export const objects: SceneObject[] = [
       "S'il voit un serpent, il s'arrête, l'éclaire et fait vibrer mon téléphone.",
       "Il a aussi une brosse. Les jours de vent, il nettoie les panneaux à ma place.",
     ],
-    sources: [],
+    fact: "Dans le désert du Néguev, en Israël, près de 100 robots nettoyaient déjà les panneaux d'une centrale solaire en 2014, chaque nuit.",
+    sources: [
+      {
+        title: "How to Clean All Those Solar Panels? Get Robots to Do It",
+        publisher: "National Geographic, 2014, en anglais",
+        url: "https://www.nationalgeographic.com/environment/article/how-to-clean-all-those-solar-panels-get-robots-to-do-it",
+      },
+    ],
   },
   {
     id: "tree",

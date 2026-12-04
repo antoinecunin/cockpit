@@ -27,7 +27,7 @@ export const SEATED = { x: PARKED.x + 1.16, z: PARKED.z + 0.92, angle: 1.3 };
 export const SEATED_INSIDE = { ...SEATED, x: SEATED.x + 0.1 };
 /** Où Gil peut se poser : un rocher au bord du chemin (40 cm), puis le sable à l'abri, près des pieds. */
 export const TREK_ROCK = { x: -35.2, z: -53.4 };
-export const STORM_PERCH = { x: PARKED.x + 2.35, z: PARKED.z + 0.15 };
+export const STORM_PERCH = { x: PARKED.x + 2.5, z: PARKED.z + 0.5 };
 export const SHELTER_PERCH = { x: PARKED.x + 2.35, z: PARKED.z + 1.3 };
 /** La petite lampe, sous la bâche. */
 export const LANTERN = new Vector3(PARKED.x + 2.05, 0, PARKED.z + 0.85);

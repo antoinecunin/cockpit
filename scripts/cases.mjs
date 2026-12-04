@@ -68,7 +68,7 @@ const shots = {
     to: [0.7, 3.9, -6],
   },
   voyage: { view: { ...camp, place: "trek", hour: 9.5 } },
-  "voyage-soir": { view: { ...camp, place: "trek", hour: 17 } },
+  "voyage-soir": { view: { ...camp, place: "trek", hour: 17, swept: true } },
   horizon: { view: { ...camp, place: "trek", hour: 11.5, wind: 0.4 } },
   abri: { view: { ...camp, place: "shelter", hour: 12.25, wind: 1 } },
   tempete: { view: { ...camp, place: "storm", hour: 12.25, wind: 1 } },

@@ -1,6 +1,7 @@
 import type { Vector3 } from "three";
 import { BEACON, BEACON_ROCK } from "../scene/camp";
 import { STUMP } from "../scene/nature";
+import { SHELTER_PERCH, STORM_PERCH, TREK_ROCK } from "../scene/trip";
 import { above } from "../scene/world";
 
 /** Une phrase de Gil. `more` creuse le même sujet. */
@@ -50,9 +51,9 @@ export const acts = {
   evening: { from: above(-8, 6, -10), at: stump, sulkAt: tent },
   night: { at: stump, sulkAt: tent, night: true },
   // en voyage : un rocher au bord du chemin, puis le sable à l'abri du 4x4 (voir `scene/trip.ts`)
-  trek: { from: above(-30, 5, -60), at: above(-35.2, 0.4, -53.4) },
-  storm: { at: above(-36.5, 0, -63.5) },
-  shelter: { at: above(-36.65, 0, -62.7) },
+  trek: { from: above(-30, 5, -60), at: above(TREK_ROCK.x, 0.36, TREK_ROCK.z) },
+  storm: { at: above(STORM_PERCH.x, 0, STORM_PERCH.z) },
+  shelter: { at: above(SHELTER_PERCH.x, 0, SHELTER_PERCH.z) },
 } satisfies Record<string, Act>;
 
 export type ActName = keyof typeof acts;

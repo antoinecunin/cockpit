@@ -50,6 +50,8 @@ export interface View {
   guard: "patrol" | "sweep" | "snake";
   /** Sable dans l'air, de 0 (rien) à 1 (tempête). */
   wind?: number;
+  /** La tempête est passée : plus aucune trace de pas. */
+  swept?: boolean;
 }
 
 interface Setup {
@@ -324,7 +326,7 @@ export async function createScene(
     const dark = place === "shelter" ? 1 : MathUtils.smoothstep(wind, 0.6, 1);
     uniforms.lampGlow.value = Math.max(uniforms.night.value, dark);
     flutter(wind, gust);
-    trip.blow(wind, gust);
+    trip.blow(view.swept ? 1 : wind, gust);
 
     if (!still) {
       explorer.tick(seconds);

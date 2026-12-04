@@ -51,6 +51,13 @@ const labels: Label[] = [
   { name: "Le corbeau pie", text: "il vit bien dans le Namib", at: [62, 92], to: [48.6, 84] },
   { name: "Le 4x4", text: "il roule seul, comme un robot sur Mars", at: [55, 50], to: [51.5, 67] },
   {
+    name: "Le petit robot",
+    text: "dans le Néguev, ils nettoient des panneaux",
+    at: [17, 95],
+    to: [17.5, 88],
+    wide: true,
+  },
+  {
     name: "Les panneaux",
     text: "sur Mars, le vent nettoie ceux de la NASA",
     at: [86, 82],

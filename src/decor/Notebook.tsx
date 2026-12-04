@@ -37,17 +37,15 @@ export function Notebook({ object, onClose }: Props) {
               <li key={note}>{note}</li>
             ))}
           </ul>
-          {object.fact && (
-            <aside>
-              <h3>Pour de vrai</h3>
-              <p>{object.fact}</p>
-              {object.sources.map(({ title, publisher, url }) => (
-                <a key={url} href={url} target="_blank" rel="noreferrer">
-                  {title} ({publisher})
-                </a>
-              ))}
-            </aside>
-          )}
+          <aside>
+            <h3>Pour de vrai</h3>
+            <p>{object.fact}</p>
+            {object.sources.map(({ title, publisher, url }) => (
+              <a key={url} href={url} target="_blank" rel="noreferrer">
+                {title} ({publisher})
+              </a>
+            ))}
+          </aside>
         </article>
         <button type="button" aria-label="Fermer" onClick={() => dialog.current?.close()}>
           <svg viewBox="0 0 20 20" aria-hidden="true">

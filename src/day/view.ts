@@ -77,6 +77,7 @@ export function viewOf(day: Day): View {
       day.step === "pump" || (day.pump === "later" && hourOf(day) === 15 && !isTomorrow(day)),
     guard: guardOf(day),
     wind: windOf(day),
+    swept: (day.step === "calm" || day.step === "end") && weather(day).wind !== undefined,
   };
 }
 
