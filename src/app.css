@@ -51,6 +51,15 @@ main {
 .scene[data-ready] canvas {
   opacity: 1;
 }
+/* Gil et les repères apparaissent avec le décor, pas sur le croquis */
+.scene > .decor,
+.scene > .gil {
+  transition: opacity 0.6s;
+}
+.scene:not([data-ready]) > .decor,
+.scene:not([data-ready]) > .gil {
+  opacity: 0;
+}
 
 .corner {
   position: absolute;
@@ -122,7 +131,9 @@ main {
   right: 5vw;
   top: 50%;
   height: min(86vh, 45rem);
-  aspect-ratio: 9 / 18.6;
+  /* une largeur fixée : un mot trop long ne doit jamais agrandir le téléphone */
+  width: calc(min(86vh, 45rem) * 9 / 18.6);
+  container-type: inline-size;
   transform: translateY(-50%) rotate(1.5deg);
   padding: 0.55rem;
   background: var(--ink);
@@ -322,7 +333,7 @@ main {
 }
 .screen.tired h2 {
   margin: auto 0 0.2rem;
-  font-size: 6rem;
+  font-size: min(6rem, 28cqi);
 }
 .screen.tired button {
   min-height: 42%;
@@ -381,7 +392,6 @@ main {
     inset: 50vh 0 0;
     width: auto;
     height: auto;
-    aspect-ratio: auto;
     padding: 0;
     transform: none;
     border-width: 4px 0 0;
@@ -421,17 +431,59 @@ main {
   .haze {
     animation: none;
   }
-  .scene canvas {
+  .scene canvas,
+  .scene > .decor,
+  .scene > .gil {
     transition: none;
   }
 }
 
 /* Les pages à côté de la journée */
 .page {
-  min-height: 100dvh;
+  position: fixed;
+  inset: 0;
+  overflow: hidden auto;
   padding: 1.5rem max(1rem, calc(50vw - 32rem)) 3rem;
   font-size: 1.35rem;
   background: var(--paper);
+  transform-origin: 0 100%;
+}
+.page h1:focus {
+  outline: 0; /* le titre reçoit le focus pour être lu, il ne se clique pas */
+}
+/* La feuille se glisse devant la journée, et repart du même côté */
+.page.arriving {
+  animation: sheet 0.36s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.page.leaving {
+  animation: sheet 0.26s cubic-bezier(0.6, 0, 0.9, 0.5) reverse forwards;
+}
+.page.arriving,
+.page.leaving {
+  box-shadow:
+    0 0 0 5px var(--ink),
+    -14px 0 0 5px #1b1a2e55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page.arriving,
+  .page.leaving {
+    animation-duration: 0s;
+  }
+}
+@keyframes sheet {
+  from {
+    transform: translateX(105%) rotate(4deg);
+  }
+}
+/* Derrière une page, plus rien n'est dessiné */
+.day.covered {
+  visibility: hidden;
+}
+.day.covered * {
+  animation-play-state: paused;
+}
+body:has(> #root > .page.covering) > #loader {
+  visibility: hidden;
 }
 .page > nav a {
   display: inline-block;

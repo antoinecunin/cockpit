@@ -35,7 +35,8 @@ const stump = above(STUMP.x - 0.5, 1, STUMP.z);
 const tent = above(-8.2, 2.4, -5.2);
 
 export const acts = {
-  dawn: { from: above(-6, 5, -12), at: stump, sulkAt: tent },
+  // le matin, il est déjà là
+  dawn: { from: stump, at: stump, sulkAt: tent },
   radio: { at: stump, sulkAt: tent },
   panel: { at: stump, sulkAt: tent },
   rationed: { at: stump, sulkAt: tent },

@@ -323,7 +323,7 @@ const screens: Record<Step, Render> = {
   wet: ({ onNext }) => (
     <Order
       icon="wet"
-      title={"Mouillez\u2011vous"}
+      title="Mouillez-vous"
       text="Tête, nuque, bras."
       action="C'est fait"
       onDone={() => onNext()}

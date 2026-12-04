@@ -25,6 +25,7 @@ const CLICKS = { withinMs: 2500, ruffle: 4, sulk: 6 };
 /** Entre la bulle et sa tête, et autour d'un repère du décor, en pixels. */
 const GAP = 12;
 const MARK = 14;
+const SETTLE_SECONDS = 1.4;
 const SULK_MS = 12_000;
 /** Le menton haut. */
 const SULKING_TILT = -14;
@@ -178,8 +179,8 @@ export function createGil(parent: HTMLElement): Gil {
   let sulkTimer = 0;
 
   const isFlying = () => flight < 1;
-  /** Une page du carnet est ouverte devant le décor. */
-  const isReading = () => document.querySelector("dialog[open]") !== null;
+  /** Une page est ouverte devant le décor. */
+  const isReading = () => document.querySelector("dialog[open], .day[inert]") !== null;
   const isMenuOpen = () => !menu.element.hidden;
   const may = (kind: Kind) => day !== undefined && maySpeak(kind, day.step, prefs);
 
@@ -229,7 +230,7 @@ export function createGil(parent: HTMLElement): Gil {
   const closeLater = (delay: number) => {
     clearTimeout(bubbleTimer);
     bubbleTimer = window.setTimeout(() => {
-      if (bubble.matches(":hover, :focus-within")) closeLater(delay);
+      if (isReading() || bubble.matches(":hover, :focus-within")) closeLater(delay);
       else closeBubble();
     }, delay);
   };
@@ -605,6 +606,16 @@ export function createGil(parent: HTMLElement): Gil {
       bird.classList.toggle("night", next.night === true);
       if (next.from) position.copy(next.from);
       home = { at: next.at, line: remark };
+      if (next.from === next.at) {
+        // déjà posé : il laisse regarder le décor avant de parler
+        stop = home;
+        origin.copy(next.at);
+        flightSeconds = stillness.matches ? 0.001 : SETTLE_SECONDS;
+        flight = 0;
+        bird.classList.remove("flying");
+        settle();
+        return;
+      }
       flyTo(home);
     },
 

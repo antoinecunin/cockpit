@@ -6,8 +6,114 @@
     <meta name="description" content="Une journée dans le désert du Namib, avec un explorateur seul et l'outil qui veille sur lui." />
     <meta name="theme-color" content="#f7eed9" />
     <title>Cockpit</title>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-500-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2" />
+    <!-- Ici et pas dans app.css : le croquis s'affiche avant le reste. La suite est dans src/loader -->
+    <style>
+      #loader {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        color: #1b1a2e;
+        background: #f7eed9;
+      }
+      /* même cadrage que la caméra du matin : le décor vient se peindre sur le croquis */
+      #loader div {
+        position: absolute;
+        left: 50%;
+        height: 100%;
+        aspect-ratio: 1920 / 950;
+        translate: -50%;
+      }
+      #loader svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      #loader i {
+        position: absolute;
+        width: 1.25%;
+        height: 1%;
+        margin: -0.5% 0 0 -0.6%;
+        background: currentColor;
+        border-radius: 45% 60% 60% 45% / 50%;
+        opacity: 0;
+        transition: opacity 0.12s;
+      }
+      #loader i.on {
+        opacity: 1;
+      }
+      #loader p {
+        position: absolute;
+        left: 3vw;
+        bottom: calc(3.5vh + 4rem);
+        margin: 0;
+        padding: 0.2rem 0.6rem 0.3rem 0;
+        background: #f7eed9;
+        font: 700 1.6rem / 1.1 "Barlow Condensed", "Arial Narrow", sans-serif;
+      }
+      @media (max-width: 50rem) {
+        #loader div {
+          left: 61%;
+          top: 7.7vh;
+          height: 36.8vh;
+        }
+        #loader p {
+          left: 0.7rem;
+          bottom: calc(50vh + 4.5rem);
+          font-size: 1.3rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader i {
+          transition: none;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="loader">
+      <div>
+        <svg aria-hidden="true" viewBox="0 0 1920 950" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-700 660Q-300 570 0 522T400 440Q600 398 785 370L870 343Q960 280 1100 190T1230 108Q1310 76 1400 60T1600 15L1665 4Q1690 4 1780 45T1920 125Q2200 280 2700 420" stroke-width="4" />
+          <path d="M870 343Q990 310 1100 258T1300 165 1480 85 1665 4M1685 20q2 34 10 60 26 34 50 60 60 26 105 60l70 22" />
+          <path d="M-700 420Q-200 400 0 355q80-26 145-18 34 12 65 35l55 43q120-6 235-30 100-20 200-17 50-2 85 2" />
+          <path d="M-700 676q700-8 880-4M540 672h30M1130 674q700-6 1570 4" />
+          <path d="M0 290q90-54 205-54 190 16 300 152M40 355q70-38 165-39 130 6 212 80" stroke-width="2" />
+          <g stroke-width="2.5">
+            <path d="M845 415q90-30 145-77M910 460q110-50 190-170M1095 500q40-20 75-120t135-190M1120 335q30-50 85-100M500 522q80-22 215-26M545 560q60-8 150-6M1010 612q100-10 170-76M1560 605q110-40 185-90M1060 640q130-10 205-50M1505 290q16 40 20 100M1375 178l100-92M1325 120l30-48M1365 120l22-46" />
+            <path d="M0 818l130 12 140 6 180-44 110 4M270 836l-12 26L0 880M258 862l130 20 180-4 130-28M568 878l-20 30-250 36M150 920l110-58M1250 720l290 40 260 2 120 36M1540 762l-60 30M1500 870l120 30-100 50M1830 915l90-20M1830 915l-210-15" />
+          </g>
+          <path d="M180 735q8-78 60-120 62-46 135-46 80 0 120 44 42 44 45 112l-14 8q-180 10-346 2zM250 737q-6-110 56-158M520 730q2-100-62-146M380 570l14 72M352 740q-6-96 42-97 46 2 44 97M205 660V408M215 410l82 8-2 42-78-4" stroke-width="4" />
+          <path d="M950 960q16-70-8-92-22-20-62-22l-115 16q-18-18 5-28l110-10q64 4 96 46 26 8 30-32 0-50 30-76 14 2 6 24-18 34-24 92-18 30-10 82" stroke-width="4" />
+        </svg>
+        <i style="left:67.8%;top:9.6%;rotate:127deg;scale:0.45"></i>
+        <i style="left:66.9%;top:10.7%;rotate:128deg;scale:0.49"></i>
+        <i style="left:66.6%;top:12.9%;rotate:129deg;scale:0.52"></i>
+        <i style="left:65.4%;top:14.3%;rotate:131deg;scale:0.56"></i>
+        <i style="left:64.9%;top:16.8%;rotate:133deg;scale:0.59"></i>
+        <i style="left:63.5%;top:18.3%;rotate:136deg;scale:0.63"></i>
+        <i style="left:62.8%;top:21.0%;rotate:138deg;scale:0.66"></i>
+        <i style="left:61.1%;top:22.5%;rotate:141deg;scale:0.70"></i>
+        <i style="left:60.2%;top:25.4%;rotate:144deg;scale:0.74"></i>
+        <i style="left:58.2%;top:26.8%;rotate:147deg;scale:0.77"></i>
+        <i style="left:56.9%;top:29.7%;rotate:150deg;scale:0.81"></i>
+        <i style="left:54.7%;top:30.8%;rotate:152deg;scale:0.84"></i>
+        <i style="left:53.1%;top:33.8%;rotate:153deg;scale:0.88"></i>
+        <i style="left:50.7%;top:34.8%;rotate:154deg;scale:0.91"></i>
+        <i style="left:48.8%;top:38.1%;rotate:154deg;scale:0.95"></i>
+        <i style="left:46.1%;top:39.2%;rotate:154deg;scale:0.99"></i>
+        <i style="left:44.2%;top:42.8%;rotate:153deg;scale:1.02"></i>
+        <i style="left:41.3%;top:44.2%;rotate:151deg;scale:1.06"></i>
+        <i style="left:39.3%;top:48.3%;rotate:150deg;scale:1.09"></i>
+        <i style="left:36.2%;top:50.2%;rotate:148deg;scale:1.13"></i>
+        <i style="left:34.2%;top:54.8%;rotate:147deg;scale:1.16"></i>
+        <i style="left:31.1%;top:56.8%;rotate:146deg;scale:1.20"></i>
+      </div>
+      <p role="status">En route vers le camp…</p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

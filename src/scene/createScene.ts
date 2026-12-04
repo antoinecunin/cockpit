@@ -110,6 +110,8 @@ export interface SceneHandle {
   /** Surligne ces objets, et eux seuls. */
   highlight(objects: Object3D[]): void;
   show(view: View): void;
+  /** Arrête tout calcul. La dernière image reste affichée. */
+  pause(paused: boolean): void;
   dispose(): void;
 }
 
@@ -161,7 +163,11 @@ export async function createScene(
     camera.fov = camera.aspect < 1.2 ? 44 : 34;
     camera.updateProjectionMatrix();
   };
-  const observer = new ResizeObserver(resize);
+  let paused = false;
+  const observer = new ResizeObserver(() => {
+    resize();
+    if (paused) loop(); // changer de taille efface l'image
+  });
   observer.observe(canvas);
   resize();
 
@@ -254,7 +260,7 @@ export async function createScene(
     camera.updateMatrixWorld();
   };
 
-  renderer.setAnimationLoop(() => {
+  const loop = () => {
     timer.update();
     const elapsed = timer.getDelta();
     if (!frozen) watchSpeed(elapsed);
@@ -318,7 +324,8 @@ export async function createScene(
     if (refresh) shadowHour = hour;
     renderer.shadowMap.needsUpdate = refresh && (!still || sunMoved || settled);
     ink.render(camera);
-  });
+  };
+  renderer.setAnimationLoop(loop);
 
   return {
     camera,
@@ -343,6 +350,12 @@ export async function createScene(
     show(next) {
       view = next;
       redraw = true;
+    },
+    pause(next) {
+      paused = next;
+      onVisibility(); // ce temps ne compte ni pour les animations, ni pour mesurer la vitesse
+      redraw = true;
+      renderer.setAnimationLoop(paused ? null : loop);
     },
     dispose() {
       renderer.setAnimationLoop(null);
