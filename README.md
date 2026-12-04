@@ -17,6 +17,7 @@ Vous prenez les décisions, puis vous vivez le jour 38, qui dépend d'elles.
 
 1. Ouvrez le site et cliquez sur « Commencer la journée ». Le téléphone est à droite, ou en bas sur mobile.
 2. Pressé ? Les boutons « Matin, Sortie, Après‑midi, Soir, Nuit, Jour 38 » sautent d'un moment à l'autre.
+   Sur téléphone, ils sont dans « Menu », avec les trois pages.
 3. Ne ratez pas l'**après‑midi** : à 15 h, vous lisez l'écran avec les yeux de quelqu'un d'épuisé, puis l'écran se vide.
    Le bilan compare vos deux temps.
 4. Cliquez sur Gil, le corbeau. Il a un avis.
@@ -90,11 +91,13 @@ Faire revenir une mascotte d'antan : Gil, un corbeau pie, est l'héritier du tro
 3. Cliquez sur un objet du camp, par exemple le 4x4 ou l'arbre mort : il va se poser à côté.
 4. L'après-midi, trompez-vous de bouton, ou ne faites rien un moment : il réagit aussi.
 
+Sur téléphone, il parle en arrivant dans un lieu, pas à chaque étape : son curseur sur « Bavard » le fait parler partout.
+
 Son silence est retenu d'une visite à l'autre, et tout se fait au clavier. Code : `src/gil/`.
 
 ### Ctrl+Alt+Lab
 
-Grelot est le capteur imaginaire de l'explorateur. Ouvrez `#capteur` (« Son capteur », en haut à gauche) :
+Grelot est le capteur imaginaire de l'explorateur. Ouvrez `#capteur` (« Son capteur », en haut à gauche, ou dans « Menu » sur téléphone) :
 ses mesures évoluent en direct, et « Simuler un dépassement » déclenche l'alerte, puis le retour au calme.
 Code : `src/pages/sensor/`.
 
