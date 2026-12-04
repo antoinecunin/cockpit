@@ -49,7 +49,7 @@ describe("planche", () => {
       end({ raid: "postpone", measured: true })
         .cases.slice(6)
         .map((c) => c.image),
-    ).toEqual(["station-finir", "camp-tempete"]);
+    ).toEqual(["station-aube", "camp-tempete"]);
   });
 
   it("montre les vrais temps, et seulement s'ils existent", () => {

@@ -36,6 +36,12 @@ const shots = {
     to: [32.7, 1.75, -39],
     ground: true,
   },
+  "station-aube": {
+    view: { ...camp, place: "beacon", hour: 6.6 },
+    from: [31.7, 1.2, -31.2],
+    to: [32.7, 1.75, -39],
+    ground: true,
+  },
   "station-rentrer": { view: { ...camp, place: "back", hour: 11.3 }, wait: 3700 },
   "fuite-reparer": {
     view: { ...camp, place: "leak", hour: 13, leaking: true },

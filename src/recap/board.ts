@@ -25,7 +25,7 @@ import {
   tarpReady,
   trekBody,
 } from "../day/tomorrow";
-import { DAY, DURATION } from "../mission/stock";
+import { DAY, DURATION, raid } from "../mission/stock";
 
 const nb = " ";
 const decimal = (n: number, digits: number) =>
@@ -42,6 +42,7 @@ export type CaseImage =
   | "panneaux-moi"
   | "marche"
   | "station-finir"
+  | "station-aube"
   | "station-rentrer"
   | "fuite-reparer"
   | "fuite-attendre"
@@ -226,13 +227,19 @@ function gilOn({ pump }: Day): string {
   return "Vous avez sauté des pages. Pas moi.";
 }
 
-/** Ce qu'il a décidé le lendemain, avant le vent. */
+/** La première case du lendemain dit qu'on a changé de jour. */
 function nextMorning(day: Day): Case {
+  const found = beforeWind(day);
+  return { ...found, hour: `Jour${nb}${DAY + 1}, ${found.hour}` };
+}
+
+/** Ce qu'il a décidé le lendemain, avant le vent. */
+function beforeWind(day: Day): Case {
   if (!isAway(day)) {
     const hour = hourText(decided(day).stayed ? 9 : 6);
     if (day.measured) {
       return {
-        image: "station-finir",
+        image: "station-aube",
         hour,
         title: "Je finis mes mesures, au frais.",
         text: windFound(day).replace("Demain", "Aujourd'hui"),
@@ -310,7 +317,13 @@ export function boardOf(day: Day): Board {
   const end = epilogue(day);
   const figures: Figure[] = [
     { value: degrees(bodyPeak(day)), label: "mon corps, au plus chaud" },
-    { value: litres(campWater(day)), label: "d'eau encore au camp" },
+    {
+      value: litres(campWater(day)),
+      label:
+        over && isAway(day)
+          ? `au camp, et ${raid.litres}${nb}L sur le 4x4`
+          : "d'eau encore au camp",
+    },
   ];
   if (day.morningReflex !== undefined) {
     figures.push({ value: `${day.morningReflex}${nb}ms`, label: "pour réagir, le matin" });
