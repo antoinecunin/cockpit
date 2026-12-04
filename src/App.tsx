@@ -56,7 +56,6 @@ export function App({ day, setDay, paused }: Props) {
   }, [day.step, paused, open, setDay]);
 
   return (
-    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: Échap ferme aussi le menu
     <main
       className={open ? "open" : undefined}
       onKeyDown={(e) => open && e.key === "Escape" && closeMenu()}
