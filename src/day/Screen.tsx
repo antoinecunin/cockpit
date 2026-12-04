@@ -405,7 +405,7 @@ const tones: Partial<Record<Step, string>> = {
 };
 
 /** Un double-clic ne doit pas répondre à un écran qu'on n'a pas encore lu. */
-const UNREAD_MS = 600;
+const UNREAD_MS = 250;
 
 /**
  * Un écran qui vient d'arriver. Il ignore d'abord les clics, et ne colore pas la réponse
