@@ -15,6 +15,23 @@ function collectErrors(page: Page): string[] {
   return errors;
 }
 
+test("un double-clic ne répond pas à l'écran suivant", async ({ page }) => {
+  await page.goto("/");
+  await tool(page).getByRole("button", { name: "Commencer la journée" }).dblclick();
+  await page.waitForTimeout(400);
+  await expect(tool(page).getByRole("heading", { name: "Sac prêt, sauf la radio." })).toBeVisible();
+});
+
+test("recharger la page garde la partie, une graine en ouvre une autre", async ({ page }) => {
+  await page.goto("/");
+  await press(page, "Commencer la journée");
+  await press(page, /L'allumer 2 h par jour/);
+  await page.reload();
+  await expect(tool(page).getByText("Du sable couvre les panneaux.")).toBeVisible();
+  await page.goto("/?graine=7");
+  await expect(tool(page).getByRole("heading", { name: "Partez avant 8 h." })).toBeVisible();
+});
+
 test("la journée se joue du matin au bilan", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors = collectErrors(page);

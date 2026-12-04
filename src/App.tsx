@@ -53,6 +53,7 @@ export function App({ day, setDay, paused }: Props) {
       <SceneView view={viewOf(day)} act={actOf(day)} day={day} paused={paused} />
       <div className="corner">
         <header className="caption" aria-live="polite">
+          {day.step === "dawn" && <p className="name">Cockpit</p>}
           <h1>{title}</h1>
           <p>{text}</p>
         </header>

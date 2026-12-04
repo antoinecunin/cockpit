@@ -105,7 +105,7 @@ const screens: Record<Step, Render> = {
       <p>Aujourd'hui : aller à la station météo, pour savoir si le vent permet de partir demain.</p>
       <dl className="figures">
         <Figure value={litres(water.left)} label="eau au camp" />
-        <Figure value={`${food.daysLeft} jours`} label={`à manger, il en faut ${DAYS_LEFT}`} />
+        <Figure value={`${food.daysLeft} jours`} label={`de vivres, pour ${DAYS_LEFT}`} />
         <Figure value="47 °C" label="cet après-midi" alert />
         <Figure value="35 min" label="de marche" />
       </dl>
@@ -391,12 +391,38 @@ const tones: Partial<Record<Step, string>> = {
   storm: "tired",
 };
 
+/** Un double-clic ne doit pas répondre à un écran qu'on n'a pas encore lu. */
+const UNREAD_MS = 600;
+
+/**
+ * Un écran qui vient d'arriver. Il ignore d'abord les clics, et ne colore pas la réponse
+ * qui apparaît sous une souris immobile : elle aurait l'air conseillée.
+ */
+function Fresh({ tone, children }: { tone: string; children: ReactNode }) {
+  const [unread, setUnread] = useState(true);
+  const [still, setStill] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setUnread(false), UNREAD_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div
+      className={["screen", tone, unread && "unread", still && "still"].filter(Boolean).join(" ")}
+      onPointerMove={(e) => {
+        if (still && (e.movementX || e.movementY)) setStill(false);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** L'écran de l'outil à l'étape en cours. */
 export function Screen({ day, onNext }: Props) {
   const render = screens[day.step];
   return (
-    <div className={`screen ${tones[day.step] ?? ""}`} key={day.step}>
+    <Fresh key={day.step} tone={tones[day.step] ?? ""}>
       {render({ day, onNext })}
-    </div>
+    </Fresh>
   );
 }

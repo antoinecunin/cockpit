@@ -75,6 +75,18 @@ main {
   padding: 0.55rem 0.95rem 0.7rem;
   font-size: 1.35rem;
 }
+.caption .name {
+  width: fit-content;
+  margin: 0 0 0.35rem;
+  padding: 0.05rem 0.5rem 0.1rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--sun);
+  background: var(--ink);
+}
+.caption p {
+  text-wrap: balance;
+}
 .caption h1 {
   font-size: 2rem;
   font-weight: 700;
@@ -304,8 +316,11 @@ main {
   font-size: 1.15rem;
   font-weight: 500;
 }
+.screen.unread button {
+  pointer-events: none;
+}
 @media (hover: hover) {
-  .screen .choice:hover {
+  .screen:not(.still) .choice:hover {
     background: var(--sun);
   }
 }
@@ -427,7 +442,7 @@ main {
   background: #120808;
 }
 @media (hover: hover) {
-  .screen.night .choice:hover {
+  .screen.night:not(.still) .choice:hover {
     background: #4a1812;
   }
 }
@@ -454,6 +469,11 @@ main {
   }
   .caption h1 {
     font-size: 1.45rem;
+  }
+  .caption .name {
+    float: right;
+    margin: 0 0 0 0.6rem;
+    font-size: 1.1rem;
   }
   .hours {
     left: 0.7rem;

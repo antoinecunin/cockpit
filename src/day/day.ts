@@ -153,6 +153,8 @@ const CLEANING_HOURS = 0.5;
 const EXTRA_HOURS = 0.5;
 const PUMP = 13;
 const REPAIR_HOURS = 1;
+/** La fuite attend, mais il faut sortir vider le seau. */
+const BUCKET_HOURS = 0.5;
 /** Au-delà, une nuit ne suffit pas à récupérer. */
 const PEAK_LIMIT = 38.35;
 /** Litres perdus selon qu'on répare la fuite tout de suite ou le soir. */
@@ -187,13 +189,19 @@ export const returnHour = (day: Day) => alertHour(day) + (day.stayed ? EXTRA_HOU
 export function activities(day: Day): Activity[] {
   const back = returnHour(day);
   const camp = back + WALK_HOURS;
-  const repaired = PUMP + (day.pump === "now" ? REPAIR_HOURS : 0);
   return [
     ...untilBeacon(day, back),
     { from: back, to: camp, watts: 380, shade: false },
     { from: camp, to: PUMP, watts: 125, shade: true },
-    { from: PUMP, to: repaired, watts: 300, shade: false },
-    { from: repaired, to: 15, watts: 125, shade: true },
+    ...(day.pump === "now"
+      ? [
+          { from: PUMP, to: PUMP + REPAIR_HOURS, watts: 400, shade: false },
+          { from: PUMP + REPAIR_HOURS, to: 15, watts: 125, shade: true },
+        ]
+      : [
+          { from: PUMP, to: 15 - BUCKET_HOURS, watts: 125, shade: true },
+          { from: 15 - BUCKET_HOURS, to: 15, watts: 250, shade: false },
+        ]),
     { from: 15, to: 16, watts: 105, shade: true, cooling: true },
     { from: 16, to: 24, watts: 110, shade: true },
   ];

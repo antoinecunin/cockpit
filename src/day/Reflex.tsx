@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const TRIES = 3;
+/** Personne ne réagit plus vite : il a touché au hasard. */
+const FASTEST_MS = 100;
 
 type Phase = "ready" | "waiting" | "go" | "early";
 
@@ -34,7 +36,9 @@ export function Reflex({ title, note, action, onDone }: Props) {
   const touch = () => {
     if (phase === "waiting") setPhase("early");
     else if (phase === "go") {
-      setTimes([...times, Math.round(performance.now() - shownAt.current)]);
+      const time = Math.round(performance.now() - shownAt.current);
+      if (time < FASTEST_MS) return setPhase("early");
+      setTimes([...times, time]);
       setPhase("ready");
     } else setPhase("waiting");
   };

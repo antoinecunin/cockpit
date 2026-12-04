@@ -91,7 +91,7 @@ const remarks: Partial<Record<Step, Phrase[]>> = {
   ],
   beacon: [
     heat,
-    { text: "Trois heures pour mesurer le vent. Moi, je lève une plume." },
+    { text: "Toute une matinée pour mesurer le vent. Moi, je lève une plume." },
     {
       when: (d) => d.cleaner === "guard",
       text: "Au camp, les panneaux sont propres. Ici, il n'y a que ce rocher, et il est pris.",
@@ -172,7 +172,7 @@ const remarks: Partial<Record<Step, Phrase[]>> = {
   signs: [{ text: "Moi non plus, je ne suis pas sûr. Mais je me suis posé." }],
   measures: [{ text: "Jour de repos. Il est debout avant le soleil." }],
   reading: [
-    { text: "Trois heures hier, une demi-heure ce matin. Tout ça pour demander l'heure au vent." },
+    { text: "Une matinée hier, une demi-heure ce matin. Tout ça pour demander l'heure au vent." },
   ],
   crates: [{ text: "Elle a pris ma caisse. Je ne vais pas discuter." }],
   tidy: [

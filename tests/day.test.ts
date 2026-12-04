@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  activities,
   advance,
   advice,
   alertHour,
@@ -18,6 +19,7 @@ import { epilogue, eve } from "../src/day/epilogue";
 import { stopHour, tarpReady, trekBody } from "../src/day/tomorrow";
 import { viewOf } from "../src/day/view";
 import { seedIn, weatherOf } from "../src/day/weather";
+import { BODY_ALERT, bodyTemperature } from "../src/mission/body";
 
 /** Les étapes jouées jusqu'à la fin, à partir de `day`. */
 function played(day: Day): Step[] {
@@ -88,6 +90,16 @@ describe("journée", () => {
     const now = bodyPeak({ ...newDay, pump: "now" });
     expect(now).toBeGreaterThanOrEqual(bodyPeak({ ...newDay, pump: "later" }));
     expect(leakLitres.later).toBeGreaterThan(leakLitres.now);
+  });
+
+  it("les quatre façons de jouer la chaleur donnent quatre maximums, et l'alerte de 15 h", () => {
+    const days = [false, true].flatMap((stayed) =>
+      (["now", "later"] as const).map((pump): Day => ({ ...newDay, stayed, pump })),
+    );
+    expect(new Set(days.map((day) => bodyPeak(day).toFixed(1))).size).toBe(4);
+    for (const day of days) {
+      expect(bodyTemperature(activities(day), 15)).toBeGreaterThanOrEqual(BODY_ALERT);
+    }
   });
 
   it("conseille d'attendre si les réflexes sont restés lents", () => {
