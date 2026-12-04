@@ -4,6 +4,7 @@ import { Screen } from "./day/Screen";
 import { story } from "./day/story";
 import { actOf, travelOf, viewOf } from "./day/view";
 import { SceneView } from "./SceneView";
+import { useSound } from "./sound/useSound";
 
 const chapters: { label: string; from: Step }[] = [
   { label: "Matin", from: "dawn" },
@@ -33,6 +34,14 @@ export function App({ day, setDay, paused }: Props) {
     setOpen(false);
     menu.current?.focus();
   };
+  // téléphone tourné : le bouton qui ferme le menu n'est plus là
+  useEffect(() => {
+    const narrow = matchMedia("(max-width: 50rem)");
+    const close = () => setOpen(false);
+    narrow.addEventListener("change", close);
+    return () => narrow.removeEventListener("change", close);
+  }, []);
+  const sound = useSound(day, paused || open);
   const next = (choices?: Choices) => setDay((d) => advance(d, choices));
 
   // un trajet se termine tout seul ; sans animations, c'est le visiteur qui avance
@@ -84,6 +93,9 @@ export function App({ day, setDay, paused }: Props) {
           <a href="#capteur">Son capteur</a>
           <a href="#equipe">Son équipe</a>
           <a href="#sources">Tiré du réel</a>
+          <button type="button" onClick={sound.toggle}>
+            {sound.on ? "Couper" : "Activer"} le son
+          </button>
         </nav>
       </div>
       <section className="phone" aria-label="Outil de l'explorateur">

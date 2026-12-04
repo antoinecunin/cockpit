@@ -103,3 +103,29 @@ test("une URL inconnue renvoie l'application", async ({ page }) => {
   await page.goto("/une/page/quelconque");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
+
+test("le son est coupé, puis s'active et se coupe à la demande", async ({ page }) => {
+  await page.addInitScript(() => {
+    const opened: AudioContext[] = [];
+    Object.assign(window, { opened });
+    window.AudioContext = class extends AudioContext {
+      constructor() {
+        super();
+        opened.push(this);
+      }
+    };
+  });
+  const states = () =>
+    page.evaluate(() =>
+      (window as unknown as { opened: AudioContext[] }).opened.map((c) => c.state),
+    );
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Jour 37 sur 121" })).toBeVisible();
+  expect(await states()).toEqual([]);
+  await openMenu(page);
+  await page.getByRole("button", { name: "Activer le son" }).click();
+  await expect.poll(states).toEqual(["running"]);
+  await openMenu(page);
+  await page.getByRole("button", { name: "Couper le son" }).click();
+  await expect.poll(states).toEqual(["closed"]);
+});

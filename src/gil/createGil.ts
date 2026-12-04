@@ -7,7 +7,7 @@ import { createPicker, helpFor, hesitations, nag, remarksFor, storiesFor } from 
 import { button, createMenu } from "./menu";
 import { isExhausted, type Kind, loadPrefs, maySpeak, type Prefs, savePrefs } from "./prefs";
 import type { Act, Line, Stop } from "./script";
-import { signals } from "./signals";
+import { signalCaw, signals } from "./signals";
 
 /** Écran étroit, comme dans `app.css` : la place manque, il parle moins. */
 const narrow = matchMedia("(max-width: 50rem)");
@@ -226,6 +226,7 @@ export function createGil(parent: HTMLElement): Gil {
 
   const setPrefs = (change: Partial<Prefs>) => {
     prefs = { ...prefs, ...change };
+    if (change.silent) clippy = false;
     savePrefs(prefs);
     menu.show(prefs, clippy, narrow.matches);
     settle();
@@ -358,6 +359,7 @@ export function createGil(parent: HTMLElement): Gil {
       talk(next.text, manner, hasMore);
       return;
     }
+    signalCaw();
     letter("Kraa !");
     bird.classList.add("talking");
     cryTimer = window.setTimeout(() => talk(next.text, manner, hasMore), CRY_MS);
@@ -422,6 +424,7 @@ export function createGil(parent: HTMLElement): Gil {
   const ruffle = () => {
     closeBubble();
     closeMenu();
+    signalCaw();
     letter("KRAAA !", 1000);
     replay(bird, "ruffled");
     clearTimeout(ruffleTimer);
