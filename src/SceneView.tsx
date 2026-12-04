@@ -105,6 +105,7 @@ async function start(
     gil.dispose();
     throw error;
   } finally {
+    serve(MODEL);
     URL.revokeObjectURL(modelUrl);
   }
 }
