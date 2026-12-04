@@ -9,6 +9,7 @@ import {
   effort,
   isNight,
   minutesPerSecond,
+  PITCH,
   reading,
   run,
   type Sensor,
@@ -64,10 +65,7 @@ export default function SensorPage({ day }: PageProps) {
     <main className="grelot" data-level={level}>
       <header>
         <h1>Grelot</h1>
-        <p>
-          Le petit capteur que l'explorateur porte sur la poitrine. Quand son corps chauffe trop, il
-          vibre.
-        </p>
+        <p>{PITCH}</p>
       </header>
 
       <section className="live" aria-label="Grelot en direct">

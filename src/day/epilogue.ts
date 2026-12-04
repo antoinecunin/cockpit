@@ -1,10 +1,14 @@
 import { water } from "../mission/stock";
-import { at, type Day, decided, isAway, isSheltered, knowsWind, weather } from "./day";
+import { at, type Day, decided, isAway, isSheltered, isTomorrow, knowsWind, weather } from "./day";
 import { isCampSandy, kilometres } from "./tomorrow";
 
 const nb = " ";
 const numbers: Record<number, string> = { 3: "Trois", 4: "Quatre", 5: "Cinq" };
 const stormLength = (day: Day) => `${numbers[weather(day).lasts]} heures`;
+
+/** Ce qui vient après un bilan. */
+export const nextLabel = (day: Day) =>
+  isTomorrow(day) ? "Essayer d'autres choix" : "Vivre le lendemain";
 
 /** Le soir du jour 37 : ce qui est prévu, sans raconter la suite. */
 export function eve(day: Day): string {

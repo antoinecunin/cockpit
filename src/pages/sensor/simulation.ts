@@ -3,6 +3,9 @@ import { type Activity, BODY_ALERT, BODY_REST } from "../../mission/body";
 import { airTemperature, WALKING_WATTS, wbgt } from "../../mission/climate";
 import { SUNRISE, SUNSET } from "../../mission/sun";
 
+export const PITCH =
+  "Le petit capteur que l'explorateur porte sur la poitrine. Quand son corps chauffe trop, il vibre.";
+
 /** Le capteur simulé : ce que vit l'explorateur, et ce que Grelot en mesure. */
 export interface Sensor {
   /** Heure simulée, de 0 à 24. */

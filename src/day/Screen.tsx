@@ -3,7 +3,6 @@ import { signalMistake } from "../gil/signals";
 import { BODY_ALERT, bodyTemperature } from "../mission/body";
 import { airTemperature } from "../mission/climate";
 import { DAYS_LEFT, food, raid, water } from "../mission/stock";
-import { Recap } from "../recap/Recap";
 import {
   activities,
   advice,
@@ -40,39 +39,45 @@ function useElapsed(): () => number {
   return () => Math.round(performance.now() - start.current);
 }
 
-/** L'écran de tous les jours, vu avec les yeux d'une personne épuisée. */
+/** L'écran de tous les jours, trop chargé pour une personne épuisée. */
+export const crowded = {
+  notice: "Vous êtes épuisé : on simule votre vue. Trouvez comment vous rafraîchir.",
+  answer: "Aller à l'ombre",
+  menu: ["Historique", "Synchroniser", "Aller à l'ombre", "Carte", "Réglages"],
+  figures: (day: Day): [value: string, label: string][] => [
+    [degrees(airTemperature(15)), "dans l'air"],
+    [degrees(bodyTemperature(activities(day), 15), 1), "votre corps"],
+    [litres(water.left - leakLitres.now), "eau au camp"],
+    [`${food.daysLeft} jours`, "de vivres"],
+  ],
+};
+
+/** Le même, vu avec ses yeux. */
 function Blurred({ day, onNext }: Props) {
   const elapsed = useElapsed();
   const [wrong, setWrong] = useState("");
-  const body = bodyTemperature(activities(day), 15);
   const mistake = (name: string) => {
     setWrong(name);
     signalMistake();
   };
-  const others = ["Historique", "Synchroniser", "Carte", "Réglages"];
   return (
     <>
-      <p className="notice">
-        Vous êtes épuisé : on simule votre vue. Trouvez comment vous rafraîchir.
-      </p>
+      <p className="notice">{crowded.notice}</p>
       <div className="haze">
         <dl className="figures">
-          <Figure value={degrees(airTemperature(15))} label="dans l'air" />
-          <Figure value={degrees(body, 1)} label="votre corps" />
-          <Figure value={litres(water.left - leakLitres.now)} label="eau au camp" />
-          <Figure value={`${food.daysLeft} jours`} label="de vivres" />
+          {crowded.figures(day).map(([value, label]) => (
+            <Figure key={label} value={value} label={label} />
+          ))}
         </dl>
         <div className="menu">
-          {others.slice(0, 2).map((name) => (
-            <button key={name} type="button" onClick={() => mistake(name)}>
-              {name}
-            </button>
-          ))}
-          <button type="button" onClick={() => onNext({ normalScreen: elapsed() })}>
-            Aller à l'ombre
-          </button>
-          {others.slice(2).map((name) => (
-            <button key={name} type="button" onClick={() => mistake(name)}>
+          {crowded.menu.map((name) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() =>
+                name === crowded.answer ? onNext({ normalScreen: elapsed() }) : mistake(name)
+              }
+            >
               {name}
             </button>
           ))}
@@ -83,22 +88,22 @@ function Blurred({ day, onNext }: Props) {
   );
 }
 
+export const firstOrder = {
+  icon: "shade",
+  title: "À l'ombre",
+  text: "Sous la bâche. Asseyez-vous.",
+  action: "J'y suis",
+} as const;
+
 function FirstOrder({ onNext }: Pick<Props, "onNext">) {
   const elapsed = useElapsed();
-  return (
-    <Order
-      icon="shade"
-      title="À l'ombre"
-      text="Sous la bâche. Asseyez-vous."
-      action="J'y suis"
-      onDone={() => onNext({ simpleScreen: elapsed() })}
-    />
-  );
+  return <Order {...firstOrder} onDone={() => onNext({ simpleScreen: elapsed() })} />;
 }
 
 export type Render = (props: Props) => ReactNode;
 
-const screens: Record<Step, Render> = {
+/** Les écrans de la journée. Les deux bilans sont dans `Phone.tsx` : ils dessinent une image. */
+export const screens: Record<Exclude<Step, "recap" | "end">, Render> = {
   dawn: ({ day, onNext }) => (
     <>
       <Status hour={hourOf(day)} />
@@ -395,11 +400,10 @@ const screens: Record<Step, Render> = {
       </button>
     </>
   ),
-  recap: ({ day, onNext }) => <Recap day={day} onNext={() => onNext()} />,
   ...tomorrowScreens,
 };
 
-const tones: Partial<Record<Step, string>> = {
+export const tones: Partial<Record<Step, string>> = {
   beacon: "hot",
   shade: "tired",
   wet: "tired",
@@ -408,39 +412,3 @@ const tones: Partial<Record<Step, string>> = {
   sleep: "night",
   storm: "tired",
 };
-
-/** Un double-clic ne doit pas répondre à un écran qu'on n'a pas encore lu. */
-const UNREAD_MS = 250;
-
-/**
- * Un écran qui vient d'arriver. Il ignore d'abord les clics, et ne colore pas la réponse
- * qui apparaît sous une souris immobile : elle aurait l'air conseillée.
- */
-function Fresh({ tone, children }: { tone: string; children: ReactNode }) {
-  const [unread, setUnread] = useState(true);
-  const [still, setStill] = useState(true);
-  useEffect(() => {
-    const timer = setTimeout(() => setUnread(false), UNREAD_MS);
-    return () => clearTimeout(timer);
-  }, []);
-  return (
-    <div
-      className={["screen", tone, unread && "unread", still && "still"].filter(Boolean).join(" ")}
-      onPointerMove={(e) => {
-        if (still && (e.movementX || e.movementY)) setStill(false);
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-/** L'écran de l'outil à l'étape en cours. */
-export function Screen({ day, onNext }: Props) {
-  const render = screens[day.step];
-  return (
-    <Fresh key={day.step} tone={tones[day.step] ?? ""}>
-      {render({ day, onNext })}
-    </Fresh>
-  );
-}

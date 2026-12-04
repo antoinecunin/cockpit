@@ -5,6 +5,7 @@ import {
   type Day,
   departure,
   hourOf,
+  isAway,
   isTomorrow,
   leakLitres,
   returnHour,
@@ -19,6 +20,13 @@ export const CUT = 12;
 const BACK = 19.35;
 const MORNING_CALL = 6.35;
 const DISTRESS = 15;
+
+export const LEAD =
+  "Elle est à des milliers de kilomètres. Elle ne voit que ce que le téléphone lui envoie.";
+
+/** Quand l'équipe ne reçoit rien. */
+export const silence = (day: Day) =>
+  isTomorrow(day) && isAway(day) ? "Rien. Radio éteinte." : "Rien. Réseau coupé.";
 
 /** Arrêtée au moment où le message de secours vient de passer. */
 export const sampleDay: Day = {

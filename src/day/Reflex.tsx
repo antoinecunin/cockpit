@@ -4,6 +4,9 @@ const TRIES = 3;
 /** Personne ne réagit plus vite : il a touché au hasard. */
 const FASTEST_MS = 100;
 
+/** Le test ne compte pas si on ne veut pas le faire. */
+export const SKIP = "Passer le test";
+
 type Phase = "ready" | "waiting" | "go" | "early";
 
 interface Props {
@@ -71,7 +74,7 @@ export function Reflex({ title, note, action, onDone }: Props) {
         {label}
       </button>
       <button type="button" className="quiet" onClick={() => onDone()}>
-        Passer le test
+        {SKIP}
       </button>
     </>
   );

@@ -40,6 +40,16 @@ export const steps = [
 ] as const;
 export type Step = (typeof steps)[number];
 
+/** Les moments de la journée, pour aller de l'un à l'autre. */
+export const chapters: { label: string; from: Step }[] = [
+  { label: "Matin", from: "dawn" },
+  { label: "Sortie", from: "walk" },
+  { label: "Après-midi", from: "pump" },
+  { label: "Soir", from: "evening" },
+  { label: "Nuit", from: "snake" },
+  { label: "Jour 38", from: "sunrise" },
+];
+
 /** Ce que le visiteur a décidé ou mesuré. Vide tant qu'il n'y est pas passé. */
 export interface Choices {
   /** Un panneau pliant en plus dans le sac, ou la radio allumée deux heures par jour. */

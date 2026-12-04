@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { type Day, isTomorrow } from "../day/day";
-import { epilogue, eve } from "../day/epilogue";
+import { epilogue, eve, nextLabel } from "../day/epilogue";
 import { boardOf, inWords, whatIf } from "./board";
 import { drawBoard } from "./draw";
 import "./recap.css";
@@ -77,12 +77,12 @@ export function Recap({ day, onNext }: Props) {
         <>
           <p className="what-if">{whatIf(day)} La prochaine fois, le vent aussi peut changer.</p>
           <button type="button" className="replay" onClick={onNext}>
-            Essayer d'autres choix
+            {nextLabel(day)}
           </button>
         </>
       ) : (
         <button type="button" onClick={onNext}>
-          Vivre le lendemain
+          {nextLabel(day)}
         </button>
       )}
       {image &&

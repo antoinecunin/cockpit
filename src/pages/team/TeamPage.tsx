@@ -1,9 +1,9 @@
-import { dayNumber, decided, hourOf, isAway, isTomorrow } from "../../day/day";
+import { dayNumber, decided, hourOf, isTomorrow } from "../../day/day";
 import { Fold } from "../../Fold";
 import { raid } from "../../mission/stock";
 import type { PageProps } from "../../Root";
 import "./team.css";
-import { at, CUT, moments, notStarted, sampleDay, situation } from "./watch";
+import { at, CUT, LEAD, moments, notStarted, sampleDay, silence, situation } from "./watch";
 
 const elsewhere = [
   {
@@ -46,13 +46,10 @@ export default function TeamPage({ day: played }: PageProps) {
   const past = moments(day);
   const tomorrow = isTomorrow(day);
   const { radio } = tomorrow ? decided(day) : day;
-  const silence = tomorrow && isAway(day) ? "Rien. Radio éteinte." : "Rien. Réseau coupé.";
   return (
     <main className="team">
       <h1>Pendant ce temps, l'équipe</h1>
-      <p className="lead">
-        Elle est à des milliers de kilomètres. Elle ne voit que ce que le téléphone lui envoie.
-      </p>
+      <p className="lead">{LEAD}</p>
       {sample && (
         <p className="sample">
           Votre journée n'a pas commencé. Voici une journée d'exemple, arrêtée à {at(hourOf(day))}.
@@ -91,7 +88,7 @@ export default function TeamPage({ day: played }: PageProps) {
                 className={!team || (!tomorrow && hour > CUT && hour < 19) ? "cut" : undefined}
               >
                 <th scope="row">{at(hour)}</th>
-                <td className={alert ? "received alert" : "received"}>{team ?? silence}</td>
+                <td className={alert ? "received alert" : "received"}>{team ?? silence(day)}</td>
                 <td>{there}</td>
               </tr>
             ))}

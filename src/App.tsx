@@ -1,19 +1,10 @@
 import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from "react";
-import { advance, type Choices, type Day, goTo, type Step, steps } from "./day/day";
-import { Screen } from "./day/Screen";
+import { advance, type Choices, chapters, type Day, goTo, type Step, steps } from "./day/day";
+import { Phone } from "./day/Phone";
 import { story } from "./day/story";
 import { actOf, travelOf, viewOf } from "./day/view";
 import { SceneView } from "./SceneView";
 import { useSound } from "./sound/useSound";
-
-const chapters: { label: string; from: Step }[] = [
-  { label: "Matin", from: "dawn" },
-  { label: "Sortie", from: "walk" },
-  { label: "Après-midi", from: "pump" },
-  { label: "Soir", from: "evening" },
-  { label: "Nuit", from: "snake" },
-  { label: "Jour 38", from: "sunrise" },
-];
 
 interface Props {
   day: Day;
@@ -99,7 +90,7 @@ export function App({ day, setDay, paused }: Props) {
         </nav>
       </div>
       <section className="phone" aria-label="Outil de l'explorateur">
-        <Screen day={day} onNext={next} />
+        <Phone day={day} onNext={next} />
       </section>
       <nav className="hours" aria-label="Moments de la journée">
         {chapters.map((c) => (

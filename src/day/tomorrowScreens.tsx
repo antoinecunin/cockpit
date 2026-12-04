@@ -1,7 +1,6 @@
 import { BODY_ALERT } from "../mission/body";
 import { airTemperature } from "../mission/climate";
 import { raid } from "../mission/stock";
-import { Recap } from "../recap/Recap";
 import {
   at,
   type Day,
@@ -278,5 +277,4 @@ export const tomorrowScreens = {
       </button>
     </>
   ),
-  end: ({ day, onNext }) => <Recap day={day} onNext={() => onNext()} />,
 } satisfies Partial<Record<Step, Render>>;
