@@ -98,7 +98,7 @@ main {
   gap: 0.4rem;
   margin-top: 0.4rem;
 }
-.pages :is(a, button) {
+.pages a {
   display: flex;
   align-items: center;
   min-height: 2.2rem;
@@ -112,26 +112,69 @@ main {
   border: 0;
   pointer-events: auto;
 }
-.pages :is(a, button):hover {
+.pages a:hover {
   color: var(--ink);
   background: var(--sun);
 }
 
-.hours {
+/* En bas à gauche, discrets : le son, puis les raccourcis vers les chapitres */
+.sound {
   position: absolute;
   left: 3vw;
   bottom: 3.5vh;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: var(--paper);
+  border: 3px solid;
+  border-radius: 50%;
+}
+.sound svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.sound .horn {
+  fill: currentColor;
+  stroke-linejoin: round;
+}
+.sound span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hours {
+  position: absolute;
+  left: calc(3vw + 3.4rem);
+  bottom: 3.5vh;
   display: flex;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 .hours button {
   min-height: 2.75rem;
-  padding: 0 0.8rem;
-  font-size: 1.15rem;
+  padding: 0 0.7rem;
+  font-size: 1.1rem;
   font-weight: 600;
   white-space: nowrap;
   background: var(--paper);
   border: 3px solid var(--ink);
+}
+.hours .jump {
+  min-height: 2.2rem;
+  align-self: center;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.hours:not(.shown) .chapter {
+  display: none;
 }
 .hours button[aria-pressed="true"] {
   background: var(--ink);
@@ -502,7 +545,8 @@ main.missing {
     z-index: 2;
   }
   .pages,
-  .hours {
+  .hours,
+  .sound {
     display: none;
   }
 
@@ -523,24 +567,54 @@ main.missing {
     background: var(--paper);
     pointer-events: auto;
   }
-  .open :is(.hours, .pages) {
+  .open :is(.hours, .pages, .sound) {
     position: absolute;
     z-index: 2;
     inset: 6rem 0.7rem auto;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
     gap: 0.6rem;
     margin: 0;
   }
-  .open .pages {
-    top: 18.4rem;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  }
-  .hours button,
-  .pages :is(a, button) {
+  .pages a {
     min-height: 3.3rem;
     justify-content: center;
     font-size: 1.35rem;
+  }
+  .open .hours {
+    top: 18.6rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+  }
+  .open .hours::before {
+    content: "Raccourcis";
+    grid-column: 1 / -1;
+    font-size: 1.1rem;
+  }
+  .hours .jump {
+    display: none;
+  }
+  .hours:not(.shown) .chapter {
+    display: block;
+    border-width: 2px;
+  }
+  .open .sound {
+    top: 28rem;
+    grid-auto-flow: column;
+    justify-content: start;
+    width: fit-content;
+    height: auto;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    background: none;
+    border: 0;
+  }
+  .sound span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
   }
 
   .phone {

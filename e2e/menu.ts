@@ -2,10 +2,12 @@ import { expect, type Page } from "@playwright/test";
 
 const button = (page: Page) => page.getByRole("button", { name: "Menu", exact: true });
 
-/** Sur téléphone, les chapitres et les pages sont rangés dans un menu. */
+/** Les chapitres sont repliés ; sur téléphone, les pages aussi. */
 export async function openMenu(page: Page) {
   await expect(page.locator(".menu-button")).toBeAttached();
-  if (await button(page).isVisible()) await button(page).click();
+  if (await button(page).isVisible()) return button(page).click();
+  const jump = page.getByRole("button", { name: "Raccourcis" });
+  if ((await jump.getAttribute("aria-expanded")) === "false") await jump.click();
 }
 
 export const chapter = (page: Page, name: string) =>

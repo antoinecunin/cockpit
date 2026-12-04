@@ -30,6 +30,9 @@ export function App({ day, setDay, paused }: Props) {
   // sur téléphone, les chapitres et les pages se rangent derrière un bouton
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
+  // sur grand écran, les chapitres sont des raccourcis : repliés tant qu'on ne les demande pas
+  const [jumping, setJumping] = useState(false);
+  const jump = useRef<HTMLButtonElement>(null);
   const closeMenu = () => {
     setOpen(false);
     menu.current?.focus();
@@ -93,29 +96,49 @@ export function App({ day, setDay, paused }: Props) {
           <a href="#capteur">Son capteur</a>
           <a href="#equipe">Son équipe</a>
           <a href="#sources">Tiré du réel</a>
-          <button type="button" onClick={sound.toggle}>
-            {sound.on ? "Couper" : "Activer"} le son
-          </button>
         </nav>
       </div>
       <section className="phone" aria-label="Outil de l'explorateur">
         <Screen day={day} onNext={next} />
       </section>
-      <nav className="hours" aria-label="Moments de la journée">
+      <nav className={jumping ? "hours shown" : "hours"} aria-label="Moments de la journée">
+        <button
+          type="button"
+          className="jump"
+          aria-expanded={jumping}
+          ref={jump}
+          onClick={() => setJumping(!jumping)}
+        >
+          Raccourcis
+        </button>
         {chapters.map((c) => (
           <button
             key={c.from}
             type="button"
+            className="chapter"
             aria-pressed={c === chapter}
             onClick={() => {
               setDay(goTo(day, c.from));
               if (open) closeMenu();
+              if (jumping) {
+                setJumping(false);
+                jump.current?.focus();
+              }
             }}
           >
             {c.label}
           </button>
         ))}
       </nav>
+      <button type="button" className="sound" onClick={sound.toggle}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path className="horn" d="M3 9.5v5h4l5.5 4.5v-14L7 9.5Z" />
+          <path
+            d={sound.on ? "M16 9a4.2 4.2 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" : "m16 9.5 5 5m0-5-5 5"}
+          />
+        </svg>
+        <span>{sound.on ? "Couper" : "Activer"} le son</span>
+      </button>
     </main>
   );
 }
