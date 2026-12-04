@@ -102,8 +102,10 @@ export function Root() {
   useEffect(() => {
     if (!asked) return;
     return () => {
-      // au même endroit qu'en partant
-      behind.current?.querySelector<HTMLElement>(`a[href="#${asked}"]`)?.focus();
+      // au même endroit qu'en partant : le lien, ou le menu où il est rangé
+      const link = behind.current?.querySelector<HTMLElement>(`a[href="#${asked}"]`);
+      const menu = behind.current?.querySelector<HTMLElement>(".menu-button");
+      (link?.offsetParent ? link : menu)?.focus();
     };
   }, [asked]);
 

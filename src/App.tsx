@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from "react";
 import { advance, type Choices, type Day, goTo, type Step, steps } from "./day/day";
 import { Screen } from "./day/Screen";
 import { story } from "./day/story";
@@ -26,6 +26,13 @@ export function App({ day, setDay, paused }: Props) {
   const { title, text } = story(day);
   const position = steps.indexOf(day.step);
   const chapter = chapters.findLast((c) => steps.indexOf(c.from) <= position);
+  // sur téléphone, les chapitres et les pages se rangent derrière un bouton
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => {
+    setOpen(false);
+    menu.current?.focus();
+  };
   const next = (choices?: Choices) => setDay((d) => advance(d, choices));
 
   // un trajet se termine tout seul ; sans animations, c'est le visiteur qui avance
@@ -35,7 +42,7 @@ export function App({ day, setDay, paused }: Props) {
     if (trip.current.step !== day.step) {
       trip.current = { step: day.step, left: (seconds ?? 0) * 1000 };
     }
-    if (paused || seconds === undefined) return;
+    if (paused || open || seconds === undefined) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const started = performance.now();
     const timer = setTimeout(
@@ -46,18 +53,35 @@ export function App({ day, setDay, paused }: Props) {
       clearTimeout(timer);
       trip.current.left = Math.max(1, trip.current.left - (performance.now() - started));
     };
-  }, [day.step, paused, setDay]);
+  }, [day.step, paused, open, setDay]);
 
   return (
-    <main>
-      <SceneView view={viewOf(day)} act={actOf(day)} day={day} paused={paused} />
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: Échap ferme aussi le menu
+    <main
+      className={open ? "open" : undefined}
+      onKeyDown={(e) => open && e.key === "Escape" && closeMenu()}
+    >
+      <SceneView view={viewOf(day)} act={actOf(day)} day={day} paused={paused || open} />
       <div className="corner">
         <header className="caption" aria-live="polite">
           {day.step === "dawn" && <p className="name">Cockpit</p>}
           <h1>{title}</h1>
-          <p>{text}</p>
+          {/* sur téléphone, il se replie après lecture, à chaque étape */}
+          <p key={day.step} className={day.step === "dawn" ? undefined : "thought"}>
+            {text}
+          </p>
         </header>
-        <nav className="pages" aria-label="En savoir plus">
+        <button
+          type="button"
+          className="menu-button"
+          aria-expanded={open}
+          ref={menu}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? "Fermer" : "Menu"}
+        </button>
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: ce sont les liens qu'on active, au clavier aussi */}
+        <nav className="pages" aria-label="En savoir plus" onClick={() => setOpen(false)}>
           <a href="#capteur">Son capteur</a>
           <a href="#equipe">Son équipe</a>
           <a href="#sources">Tiré du réel</a>
@@ -72,7 +96,10 @@ export function App({ day, setDay, paused }: Props) {
             key={c.from}
             type="button"
             aria-pressed={c === chapter}
-            onClick={() => setDay(goTo(day, c.from))}
+            onClick={() => {
+              setDay(goTo(day, c.from));
+              if (open) closeMenu();
+            }}
           >
             {c.label}
           </button>

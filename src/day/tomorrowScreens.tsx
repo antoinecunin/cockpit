@@ -53,7 +53,7 @@ export const tomorrowScreens = {
               ? "Pas de vent prévu. Votre seul ennemi, c'est la chaleur."
               : `Tempête de sable à ${at(wind)}. Votre téléphone vibrera bien avant.`}
         </p>
-        <dl className="figures">
+        <dl className="figures extra">
           <Figure value={`${raid.days} jours`} label="de marche" />
           <Figure value={`${raid.litres} L`} label="d'eau sur le 4x4" />
           <Figure value={degrees(airTemperature(hourOf(day)))} label="dans l'air" />
@@ -80,7 +80,7 @@ export const tomorrowScreens = {
             ? "Il n'y aura pas de vent. Mais il va faire trop chaud pour marcher."
             : `La tempête arrive à ${at(wind)}. Il faut une demi-heure pour monter l'abri.`}
         </p>
-        <dl className="figures">
+        <dl className="figures extra">
           <Figure value={km(kilometres(day, hourOf(day)))} label="déjà faits" />
           <Figure value={degrees(airTemperature(hourOf(day)))} label="dans l'air" />
         </dl>
@@ -128,7 +128,7 @@ export const tomorrowScreens = {
       <Status hour={hourOf(day)} />
       <h2>Finir les mesures ?</h2>
       <p>Hier, vous êtes rentré avant de connaître le vent. Ce matin, il fait bon.</p>
-      <dl className="figures">
+      <dl className="figures extra">
         <Figure value={degrees(airTemperature(hourOf(day)))} label="dans l'air" />
         <Figure value="35 min" label="de marche" />
       </dl>

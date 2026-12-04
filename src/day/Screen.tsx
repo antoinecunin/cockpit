@@ -102,12 +102,15 @@ const screens: Record<Step, Render> = {
     <>
       <Status hour={hourOf(day)} />
       <h2>Partez avant {clock(leaveBefore)}.</h2>
-      <p>Aujourd'hui : aller à la station météo, pour savoir si le vent permet de partir demain.</p>
+      <p>
+        Aujourd'hui : aller à la station météo
+        <span className="extra">, pour savoir si le vent permet de partir demain</span>.
+      </p>
       <dl className="figures">
         <Figure value={litres(water.left)} label="eau au camp" />
-        <Figure value={`${food.daysLeft} jours`} label={`de vivres, pour ${DAYS_LEFT}`} />
+        <Figure value={`${food.daysLeft} jours`} label={`de vivres, pour ${DAYS_LEFT}`} extra />
         <Figure value="47 °C" label="cet après-midi" alert />
-        <Figure value="35 min" label="de marche" />
+        <Figure value="35 min" label="de marche" extra />
       </dl>
       <button type="button" onClick={() => onNext()}>
         Commencer la journée
@@ -177,14 +180,14 @@ const screens: Record<Step, Render> = {
     <>
       <Status hour={departure(day)} />
       <h2>En route.</h2>
-      <p>
+      <p className="extra">
         {day.cleaner === "me"
           ? "Les panneaux sont propres."
           : "Au camp, le petit robot nettoie les panneaux."}
       </p>
       <dl className="figures">
         <Figure value="35 min" label="pour 1,5 km" />
-        <Figure value={degrees(airTemperature(departure(day)))} label="dans l'air" />
+        <Figure value={degrees(airTemperature(departure(day)))} label="dans l'air" extra />
       </dl>
       <Route seconds={travel.walk} />
       <button type="button" onClick={() => onNext()}>
@@ -198,10 +201,13 @@ const screens: Record<Step, Render> = {
       <>
         <Status hour={hour} />
         <h2>Rentrez au camp.</h2>
-        <p>Votre corps est trop chaud. Mais les mesures du vent ne sont pas finies.</p>
+        <p>
+          Votre corps est trop chaud.
+          <span className="extra"> Mais les mesures du vent ne sont pas finies.</span>
+        </p>
         <dl className="figures">
           <Figure value={degrees(BODY_ALERT, 1)} label="votre corps" alert />
-          <Figure value={degrees(airTemperature(hour))} label="dans l'air" />
+          <Figure value={degrees(airTemperature(hour))} label="dans l'air" extra />
         </dl>
         <div className="choices">
           <Choice
@@ -229,7 +235,7 @@ const screens: Record<Step, Render> = {
           label="votre corps"
           alert
         />
-        <Figure value={degrees(airTemperature(returnHour(day)))} label="dans l'air" />
+        <Figure value={degrees(airTemperature(returnHour(day)))} label="dans l'air" extra />
       </dl>
       <Route seconds={travel.back} back />
       <button type="button" onClick={() => onNext()}>
@@ -300,21 +306,28 @@ const screens: Record<Step, Render> = {
         <Status hour={hour} />
         <h2>{wait ? "Reposez\u2011vous demain." : "Vous pouvez partir."}</h2>
         <p>
-          {wait
-            ? "Vous avez eu trop chaud aujourd'hui. Le voyage peut attendre un jour."
-            : day.stayed === false
-              ? "Votre corps a récupéré. Mais on ne sait pas s'il y aura du vent."
-              : "Votre corps a récupéré. Le voyage peut commencer à l'aube."}
+          {wait ? "Vous avez eu trop chaud aujourd'hui." : "Votre corps a récupéré."}
+          <span className="extra">
+            {wait
+              ? " Le voyage peut attendre un jour."
+              : day.stayed === false
+                ? " Mais on ne sait pas s'il y aura du vent."
+                : " Le voyage peut commencer à l'aube."}
+          </span>
         </p>
         <dl className="figures">
           <Figure value={degrees(bodyPeak(day), 1)} label="au plus chaud" alert={wait} />
-          <Figure value={degrees(bodyTemperature(activities(day), hour), 1)} label="maintenant" />
+          <Figure
+            value={degrees(bodyTemperature(activities(day), hour), 1)}
+            label="maintenant"
+            extra
+          />
           <Figure
             value={day.stayed ? (wind === undefined ? "Aucun" : `À ${at(wind)}`) : "Inconnu"}
             label={day.stayed ? "vent fort demain" : "vent de demain"}
             alert={!day.stayed}
           />
-          <Figure value={day.radio === "panel" ? "4 jours" : "2 h/jour"} label="de radio" />
+          <Figure value={day.radio === "panel" ? "4 jours" : "2 h/jour"} label="de radio" extra />
         </dl>
         <div className="choices">
           <Choice

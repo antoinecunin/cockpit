@@ -453,43 +453,118 @@ main {
   border-color: #ff6a4d;
 }
 
-/* Écran étroit : le décor en haut, l'outil en bas */
+/* Écran étroit : le décor en haut, l'outil en bas, et le moins de mots possible */
+.menu-button,
+.fold {
+  display: none;
+}
+.folded {
+  display: contents;
+}
 @media (max-width: 50rem) {
+  main {
+    --tool: 50%;
+  }
+  .extra,
+  .figures .extra {
+    display: none;
+  }
   .scene {
-    bottom: 50vh;
+    bottom: var(--tool);
   }
   .corner {
-    top: 0.7rem;
-    left: 0.7rem;
-    max-width: calc(100vw - 1.4rem);
+    inset: 0.7rem 0.7rem auto;
+    display: flex;
+    gap: 0.5rem;
+    align-items: start;
+    justify-content: space-between;
+    max-width: none;
   }
   .caption {
-    padding: 0.35rem 0.7rem 0.45rem;
-    font-size: 1.1rem;
+    padding: 0.3rem 0.7rem 0.4rem;
+    font-size: 1.15rem;
   }
-  .caption h1 {
-    font-size: 1.45rem;
+  /* le moment et la pensée d'un seul trait, comme une case de BD */
+  .caption :is(h1, p:not(.name)) {
+    display: inline;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .caption h1::after {
+    content: ". ";
+  }
+  /* une fois lue, la pensée se replie. Elle reste pour un lecteur d'écran, et dans le menu */
+  .thought {
+    animation: told 0.3s 8s both;
   }
   .caption .name {
-    float: right;
-    margin: 0 0 0 0.6rem;
+    margin: 0 0 0.25rem;
     font-size: 1.1rem;
   }
+  .menu-button {
+    display: block;
+    flex: none;
+    min-width: 4.2rem;
+    min-height: 2.75rem;
+    padding: 0 0.8rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--ink);
+    border: 0;
+    pointer-events: auto;
+  }
+  .pages,
   .hours {
-    left: 0.7rem;
-    right: 0.7rem;
-    bottom: calc(50vh + 0.6rem);
-    gap: 0.35rem;
+    display: none;
   }
-  .hours button {
-    flex: 1;
-    padding: 0 0.2rem;
-    font-size: 1.05rem;
+
+  /* Le menu ouvert : une feuille devant la journée */
+  .open > :is(.scene, .phone) {
+    visibility: hidden;
   }
+  .open .caption {
+    border: 0;
+  }
+  .open .thought {
+    animation: none;
+  }
+  .open .corner {
+    inset: 0;
+    z-index: 2;
+    padding: 0.7rem;
+    background: var(--paper);
+    pointer-events: auto;
+  }
+  .open :is(.hours, .pages) {
+    position: absolute;
+    z-index: 2;
+    inset: 6rem 0.7rem auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.6rem;
+    margin: 0;
+  }
+  .open .pages {
+    top: 18.4rem;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+  .hours button,
+  .pages a {
+    min-height: 3.3rem;
+    justify-content: center;
+    font-size: 1.35rem;
+  }
+
   .phone {
-    inset: 50vh 0 0;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
     width: auto;
+    /* il déborde sur le sable plutôt que de cacher une réponse */
     height: auto;
+    min-height: var(--tool);
+    max-height: calc(100% - 4.5rem);
     padding: 0;
     transform: none;
     border-width: 4px 0 0;
@@ -497,22 +572,84 @@ main {
     box-shadow: none;
   }
   .screen {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
     padding: 0.7rem 1rem 1rem;
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     border-radius: 0;
   }
-  .screen h2 {
-    margin: 0.4rem 0 0.2rem;
-    font-size: 2.3rem;
+  .screen p {
+    text-wrap: pretty;
   }
+  .screen h2 {
+    margin: 0.3rem 0 0.35rem;
+    font-size: 2.5rem;
+  }
+  /* un chiffre par case, sur une seule ligne */
   .figures {
-    margin: 0.6rem 0;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 1fr;
+    margin: 0.8rem 0;
   }
   .figures dd {
-    font-size: 1.45rem;
+    font-size: 1.6rem;
+  }
+  /* seul sur sa ligne, un chiffre tient en une phrase */
+  .figures div:nth-child(1 of :not(.extra)):nth-last-child(1 of :not(.extra)) {
+    flex-direction: row-reverse;
+    gap: 0.5rem;
+    align-items: baseline;
   }
   .screen button {
     min-height: 3.4rem;
+  }
+  :is(.screen, .page) .fold.fold {
+    display: block;
+    align-self: start;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: inherit;
+    text-align: left;
+    text-decoration: underline;
+    background: none;
+    border: 0;
+  }
+  /* la liste vient après ce qu'il y a à lire */
+  .screen:has(.fold) > .status {
+    order: -3;
+  }
+  .screen:has(.fold) > h2 {
+    order: -2;
+  }
+  .screen:has(.fold) > p:not(.status) {
+    order: -1;
+  }
+  .fold[aria-expanded="false"] + .folded {
+    display: none;
+  }
+  .screen.night .checks {
+    flex-flow: row wrap;
+    margin-top: 0;
+    font-size: 1.2rem;
+  }
+  /* 15 h : trop de choses à lire, mais rien de caché sous le bord */
+  .menu {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+    margin: 0;
+  }
+  .menu :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .haze .figures {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+    margin: 0.7rem 0;
   }
   .screen.tired svg {
     width: 22%;
@@ -521,19 +658,31 @@ main {
     font-size: 4rem;
   }
   .screen.tired button {
-    min-height: 38%;
+    min-height: min(10rem, 21dvh);
     margin-top: 0.6rem;
   }
 }
-/* Petit téléphone : le titre dit déjà que le sac est prêt */
-@media (max-width: 50rem) and (max-height: 44rem) {
-  .screen:not(.night) .checks {
-    display: none;
+@keyframes told {
+  to {
+    font-size: 0;
   }
-  .screen.night .checks {
-    flex-flow: row wrap;
-    margin-top: 0.4rem;
-    font-size: 1.15rem;
+}
+/* Petit téléphone : l'outil prend un peu plus de place que le décor */
+@media (max-width: 50rem) and (max-height: 44rem) {
+  main {
+    --tool: 56%;
+  }
+  .screen h2 {
+    font-size: 2.3rem;
+  }
+  .choices {
+    gap: 0.5rem;
+  }
+  .screen .choice {
+    padding: 0.45rem 0.8rem 0.55rem;
+  }
+  .haze .figures :nth-child(n + 3) {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -599,4 +748,9 @@ body:has(> #root > .page.covering) > #loader {
   padding: 0.6rem 0;
   font-weight: 600;
   color: inherit;
+}
+@media (max-width: 50rem) {
+  .page > nav a {
+    min-height: 2.75rem;
+  }
 }

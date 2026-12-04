@@ -1,40 +1,52 @@
+import { Fold } from "../Fold";
 import { clock } from "./day";
 
 export const litres = (n: number) => `${n.toLocaleString("fr-FR")} L`;
 export const degrees = (n: number, digits = 0) =>
   `${n.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits })}\u00a0°C`;
 
+/** Sur téléphone, l'heure est déjà dans le récit : il ne reste que l'absence de liaison. */
 export function Status({ hour, link = "Réseau OK" }: { hour: number; link?: string }) {
+  const cut = link === "Pas de réseau" || link === "Radio éteinte";
   return (
     <p className="status">
-      <span>{clock(hour)}</span>
-      <span>{link}</span>
+      <span className="extra">{clock(hour)}</span>
+      <span className={cut ? undefined : "extra"}>{link}</span>
     </p>
   );
 }
 
-export function Figure({ value, label, alert }: { value: string; label: string; alert?: boolean }) {
+interface FigureProps {
+  value: string;
+  label: string;
+  alert?: boolean;
+  /** Utile, mais pas pour décider : un téléphone ne l'affiche pas. */
+  extra?: boolean;
+}
+export function Figure({ value, label, alert, extra }: FigureProps) {
   return (
-    <div className={alert ? "alert" : undefined}>
+    <div className={[alert && "alert", extra && "extra"].filter(Boolean).join(" ") || undefined}>
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>
   );
 }
 
-/** Ce que l'outil a vérifié tout seul : il ne reste à lire que ce qui manque. */
+/** Ce que l'outil a vérifié tout seul. Sur téléphone, la liste est repliée. */
 export function Checks({ title, items }: { title: string; items: [label: string, ok: boolean][] }) {
   return (
-    <ul className="checks" aria-label={title}>
-      {items.map(([label, ok]) => (
-        <li key={label} className={ok ? undefined : "missing"}>
-          <svg viewBox="0 0 20 20" role="img" aria-label={ok ? "Fait" : "Manque"}>
-            <path d={ok ? "M3 11l5 5L17 4" : "M4 4l12 12M16 4L4 16"} />
-          </svg>
-          {label}
-        </li>
-      ))}
-    </ul>
+    <Fold label={`${title} : ${items.filter(([, ok]) => ok).length} sur ${items.length}`}>
+      <ul className="checks" aria-label={title}>
+        {items.map(([label, ok]) => (
+          <li key={label} className={ok ? undefined : "missing"}>
+            <svg viewBox="0 0 20 20" role="img" aria-label={ok ? "Fait" : "Manque"}>
+              <path d={ok ? "M3 11l5 5L17 4" : "M4 4l12 12M16 4L4 16"} />
+            </svg>
+            {label}
+          </li>
+        ))}
+      </ul>
+    </Fold>
   );
 }
 
