@@ -125,7 +125,7 @@ test("le son est coupé, puis s'active et se coupe à la demande", async ({ page
   await openMenu(page);
   await page.getByRole("button", { name: "Activer le son" }).click();
   await expect.poll(states).toEqual(["running"]);
-  await openMenu(page);
+  // sur téléphone, le menu reste ouvert : on voit le bouton changer
   await page.getByRole("button", { name: "Couper le son" }).click();
   await expect.poll(states).toEqual(["closed"]);
 });
