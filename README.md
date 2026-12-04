@@ -81,9 +81,9 @@ pnpm verify               # format, types, tests, build et tests navigateur
 | Vérifier sa vigilance, prévenir l'équipe  | Matin et soir : le test de réflexes. Après-midi : le message de secours. `#equipe` : ce que reçoit l'équipe |
 | Rester simple quand il est épuisé         | Après-midi : l'écran se vide, il reste un mot et un bouton                                                  |
 
-### Faire revenir une mascotte d'antan
+### Défi CESI — Mascotte
 
-Gil, un corbeau pie, est l'héritier du trombone de bureau. En une minute :
+Faire revenir une mascotte d'antan : Gil, un corbeau pie, est l'héritier du trombone de bureau. En une minute :
 
 1. Attendez sa phrase du matin, puis avancez : il commente la journée.
 2. Cliquez sur lui : il aide pour l'écran en cours, règle son bavardage, et propose le « Mode Clippy ».
