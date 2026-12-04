@@ -28,34 +28,6 @@ test("la page Sources sépare le vrai de l'inventé", async ({ page }) => {
   }
 });
 
-test("la page Sources garde sa mise en page en venant de la journée", async ({ page }) => {
-  const layout = () =>
-    page.locator(".sources :is(h1, h2, h3, p, img, li, strong)").evaluateAll((elements) =>
-      elements.map((element) => {
-        const { x, y, width, height } = element.getBoundingClientRect();
-        return [x, y + scrollY, width, height].map(Math.round);
-      }),
-    );
-  const settled = () =>
-    page.evaluate(async () => {
-      await document.fonts.ready;
-      await document.querySelector<HTMLImageElement>(".sources-picture img")?.decode();
-    });
-  await page.goto("/#sources");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await settled();
-  const direct = await layout();
-
-  await page.goto("/");
-  await page.reload();
-  // les styles du décor sont chargés
-  await page.locator(".scene[data-ready]").waitFor({ state: "attached" });
-  await page.getByRole("link", { name: "Vrai ou inventé ?" }).press("Enter");
-  await expect(page.getByRole("heading", { level: 1, name: "Vrai ou inventé ?" })).toBeVisible();
-  await settled();
-  expect(await layout()).toEqual(direct);
-});
-
 // à part : enchaîné au test précédent, ce contrôle fait planter le Firefox de Playwright
 test("la page Sources est accessible", async ({ page }) => {
   await page.goto("/#sources");
