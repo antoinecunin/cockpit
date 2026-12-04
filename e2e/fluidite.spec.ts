@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { goTo, openMenu } from "./menu";
 
 const tool = (page: Page) => page.getByRole("region", { name: "Outil de l'explorateur" });
 const press = (page: Page, name: string | RegExp) =>
@@ -33,6 +34,10 @@ test("une page s'ouvre devant la journée, qui s'arrête, et on revient au même
   await page.locator("canvas").evaluate((canvas) => canvas.setAttribute("data-same", ""));
 
   const link = page.getByRole("link", { name: "Son équipe" });
+  // sur téléphone, le lien est rangé : on revient sur le bouton du menu
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  const origin = (await menu.isVisible()) ? menu : link;
+  await openMenu(page);
   await link.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pendant ce temps, l'équipe");
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
@@ -45,7 +50,7 @@ test("une page s'ouvre devant la journée, qui s'arrête, et on revient au même
   await expectAccessible(page);
 
   await page.goBack();
-  await expect(link).toBeFocused();
+  await expect(origin).toBeFocused();
   await expect(page.locator(".page")).toHaveCount(0);
   await expect(page.locator("canvas[data-same]")).toBeVisible();
   await expect(tool(page).getByText("Sac prêt, sauf la radio.")).toBeVisible();
@@ -56,13 +61,14 @@ test("une page s'ouvre devant la journée, qui s'arrête, et on revient au même
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pendant ce temps, l'équipe");
   await back(page).click();
-  await expect(link).toBeFocused();
+  await expect(origin).toBeFocused();
   await expect(page.locator(".page")).toHaveCount(0);
 });
 
 test("pendant qu'on lit une page, le trajet attend", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Sortie", exact: true }).click();
+  await goTo(page, "Sortie");
+  await openMenu(page);
   await page.getByRole("link", { name: "Tiré du réel" }).press("Enter");
   await expect(back(page)).toBeVisible();
   await page.waitForTimeout(9000); // la marche dure 8 s

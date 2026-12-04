@@ -1,10 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { chapter, goTo, hush, openMenu } from "./menu";
 
-const chapter = (page: Page, name: string) =>
-  page
-    .getByRole("navigation", { name: "Moments de la journée" })
-    .getByRole("button", { name, exact: true });
 const tool = (page: Page) => page.getByRole("region", { name: "Outil de l'explorateur" });
 const press = (page: Page, name: string | RegExp) =>
   tool(page).getByRole("button", { name }).click();
@@ -66,7 +63,7 @@ test("la journée se joue du matin au bilan", async ({ page }) => {
 
 test("la marche avance toute seule jusqu'à la balise", async ({ page }) => {
   await page.goto("/");
-  await chapter(page, "Sortie").click();
+  await goTo(page, "Sortie");
   await expect(tool(page).getByRole("heading", { name: "En route." })).toBeVisible();
   await expect(tool(page).getByRole("heading", { name: "Rentrez au camp." })).toBeVisible({
     timeout: 15_000,
@@ -76,11 +73,13 @@ test("la marche avance toute seule jusqu'à la balise", async ({ page }) => {
 test("aucun chapitre n'a de problème d'accessibilité", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await openMenu(page);
   for (const name of ["Matin", "Sortie", "Après-midi", "Soir", "Nuit", "Jour 38"]) {
     await chapter(page, name).click();
-    await expect(chapter(page, name)).toHaveAttribute("aria-pressed", "true");
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations, name).toEqual([]);
+    await openMenu(page);
+    await expect(chapter(page, name)).toHaveAttribute("aria-pressed", "true");
   }
 });
 
@@ -89,12 +88,12 @@ test("Gil parle, en dit plus, et se tait quand on le lui demande", async ({ page
   await page.goto("/");
   const gil = page.getByRole("button", { name: "Gil, le corbeau" });
   await expect(gil).toBeVisible({ timeout: 20_000 });
-  await chapter(page, "Soir").click();
+  await goTo(page, "Soir");
   await expect(page.getByText("Ces arbres sont morts il y a des siècles.")).toBeVisible();
   await page.getByRole("button", { name: "Dis-m'en plus" }).click();
   await expect(page.getByText("Une rivière passait ici.")).toBeVisible();
-  await page.getByRole("button", { name: "Chut" }).click();
-  await chapter(page, "Sortie").click();
+  await hush(page);
+  await goTo(page, "Sortie");
   await press(page, "Arriver");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("à la station météo");
   await expect(page.getByText("j'ouvre le bec")).toBeHidden();

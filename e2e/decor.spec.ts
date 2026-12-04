@@ -1,9 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { goTo } from "./menu";
 
 const things = (page: Page) => page.getByRole("group", { name: "Objets du décor" });
 const thing = (page: Page, name: string) => things(page).getByRole("button", { name });
-const chapter = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -41,12 +41,12 @@ test("tout se fait au clavier, et le focus revient sur l'objet", async ({ page }
 });
 
 test("rien à cliquer en chemin ni quand l'explorateur est épuisé", async ({ page }) => {
-  await chapter(page, "Sortie").click();
+  await goTo(page, "Sortie");
   await expect(things(page).getByRole("button")).toHaveCount(0);
   await page.getByRole("button", { name: "Arriver" }).click();
   await expect(thing(page, "La station météo")).toBeVisible();
   await expect(thing(page, "La tente")).toBeHidden();
-  await chapter(page, "Après-midi").click();
+  await goTo(page, "Après-midi");
   await expect(thing(page, "Les réservoirs d'eau")).toBeVisible();
   await page.getByRole("button", { name: /Attendre le soir/ }).click();
   await expect(page.getByText("Je lis trois fois la même ligne")).toBeVisible();

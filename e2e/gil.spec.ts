@@ -1,11 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { goTo, hush } from "./menu";
 
 const gil = (page: Page) => page.getByRole("button", { name: /^Gil, le corbeau/ });
 const menu = (page: Page) => page.getByRole("group", { name: "Menu de Gil" });
 const tool = (page: Page) => page.getByRole("region", { name: "Outil de l'explorateur" });
-const chapter = (page: Page, name: string) =>
-  page.getByRole("navigation", { name: "Moments de la journée" }).getByRole("button", { name });
 
 async function open(page: Page) {
   await page.goto("/");
@@ -66,7 +65,7 @@ test("mémoire du navigateur bloquée : il marche quand même", async ({ page })
 
 test("on hésite entre deux réponses : il propose de comparer", async ({ page }) => {
   await open(page);
-  await chapter(page, "Après-midi").click();
+  await goTo(page, "Après-midi");
   await page.getByRole("button", { name: "Fermer la bulle" }).click();
   const choices = tool(page).locator(".choice");
   for (const i of [0, 1, 0, 1]) await choices.nth(i).hover();
@@ -95,7 +94,7 @@ test("le mode Clippy insiste, se tait devant l'épuisement, et se quitte", async
   await expect(page.getByText(/On dirait que vous essayez/)).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText(/Je repose la question/)).toBeVisible({ timeout: 10_000 });
 
-  await chapter(page, "Après-midi").click();
+  await goTo(page, "Après-midi");
   await tool(page)
     .getByRole("button", { name: /Attendre le soir/ })
     .click();
@@ -114,7 +113,7 @@ test("le mode Clippy insiste, se tait devant l'épuisement, et se quitte", async
 
 test("en chemin, il n'est pas là, mais il répond", async ({ page }) => {
   await open(page);
-  await chapter(page, "Sortie").click();
+  await goTo(page, "Sortie");
   await expect(gil(page)).toBeHidden();
   await page.getByRole("button", { name: "Appeler Gil" }).click();
   await expect(page.getByText(/35\s*minutes de marche/)).toBeVisible();
@@ -147,7 +146,7 @@ test("un objet du décor interrompt tout, et le carnet ouvert le laisse tranquil
   await expect(bubble).toBeVisible();
 
   // il se tait : on lui montre un objet, il répond, puis se rendort
-  await page.getByRole("button", { name: "Chut" }).click();
+  await hush(page);
   await expect(gil(page)).toHaveClass(/asleep/);
   await tent.press("Enter");
   await expect(bubble).toBeVisible();

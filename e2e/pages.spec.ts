@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { openMenu } from "./menu";
 
 async function expectAccessible(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -75,6 +76,7 @@ test("on va d'une page à l'autre sans perdre sa journée", async ({ page }) => 
   await page.goto("/");
   await press(page, "Commencer la journée");
   for (const name of ["Son capteur", "Son équipe", "Tiré du réel"]) {
+    await openMenu(page);
     await page.getByRole("link", { name }).press("Enter");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.getByRole("link", { name: "Retour à la journée" }).click();
@@ -98,6 +100,7 @@ test("le décor ne déforme pas les pages ouvertes depuis la journée", async ({
     const direct = await layout();
     await page.goto(`/?journee-${hash.slice(1)}`);
     await page.locator(".scene[data-ready]").waitFor({ state: "attached" });
+    await openMenu(page);
     await page.getByRole("link", { name }).press("Enter");
     await page.locator(".page.covering").waitFor();
     expect(await layout()).toEqual(direct);
