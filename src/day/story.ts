@@ -1,4 +1,14 @@
-import { clock, type Day, hourOf, isAway, isSheltered, knowsWind, type Step, weather } from "./day";
+import {
+  clock,
+  type Day,
+  decided,
+  hourOf,
+  isAway,
+  isSheltered,
+  knowsWind,
+  type Step,
+  weather,
+} from "./day";
 import { isTired } from "./tomorrow";
 
 /** Ce que pense l'explorateur, en haut de l'image. */
