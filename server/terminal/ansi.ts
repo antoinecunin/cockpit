@@ -35,12 +35,7 @@ export const spread = (left: string, right: string, width = ROOM) =>
 export function wrap(text: string, width = ROOM): string[] {
   const lines: string[] = [];
   let line = "";
-  // espaces et tirets insécables : certains terminaux ne les dessinent pas tous
-  const words = text
-    .replace(/[  ]/g, " ")
-    .replace(/‑/g, "-")
-    .replace(/ (?=[?!:;»])/g, " ")
-    .replace(/« /g, "« ");
+  const words = text.replace(/ (?=[?!:;»])/g, "\u00a0").replace(/« /g, "«\u00a0");
   for (const word of words.split(/[ \n]+/)) {
     if (line && widthOf(line) + 1 + widthOf(word) > width) {
       lines.push(line);

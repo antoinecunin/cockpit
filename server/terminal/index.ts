@@ -112,6 +112,10 @@ export const terminal: MiddlewareHandler = async (c, next) => {
   const site: Site = { url, plain: plain !== undefined };
   const body = method === "GET" || method === "HEAD" ? undefined : await c.req.text();
   const { lines, status = 200 } = find(rest || "/", c.req.query("partie"), body, site);
-  const text = `${lines.join("\n")}\n\n`;
+  // les espaces et tirets insécables ont fait leur travail : tous les terminaux ne les dessinent pas
+  const text = `${lines
+    .join("\n")
+    .replace(/[\u00a0\u202f]/g, " ")
+    .replaceAll("\u2011", "-")}\n\n`;
   return c.body(site.plain ? strip(text) : text, status);
 };

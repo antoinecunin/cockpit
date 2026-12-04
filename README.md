@@ -68,7 +68,7 @@ pnpm verify               # format, types, tests, build et tests navigateur
 | `src/decor/`   | Les objets du camp sur lesquels on clique                 |
 | `src/recap/`   | La planche de BD                                          |
 | `src/pages/`   | Les pages à côté de la journée                            |
-| `server/`      | Le petit serveur qui envoie le site (Hono)                |
+| `server/`      | Le petit serveur qui envoie le site, et sa version terminal (Hono) |
 
 ## Défis relevés
 
@@ -100,6 +100,21 @@ Son silence est retenu d'une visite à l'autre, et tout se fait au clavier. Code
 Grelot est le capteur imaginaire de l'explorateur. Ouvrez `#capteur` (« Son capteur », en haut à gauche, ou dans « Menu » sur téléphone) :
 ses mesures évoluent en direct, et « Simuler un dépassement » déclenche l'alerte, puis le retour au calme.
 Code : `src/pages/sensor/`.
+
+### curl-moi ça
+
+Au fond du désert, la liaison est trop faible pour une page web. La même aide arrive en texte, à la même adresse.
+Dans un terminal (`curl.exe` sous Windows), dans l'ordre :
+
+```sh
+curl -sL --max-time 10 https://nuit-info-cockpit.vercel.app         # l'accueil et les commandes
+curl -d reponse=2 https://nuit-info-cockpit.vercel.app/journee/6    # décider à sa place
+curl https://nuit-info-cockpit.vercel.app/15h                       # épuisé : une seule consigne
+```
+
+La deuxième réponse montre ce que le choix change, et donne un lien `?partie=…` : le navigateur ouvre la même partie.
+Aucune base de données : la partie tient dans l'adresse (`src/day/code.ts`).
+Les textes et les calculs sont ceux du site, lus dans ses écrans (`server/terminal/read.ts`). Sans couleur : `/brut`.
 
 ## Licence
 

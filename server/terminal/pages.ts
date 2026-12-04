@@ -1,7 +1,6 @@
 import { encode } from "../../src/day/code";
 import {
   activities,
-  alertHour,
   at,
   bodyPeak,
   chapters,
@@ -122,7 +121,7 @@ function ledger(day: Day): [label: string, value: string][] {
       "Radio pendant le voyage",
       day.radio ? (day.radio === "panel" ? "allumée, 4 jours" : "2 h par jour") : "à décider",
     ],
-    ["Départ en voyage", day.raid ? (isAway(day) ? "demain" : "dans un jour") : "à décider"],
+    ["Départ en voyage", day.raid ? (isAway(day) ? "demain" : "après-demain") : "à décider"],
   ];
   return rows;
 }
@@ -203,7 +202,7 @@ function phone(day: Day, view: View): string[] {
     ]),
   ];
   const paintOf: Partial<Record<string, Paint>> = { hot, night: hot };
-  return box(lines, {
+  return box(lines[0] === "" ? lines.slice(1) : lines, {
     title: alone || view.answers.length === 0 ? "Son téléphone" : "Son téléphone demande",
     note: view.link ?? "",
     paint: paintOf[tones[day.step] ?? ""] ?? sand,
@@ -256,8 +255,9 @@ function controls(day: Day, site: Site, view: View): string[] {
     sky(`${site.url}/?partie=${code}`),
     "",
     ...commands(site, [
-      [`/gil/${code}`, "l'avis du corbeau"],
-      [`/equipe/${code}`, "ce que voit l'équipe"],
+      [`/gil/${code}`, "le corbeau"],
+      [`/equipe/${code}`, "l'équipe"],
+      [`/capteur/${code}`, "le capteur"],
     ]),
   ];
 }
@@ -304,7 +304,7 @@ export function journey(day: Day, site: Site, given?: Given): string[] {
 }
 
 const gilSays = (text: string) =>
-  wrap(`Gil : « ${text} »`).map((line, i) =>
+  wrap(`Gil : « ${text.replace(/«\s?/g, "“").replace(/\s?»/g, "”")} »`).map((line, i) =>
     i === 0 ? line.replace(/^Gil/, bold("Gil")) : `  ${line}`,
   );
 
@@ -333,10 +333,10 @@ export function home(site: Site): string[] {
       "",
       heading("Les commandes"),
       ...commands(site, [
-        ["/journee", "jouer, depuis l'aube"],
-        ["/15h", "son écran, s'il va mal"],
-        ["/equipe", "ce que sait l'équipe"],
-        ["/capteur", "son corps, en direct"],
+        ["/journee", "jouer la journée"],
+        ["/15h", "quand il est épuisé"],
+        ["/equipe", "vu par son équipe"],
+        ["/capteur", "dans son corps"],
         ["/gil", "parler au corbeau"],
         ["/sources", "ce qui est vrai"],
         ...(site.plain ? [] : [["/brut", "sans couleur ni dessin"] as [string, string]]),
@@ -358,7 +358,7 @@ export function gil(day: Day, site: Site): string[] {
     "",
     ...storiesFor(day)
       .slice(0, 3)
-      .flatMap((line) => [...gilSays(line.text), ...(line.more ? gilSays(line.more) : []), ""]),
+      .flatMap(({ text, more = "" }) => [...gilSays(`${text} ${more}`.trim()), ""]),
     ...back(day, site),
   ]);
 }
@@ -370,7 +370,7 @@ export function team(played: Day, site: Site): string[] {
   const sample = notStarted(played);
   const day = sample ? sampleDay : played;
   const now = situation(day);
-  const width = (ROOM - 2) / 2;
+  const width = (ROOM - 6) / 2;
   const known = [bold("On sait"), ...bullets(now.known, width)];
   const unknown = [bold("On ne sait pas"), ...bullets(now.unknown, width)];
   const widths = [8, 33, 31];
@@ -389,7 +389,7 @@ export function team(played: Day, site: Site): string[] {
         (now.alert ? hot : asIs)(bold(now.title)),
         ...wrap(now.text, ROOM - 4),
         "",
-        ...pairs([known, unknown], width - 2),
+        ...pairs([known, unknown], width),
         "",
         ...wrap(`À faire : ${now.todo}`, ROOM - 4).map(sand),
       ],
@@ -486,9 +486,7 @@ export function sensor(played: Day, site: Site): string[] {
     bold("Température de son corps, depuis minuit"),
     ...curve(now),
     `    ${muted(axis.trimEnd())}`,
-    muted(
-      `À ${BODY_ALERT} °C, Grelot vibre. Ce jour-là, la première fois vers ${clock(alertHour(day))}.`,
-    ),
+    muted(`À ${BODY_ALERT} °C, Grelot vibre et prévient l'équipe.`),
     "",
     heading("Ce que reçoit l'équipe"),
     ...(now.messages.length === 0
@@ -554,8 +552,10 @@ export function lost(site: Site, reason: string): string[] {
     bold(reason),
     "Même le corbeau ne connaît pas.",
     "",
-    ...commands(site, [["/journee", "recommencer depuis l'aube"]]),
-    ...commands(site, [["", "toutes les commandes"]]),
+    ...commands(site, [
+      ["/journee", "jouer la journée"],
+      ["", "toutes les commandes"],
+    ]),
   ]);
 }
 
