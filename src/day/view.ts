@@ -13,7 +13,9 @@ import {
 import { isCampSandy } from "./tomorrow";
 
 /** Durée des trajets à l'écran, en secondes : cinq pas par plan. */
-export const travel: Partial<Record<Step, number>> = { walk: 8, back: 5.333 };
+export const travel = { walk: 8, back: 5.333 };
+export const travelOf = (step: Step): number | undefined =>
+  step === "walk" || step === "back" ? travel[step] : undefined;
 
 const places: Partial<Record<Step, View["place"]>> = {
   walk: "walk",

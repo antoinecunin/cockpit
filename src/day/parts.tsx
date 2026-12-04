@@ -22,6 +22,52 @@ export function Figure({ value, label, alert }: { value: string; label: string; 
   );
 }
 
+/** Ce que l'outil a vérifié tout seul : il ne reste à lire que ce qui manque. */
+export function Checks({ title, items }: { title: string; items: [label: string, ok: boolean][] }) {
+  return (
+    <ul className="checks" aria-label={title}>
+      {items.map(([label, ok]) => (
+        <li key={label} className={ok ? undefined : "missing"}>
+          <svg viewBox="0 0 20 20" role="img" aria-label={ok ? "Fait" : "Manque"}>
+            <path d={ok ? "M3 11l5 5L17 4" : "M4 4l12 12M16 4L4 16"} />
+          </svg>
+          {label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Le chemin entre le camp et la station météo, avec sa position qui avance. */
+export function Route({ seconds, back }: { seconds: number; back?: boolean }) {
+  return (
+    <svg
+      className="route"
+      viewBox="0 0 300 120"
+      role="img"
+      aria-label="Votre position, entre le camp et la station météo, à 1,5 km"
+    >
+      <path className="dunes" d="M8 34q60-30 120-8t164-12M120 112q70-38 172-20M20 60q40-18 84-4" />
+      <path className="way" d="M44 92C96 84 112 48 158 58S216 66 256 34" />
+      <path className="tent" d="M28 92q0-20 16-20t16 20z" />
+      <path className="mast" d="M256 34V8M246 12h20M250 8v8M262 8v8" />
+      <text x="44" y="111" textAnchor="middle">
+        Camp
+      </text>
+      <text x="274" y="58" textAnchor="middle">
+        Station
+      </text>
+      <circle
+        r="8"
+        style={{
+          animationDuration: `${seconds}s`,
+          animationDirection: back ? "reverse" : "normal",
+        }}
+      />
+    </svg>
+  );
+}
+
 /** Une décision : deux réponses, avec ce que chacune coûte. */
 export function Choice({
   title,

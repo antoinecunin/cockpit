@@ -11,7 +11,7 @@ Le danger, quand on est seul et épuisé, c'est de ne plus savoir lire son propr
 Alors, plus l'explorateur va mal, moins notre écran en affiche.
 
 Plutôt que de l'expliquer, le site le fait vivre : vous jouez le jour 37 sur 121, de l'aube à la nuit.
-Vous prenez les décisions, et le lendemain dépend d'elles.
+Vous prenez les décisions, puis vous vivez le jour 38, qui dépend d'elles.
 
 ## L'essayer en 2 minutes
 
@@ -21,10 +21,11 @@ Vous prenez les décisions, et le lendemain dépend d'elles.
    Le bilan compare vos deux temps.
 4. Cliquez sur Gil, le corbeau. Il a un avis.
 
-Deux pages complètent la journée :
+Trois pages complètent la journée :
 
 | Adresse    | Ce qu'on y trouve                                                                       |
 | ---------- | --------------------------------------------------------------------------------------- |
+| `#capteur` | Grelot, le capteur que porte l'explorateur, et un bouton pour simuler un dépassement    |
 | `#sources` | Ce dont l'histoire s'inspire, avec les sources, et ce qui est simulé                    |
 | `#equipe`  | La même journée vue par l'équipe à distance : ce qu'elle sait et ce qu'elle ne sait pas |
 
@@ -63,12 +64,39 @@ pnpm verify               # format, types, tests, build et tests navigateur
 | `src/mission/` | Climat, corps, réserves, soleil                           |
 | `src/scene/`   | Le décor 3D et son rendu à l'encre (three.js)             |
 | `src/gil/`     | Gil, le corbeau pie                                       |
+| `src/decor/`   | Les objets du camp sur lesquels on clique                 |
+| `src/recap/`   | La planche de BD                                          |
 | `src/pages/`   | Les pages à côté de la journée                            |
 | `server/`      | Le petit serveur qui envoie le site (Hono)                |
 
 ## Défis relevés
 
-<!-- À remplir à l'intégration. -->
+### Le sujet
+
+| Ce que demande le sujet                   | Où le voir                                                                                                  |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Vérifier son sac et ses tâches            | Matin : le téléphone a coché le sac, il ne manque que la radio. Nuit : les tâches du jour, faites ou non    |
+| Un cockpit portable, position, itinéraire | Sortie : le trajet et sa position. Matin et soir : météo, eau, vivres, radio                                |
+| Des alertes utiles                        | Sortie : le corps trop chaud. Nuit : la vipère. Jour 38 : la tempête                                        |
+| Vérifier sa vigilance, prévenir l'équipe  | Matin et soir : le test de réflexes. Après-midi : le message de secours. `#equipe` : ce que reçoit l'équipe |
+| Rester simple quand il est épuisé         | Après-midi : l'écran se vide, il reste un mot et un bouton                                                  |
+
+### Faire revenir une mascotte d'antan
+
+Gil, un corbeau pie, est l'héritier du trombone de bureau. En une minute :
+
+1. Attendez sa phrase du matin, puis avancez : il commente la journée.
+2. Cliquez sur lui : il aide pour l'écran en cours, règle son bavardage, et propose le « Mode Clippy ».
+3. Cliquez sur un objet du camp, par exemple le 4x4 ou l'arbre mort : il va se poser à côté.
+4. L'après-midi, trompez-vous de bouton, ou ne faites rien un moment : il réagit aussi.
+
+Son silence est retenu d'une visite à l'autre, et tout se fait au clavier. Code : `src/gil/`.
+
+### Ctrl+Alt+Lab
+
+Grelot est le capteur imaginaire de l'explorateur. Ouvrez `#capteur` (« Son capteur », en haut à gauche) :
+ses mesures évoluent en direct, et « Simuler un dépassement » déclenche l'alerte, puis le retour au calme.
+Code : `src/pages/sensor/`.
 
 ## Licence
 

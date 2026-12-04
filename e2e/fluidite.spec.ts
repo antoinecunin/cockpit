@@ -48,7 +48,7 @@ test("une page s'ouvre devant la journée, qui s'arrête, et on revient au même
   await expect(link).toBeFocused();
   await expect(page.locator(".page")).toHaveCount(0);
   await expect(page.locator("canvas[data-same]")).toBeVisible();
-  await expect(tool(page).getByText("Votre radio ne tiendra pas.")).toBeVisible();
+  await expect(tool(page).getByText("Sac prêt, sauf la radio.")).toBeVisible();
   await expect.poll(draws).toBeGreaterThan(before);
 
   await page.goForward();
@@ -85,7 +85,7 @@ test("pendant le chargement, le croquis est là et le téléphone sert déjà", 
   await page.goto("/");
   await expect(page.getByText("En route vers le camp…")).toBeVisible();
   await press(page, "Commencer la journée");
-  await expect(tool(page).getByText("Votre radio ne tiendra pas.")).toBeVisible();
+  await expect(tool(page).getByText("Sac prêt, sauf la radio.")).toBeVisible();
   await expectAccessible(page);
   release();
   await ready(page);
@@ -97,7 +97,7 @@ test("sans décor, le croquis reste et la journée se joue", async ({ page }) =>
   await page.goto("/");
   await expect(page.getByText(/Le décor n'a pas pu s'afficher/)).toBeVisible();
   await press(page, "Commencer la journée");
-  await expect(tool(page).getByText("Votre radio ne tiendra pas.")).toBeVisible();
+  await expect(tool(page).getByText("Sac prêt, sauf la radio.")).toBeVisible();
   await expectAccessible(page);
 });
 

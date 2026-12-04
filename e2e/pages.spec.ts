@@ -79,7 +79,7 @@ test("on va d'une page à l'autre sans perdre sa journée", async ({ page }) => 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.getByRole("link", { name: "Retour à la journée" }).click();
     await expect(
-      tool(page).getByRole("heading", { name: "Votre radio ne tiendra pas." }),
+      tool(page).getByRole("heading", { name: "Sac prêt, sauf la radio." }),
     ).toBeVisible();
   }
 });

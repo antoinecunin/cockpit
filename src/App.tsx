@@ -2,7 +2,7 @@ import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
 import { advance, type Choices, type Day, goTo, type Step, steps } from "./day/day";
 import { Screen } from "./day/Screen";
 import { story } from "./day/story";
-import { actOf, travel, viewOf } from "./day/view";
+import { actOf, travelOf, viewOf } from "./day/view";
 import { SceneView } from "./SceneView";
 
 const chapters: { label: string; from: Step }[] = [
@@ -31,7 +31,7 @@ export function App({ day, setDay, paused }: Props) {
   // un trajet se termine tout seul ; sans animations, c'est le visiteur qui avance
   const trip = useRef<{ step?: Step; left: number }>({ left: 0 });
   useEffect(() => {
-    const seconds = travel[day.step];
+    const seconds = travelOf(day.step);
     if (trip.current.step !== day.step) {
       trip.current = { step: day.step, left: (seconds ?? 0) * 1000 };
     }

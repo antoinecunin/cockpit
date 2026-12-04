@@ -20,9 +20,10 @@ import {
   type Step,
   weather,
 } from "./day";
-import { Choice, degrees, Figure, litres, Order, Status } from "./parts";
+import { Checks, Choice, degrees, Figure, litres, Order, Route, Status } from "./parts";
 import { Reflex } from "./Reflex";
 import { tomorrowScreens } from "./tomorrowScreens";
+import { travel } from "./view";
 
 export interface Props {
   day: Day;
@@ -116,7 +117,17 @@ const screens: Record<Step, Render> = {
   radio: ({ day, onNext }) => (
     <>
       <Status hour={hourOf(day)} />
-      <h2>Votre radio ne tiendra pas.</h2>
+      <h2>Sac prêt, sauf la radio.</h2>
+      <Checks
+        title="Le sac du voyage"
+        items={[
+          [`${raid.litres} L d'eau`, true],
+          [`${raid.days} jours de vivres`, true],
+          ["Trousse de secours", true],
+          ["Téléphone chargé", true],
+          ["Radio", false],
+        ]}
+      />
       <p>Sa batterie dure 2 jours. Votre voyage en dure {raid.days}.</p>
       <div className="choices">
         <Choice
@@ -175,6 +186,7 @@ const screens: Record<Step, Render> = {
         <Figure value="35 min" label="pour 1,5 km" />
         <Figure value={degrees(airTemperature(departure(day)))} label="dans l'air" />
       </dl>
+      <Route seconds={travel.walk} />
       <button type="button" onClick={() => onNext()}>
         Arriver
       </button>
@@ -219,6 +231,7 @@ const screens: Record<Step, Render> = {
         />
         <Figure value={degrees(airTemperature(returnHour(day)))} label="dans l'air" />
       </dl>
+      <Route seconds={travel.back} back />
       <button type="button" onClick={() => onNext()}>
         Arriver
       </button>
@@ -346,6 +359,19 @@ const screens: Record<Step, Render> = {
           ? "Elle s'est glissée sous les caisses. Demain, regardez avant d'y mettre la main."
           : "Elle est repartie vers la dune. Le robot reprend sa ronde."}
       </p>
+      <Checks
+        title="Les tâches du jour"
+        items={[
+          ["Panneaux nettoyés", true],
+          [day.stayed ? "Vent mesuré" : "Vent pas mesuré", day.stayed === true],
+          ["Robinet réparé", true],
+          [
+            day.eveningReflex ? "Réflexes testés" : "Réflexes pas testés",
+            day.eveningReflex !== undefined,
+          ],
+          ["Tour du camp par le robot", true],
+        ]}
+      />
       <button type="button" onClick={() => onNext()}>
         Bonne nuit
       </button>

@@ -196,7 +196,9 @@ export default function SourcesPage() {
               Police Barlow Condensed&nbsp;:{" "}
               <a href="https://github.com/jpt/barlow">Jeremy Tribby</a>, licence SIL Open Font 1.1.
               Moteur 3D&nbsp;: <a href="https://threejs.org">three.js</a>, licence MIT. Le reste du
-              décor, les robots et le dessin à l'encre ont été faits pour ce site.
+              décor, les robots et le dessin à l'encre ont été faits pour ce site. Ce site est libre
+              lui aussi&nbsp;: code sous licence MIT, textes et images sous licence{" "}
+              <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>.
             </p>
           </section>
         </footer>

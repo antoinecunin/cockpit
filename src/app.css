@@ -202,6 +202,84 @@ main {
   border-color: var(--ink);
 }
 
+/* Vérifié par l'outil : petit quand tout va bien, visible quand il manque quelque chose */
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.8rem;
+  margin: 0.2rem 0 0.6rem;
+  padding: 0;
+  font-size: 1.1rem;
+  list-style: none;
+}
+.checks svg {
+  width: 0.85em;
+  margin-right: 0.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+}
+.checks .missing {
+  font-weight: 700;
+  color: color-mix(in srgb, var(--hot), var(--ink) 15%);
+}
+.screen.night .checks {
+  flex-direction: column;
+  margin-top: 1rem;
+  font-size: 1.3rem;
+}
+.screen.night .checks .missing {
+  color: #ffb39f;
+}
+
+/* Le chemin, dessiné comme sur un carnet */
+.route {
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.route .dunes {
+  opacity: 0.35;
+}
+.route .way {
+  stroke-width: 3;
+  stroke-dasharray: 1 8;
+}
+.route .tent {
+  fill: var(--sun);
+}
+.route text {
+  font-size: 17px;
+  font-weight: 600;
+  fill: var(--ink);
+  stroke: none;
+}
+.route circle {
+  fill: var(--hot);
+  offset-path: path("M44 92C96 84 112 48 158 58S216 66 256 34");
+  offset-distance: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route circle {
+    animation: route linear both;
+  }
+}
+@keyframes route {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+.day[inert] .route circle {
+  animation-play-state: paused;
+}
+
 /* Décisions : deux réponses, avec ce que chacune coûte */
 .choices {
   display: grid;
@@ -425,6 +503,17 @@ main {
   .screen.tired button {
     min-height: 38%;
     margin-top: 0.6rem;
+  }
+}
+/* Petit téléphone : le titre dit déjà que le sac est prêt */
+@media (max-width: 50rem) and (max-height: 44rem) {
+  .screen:not(.night) .checks {
+    display: none;
+  }
+  .screen.night .checks {
+    flex-flow: row wrap;
+    margin-top: 0.4rem;
+    font-size: 1.15rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
