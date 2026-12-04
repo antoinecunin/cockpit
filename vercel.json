@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "pnpm build",
+  "buildCommand": "pnpm build && mv dist/client/index.html dist/client/app.html",
   "outputDirectory": "dist/client",
   "regions": ["cdg1"],
   "headers": [
@@ -12,6 +12,14 @@
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!api/|assets/).*)",
+      "has": [
+        { "type": "header", "key": "user-agent", "value": "([cC]url|[wW]get|HTTPie|xh)(/.*)?" }
+      ],
+      "missing": [{ "type": "header", "key": "accept", "value": ".*text/html.*" }],
+      "destination": "/api"
+    },
+    { "source": "/((?!api/|assets/).*)", "destination": "/app.html" }
   ]
 }
