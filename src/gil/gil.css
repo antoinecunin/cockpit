@@ -328,17 +328,20 @@
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    max-width: min(22rem, 88vw);
-    padding: 0.2rem 0 0.2rem 0.8rem;
+    max-width: min(22rem, calc(100vw - 1.25rem));
+    padding: 0.2rem 0 0.2rem 0.6rem;
   }
   .gil-bubble .hush {
     display: none;
   }
   .gil-bubble:not(.gil-menu) div {
     grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 0.3rem;
     margin: 0;
   }
   .gil-bubble:not(.gil-menu) div button {
+    padding: 0 0.4rem;
     margin-bottom: 0.4rem;
   }
   .gil-bubble .close {
@@ -362,6 +365,15 @@
   .gil-bubble.away {
     left: 0.7rem;
     bottom: 4.2rem;
+  }
+}
+/* l'outil couvre le bas du décor (voir `--tool`) */
+@media (max-width: 50rem) and (max-height: 44rem) {
+  .gil-call {
+    bottom: calc(12% + 0.7rem);
+  }
+  .gil-bubble.away {
+    bottom: calc(12% + 4.2rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {
