@@ -147,22 +147,26 @@ export function createInkRenderer(
     cameraPosition3: { value: new Vector3() },
   };
   const grain = grainTexture();
-  const ink = fullScreen(
-    new ShaderMaterial({
-      uniforms: {
-        ...uniforms,
-        ...view,
-        flatColor: { value: flatColor },
-        light: { value: light },
-        normalDepth: { value: normalDepth },
-        grain: { value: grain },
-      },
-      depthTest: false,
-      depthWrite: false,
-      vertexShader: fullScreenVertex,
-      fragmentShader: inkFragment,
-    }),
-  );
+  const inkScene = (defines: Record<string, string>) =>
+    fullScreen(
+      new ShaderMaterial({
+        defines,
+        uniforms: {
+          ...uniforms,
+          ...view,
+          flatColor: { value: flatColor },
+          light: { value: light },
+          normalDepth: { value: normalDepth },
+          grain: { value: grain },
+        },
+        depthTest: false,
+        depthWrite: false,
+        vertexShader: fullScreenVertex,
+        fragmentShader: inkFragment,
+      }),
+    );
+  const calm = inkScene({ CALM: "" });
+  const windy = inkScene({});
   const antialias = fullScreen(
     new ShaderMaterial({
       uniforms: { t: { value: drawing.texture }, px: uniforms.texel },
@@ -173,6 +177,8 @@ export function createInkRenderer(
     }),
   );
   const flatCamera = new Camera();
+  // prêt d'avance : sinon l'image se fige quand le vent se lève
+  void renderer.compileAsync(windy, flatCamera);
 
   return {
     resize(width, height, pixelRatio) {
@@ -193,7 +199,7 @@ export function createInkRenderer(
       renderer.clear();
       renderer.render(world.scene, camera);
       renderer.setRenderTarget(drawing);
-      renderer.render(ink, flatCamera);
+      renderer.render(uniforms.wind.value > 0 ? windy : calm, flatCamera);
       renderer.setRenderTarget(null);
       renderer.render(antialias, flatCamera);
     },

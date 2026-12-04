@@ -5,7 +5,13 @@ uniform sampler2D flatColor, light, normalDepth, grain;
 uniform vec2 texel;
 uniform mat4 inverseProjection, cameraWorld;
 uniform vec3 cameraPosition3, skyTop, skyLow, lightTint, shadowTint, inkColor, starDirection, starColor, lamp, sandLow, sandTop;
-uniform float night, boil, heatHaze, dpr, wind, gust, lampGlow, lampReach;
+uniform float night, boil, heatHaze, dpr, gust, lampGlow, lampReach;
+// sans vent, tout ce qui dessine le sable disparaît à la compilation
+#ifdef CALM
+const float wind = 0.;
+#else
+uniform float wind;
+#endif
 float h1(vec2 p) {
   p = fract(p*vec2(123.34, 456.21));
   p += dot(p, p+45.32);
@@ -190,9 +196,9 @@ void main() {
     } else {
       // un mur monte à l'horizon, plus haut du côté du vent
       float side = atan(dir.x, -dir.z);
-      vec2 g = vec2(side*4.-gust*.04, dir.y*5.);
-      float puff = .12*abs(2.*ns(g*1.4)-1.)+.05*abs(2.*ns(g*4.3+4.)-1.);
-      float depth = wind*(.34-.17*side)+smoothstep(.65, 1., wind)+puff*min(1., wind*2.5)-dir.y, aa = fwidth(depth)+.0004;
+      vec2 g = vec2(side*4.-gust*.04, dir.y*1.6);
+      float puff = .1*abs(2.*ns(g*1.8)-1.)+.045*abs(2.*ns(g*5.+4.)-1.);
+      float depth = wind*(.46-.2*side)+smoothstep(.45, .9, wind)+puff*min(1., wind*2.5)-dir.y, aa = fwidth(depth)+.0004;
       col = mix(col, sand, smoothstep(0., aa, depth));
       float v = depth*8.+1.5*ns(g*2.3+9.);
       float folds = line(v, .03)*step(.02, depth)*smoothstep(.45, .5, ns(vec2(side*9., floor(v)*5.)));

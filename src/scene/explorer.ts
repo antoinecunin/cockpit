@@ -219,7 +219,7 @@ export async function addExplorer(world: World): Promise<Explorer> {
   const limb = (side: "l" | "r", ...names: [string, string, string]) =>
     names.map((name) => bone(side + name)) as [Object3D, Object3D, Object3D];
   /** Hauteur de la hanche quand il est assis par terre. */
-  const SEAT_HEIGHT = 0.13;
+  const SEAT_HEIGHT = 0.065;
 
   /** Pose assise, calculée une fois pour toutes : dos en arrière, genoux pliés. */
   const sit = (seat: Seat): Sitting => {
@@ -242,7 +242,7 @@ export async function addExplorer(world: World): Promise<Explorer> {
     bow(head, braced ? 0.3 : 0.1);
     for (const [i, side] of (["l", "r"] as const).entries()) {
       const out = side === "l" ? 1 : -1;
-      const ankle = from(out * 0.13, 0.1, (side === "l" ? 0.44 : 0.5) - (braced ? 0.06 : 0));
+      const ankle = from(out * 0.13, 0.072, (side === "l" ? 0.44 : 0.5) - (braced ? 0.06 : 0));
       reach(limb(side, "thigh", "calf", "foot"), ankle, new Vector3(out * 0.16, 1, 0.4));
       const foot = feet[i];
       const sole = soles[i];

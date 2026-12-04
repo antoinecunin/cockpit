@@ -22,7 +22,7 @@ import { createInkRenderer, inkUniforms } from "./ink";
 import { addNature } from "./nature";
 import { addGuard, addTruck } from "./robots";
 import { applySky } from "./sky";
-import { addTrip, filmTrip, LANTERN, PARKED, SEATED, TREK, TRIP } from "./trip";
+import { addTrip, filmTrip, LANTERN, PARKED, SEATED, SEATED_INSIDE, TREK, TRIP } from "./trip";
 import { AT_BEACON, createWalk, TRUCK_AT_BEACON, travelSeconds } from "./walk";
 import { World } from "./world";
 
@@ -81,7 +81,7 @@ const setups: Record<Exclude<Place, "walk" | "back">, Setup> = {
     truck: TREK.truck,
   },
   storm: { explorer: { ...SEATED, gesture: "brace", backpack: false }, truck: PARKED },
-  shelter: { explorer: { ...SEATED, gesture: "rest", backpack: false }, truck: PARKED },
+  shelter: { explorer: { ...SEATED_INSIDE, gesture: "rest", backpack: false }, truck: PARKED },
 };
 
 /** Budget de pixels : au-delà, l'image est calculée plus petite puis agrandie. */

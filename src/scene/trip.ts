@@ -23,15 +23,17 @@ export const TRIP = { x: -38, z: -64 };
 export const PARKED = { x: TRIP.x - 1, z: TRIP.z, angle: -Math.PI / 2 };
 /** Assis contre la roue avant, du côté protégé. */
 export const SEATED = { x: PARKED.x + 1.16, z: PARKED.z + 0.92, angle: 1.3 };
+/** Sous l'abri, la bâche passe entre la roue et son dos. */
+export const SEATED_INSIDE = { ...SEATED, x: SEATED.x + 0.1 };
 /** Où Gil peut se poser : un rocher au bord du chemin (40 cm), puis le sable à l'abri, près des pieds. */
 export const TREK_ROCK = { x: -35.2, z: -53.4 };
-export const STORM_PERCH = { x: PARKED.x + 2.05, z: PARKED.z + 1.7 };
+export const STORM_PERCH = { x: PARKED.x + 2.35, z: PARKED.z + 0.15 };
 export const SHELTER_PERCH = { x: PARKED.x + 2.35, z: PARKED.z + 1.3 };
 /** La petite lampe, sous la bâche. */
 export const LANTERN = new Vector3(PARKED.x + 2.05, 0, PARKED.z + 0.85);
 LANTERN.y = drawnHeight(LANTERN.x, LANTERN.z) + 0.15;
 /** Longueur de la bâche, le long du 4x4. */
-const BACK = -0.75;
+const BACK = -0.5;
 const FRONT = 1.75;
 
 type Stand = (object: Group, x: number, z: number, angle: number, slope?: boolean) => void;
@@ -55,9 +57,9 @@ function onPath(metres: number, across = 0): { x: number; z: number; angle: numb
   const t = path.getTangentAt(u);
   return { x: p.x - t.z * across, z: p.z + t.x * across, angle: Math.atan2(t.z, t.x) };
 }
-const TRUCK_SIDE = -2.1;
+const TRUCK_SIDE = -2.4;
 const walker = onPath(length - 5);
-const follower = onPath(length - 8.5, TRUCK_SIDE);
+const follower = onPath(length - 7, TRUCK_SIDE);
 export const TREK = {
   explorer: { x: walker.x, z: walker.z, angle: Math.PI / 2 - walker.angle },
   truck: { x: follower.x, z: follower.z, angle: -follower.angle },
@@ -70,7 +72,7 @@ function addTracks(world: World): Trail[] {
     const at = onPath(length - 5 - (steps - i) * STEP_LENGTH, side);
     return bootprint(new Vector3(at.x, 0, at.z), at.angle);
   });
-  const tyres = Array.from({ length: Math.floor((length - 7.6) / TREAD_GAP) }, (_, i) =>
+  const tyres = Array.from({ length: Math.floor((length - 6.1) / TREAD_GAP) }, (_, i) =>
     mergeGeometries(
       [-0.7, 0.7].map((wheel) => {
         const at = onPath(i * TREAD_GAP, TRUCK_SIDE + wheel);
@@ -145,9 +147,7 @@ function addShelter(world: World, truck: Object3D): { shelter: Group; slope: Mes
   local.quaternion.copy(truck.quaternion);
   shelter.add(local);
   world.bar(local, [BACK - 0.06, 1.98, -0.6], [FRONT + 0.06, 1.98, -0.6], 0.03, palette.ink);
-  for (const x of [BACK - 0.03, FRONT + 0.03]) {
-    world.bar(local, [x, -0.15, -0.6], [x, 2.08, -0.6], 0.032, palette.ink);
-  }
+  world.bar(local, [FRONT + 0.03, -0.15, -0.6], [FRONT + 0.03, 2.08, -0.6], 0.032, palette.ink);
   for (const x of [-0.3, 0.26]) {
     world.bar(local, [x, 1.97, -0.4], [x, 1.97, -0.6], 0.02, palette.cream);
   }
@@ -225,12 +225,13 @@ export function addTrip(world: World, stand: Stand): Trip {
   parked.updateMatrixWorld(true);
   const { shelter, slope } = addShelter(world, parked);
 
-  // le sac bouche le vide entre les roues
   const bag = raidBackpack(world);
-  const at = parked.localToWorld(new Vector3(0.12, 0, -0.75));
-  stand(bag, at.x, at.z, PARKED.angle);
-  bag.position.y += 0.5;
   world.scene.add(bag);
+  const dropBag = (along: number, out: number) => {
+    const at = parked.localToWorld(new Vector3(along, 0, -out));
+    stand(bag, at.x, at.z, PARKED.angle);
+    bag.position.y += 0.5;
+  };
 
   const points = slope.geometry.getAttribute("position");
   const still = points.clone();
@@ -239,6 +240,9 @@ export function addTrip(world: World, stand: Stand): Trip {
       for (const { mesh } of tracks) mesh.visible = place === "trek";
       shelter.visible = place === "shelter";
       bag.visible = place === "storm" || place === "shelter";
+      // il bouche le vide entre les roues, ou attend au sec sous la bâche
+      if (place === "shelter") dropBag(-0.15, 1.62);
+      else dropBag(0.12, 0.8);
     },
     blow(wind, gust) {
       for (const { mesh, perMark } of tracks) {
